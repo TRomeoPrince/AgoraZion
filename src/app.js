@@ -51,7 +51,9 @@ function notify(message, kind = "success") {
   toastTimer = setTimeout(() => { region.innerHTML = ""; }, 5600);
 }
 function persist() {
-  if (!saveWorkspace(state)) notify("Browser storage is unavailable or full. Export a backup to keep your changes.", "error");
+  const saved = saveWorkspace(state);
+  if (!saved) notify("Browser storage is unavailable or full. Export a backup to keep your changes.", "error");
+  return saved;
 }
 function chooseProject(id) {
   if (!state.projects.some(p => p.id === id)) return;
@@ -232,7 +234,8 @@ function renderArchitecture() {
   const languages = languageBreakdown(project).slice(0, 7);
   const files = (project.files || []).filter(f => f.path.toLowerCase().includes(architectureFilter.toLowerCase())).slice(0, 250);
   return '<div class="page-head"><div><span class="eyebrow">UNDER THE HOOD</span><h1>Understand the shape of it.</h1><p>A readable map of your repository, without digging through every directory.</p></div>' +
-    selector() + '</div>' + demoNotice() +
+    '<div class="head-actions">' + selector() +
+    (project.demo ? "" : '<div class="head-action-buttons"><button type="button" class="btn btn-outline" data-action="refresh">' + icons.refresh + ' Sync GitHub</button><button type="button" class="btn btn-quiet danger-button" data-action="remove">Remove</button></div>') + '</div></div>' + demoNotice() +
     '<div class="architecture-grid"><div class="panel architecture-main"><div class="panel-top"><div><span class="micro-label">REPOSITORY TREE</span><h2>Inside ' +
     escape(project.name) + '</h2></div><span class="panel-icon">' + icons.folder + '</span></div>' +
     '<div class="architecture-meta"><span>' + compactNumber(project.files.length) + ' files observed</span><span>' + folders.length + ' top-level areas</span>' +
@@ -321,7 +324,7 @@ function renderHandover() {
     '<p>Export or restore all projects, local notes, cached repository data and time capsules in one JSON file.</p>' +
     '<button type="button" class="btn btn-outline full-button" data-action="archive">' + icons.download + ' Export workspace</button>' +
     '<button type="button" class="btn btn-quiet full-button" data-action="import">' + icons.archive + ' Import archive</button></div>' +
-    '<p class="handover-fineprint">Generated from the data currently in your browser. Verify runtime configuration, production state and details beyond the recent GitHub sample.</p></aside></div>';
+    '<p class="handover-fineprint">Generated from the data currently in your browser. Review for sensitive personal notes before sharing. Verify runtime configuration, production state and details beyond the recent GitHub sample.</p></aside></div>';
 }
 
 function render() {
@@ -502,7 +505,8 @@ document.addEventListener("submit", async event => {
       const projects = importArchive(await file.text());
       state.projects = projects;
       state.selectedId = projects[0]?.id || null;
-      persist(); closeDialogs(); showView("projects");
+      if (!persist()) { notify("Restore was not saved. Please free browser storage first.", "error"); return; }
+      closeDialogs(); showView("projects");
       notify("Workspace restored: " + projects.length + " projects.");
     } catch (error) {
       notify(error.message || "Could not read this archive.", "error");

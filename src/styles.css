@@ -489,3 +489,14 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *:before, *:after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
 }
+
+/* Project-specific controls */
+.head-actions { display: flex; align-items: flex-end; gap: 13px; flex-wrap: wrap; justify-content: flex-end; }
+.head-action-buttons { display: flex; gap: 7px; }
+.head-action-buttons .btn { padding: 11px 12px; }
+.danger-button { color: #b15d58; }
+.danger-button:hover { background: #fbefed; color: #954441; }
+@media (max-width: 700px) {
+  .head-actions { align-items: stretch; justify-content: flex-start; margin-top: 17px; }
+  .head-actions .select-wrap { flex: 1 1 100%; }
+}
