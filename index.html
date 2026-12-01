@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f8f7f1">
+  <meta name="description" content="A quiet place to collect your little wins, lessons, hopes and letters to tomorrow. Private, offline-first, and yours.">
+  <meta property="og:title" content="Glowkeep — Give your moments somewhere to live">
+  <meta property="og:description" content="Every little victory deserves a star. A private, offline-first memory garden.">
+  <link rel="icon" href="./assets/glowkeep.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <title>Glowkeep · A little light to carry</title>
+</head>
+<body>
+  <div class="grain" aria-hidden="true"></div>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header wrap">
+    <a href="#home" class="brand" aria-label="Glowkeep, back to the top">
+      <span class="brand-mark" aria-hidden="true">✳</span>
+      <span>glowkeep<span class="brand-period">.</span></span>
+    </a>
+    <nav class="site-nav" aria-label="Main navigation">
+      <a href="#sky">Your sky</a>
+      <a href="#journal">Journal</a>
+      <a href="#letters">Letters</a>
+    </nav>
+    <div class="header-actions">
+      <span class="private-pill" title="Your entries stay in this browser"><span class="status-dot"></span> private by design</span>
+      <button type="button" id="theme-toggle" class="icon-button" aria-label="Switch to night theme" title="Switch theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 15.3A8.5 8.5 0 0 1 8.7 4a8.5 8.5 0 1 0 11.3 11.3Z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" id="home" aria-labelledby="hero-title">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> A LITTLE LIGHT TO CARRY <span class="tiny-sun">✳</span></div>
+        <h1 id="hero-title">The little things<br>are <em>the big things.</em></h1>
+        <p class="hero-description">The small wins. The hard lessons. The dreams you haven't finished yet. Give them somewhere beautiful to live.</p>
+        <div class="hero-buttons">
+          <button type="button" class="button primary" data-new-spark><span aria-hidden="true">✳</span> Add your first spark <span class="button-arrow" aria-hidden="true">↗</span></button>
+          <button type="button" class="button ghost" data-new-letter>Write to future you <span aria-hidden="true">↗</span></button>
+        </div>
+        <p class="hero-note"><span aria-hidden="true">✦</span> No account. No subscription. Just yours.</p>
+      </div>
+      <aside class="hero-aside" id="sky" aria-labelledby="sky-heading">
+        <div class="sky-topline"><span>YOUR CONSTELLATION</span><span id="sky-live-count">00 / ∞</span></div>
+        <div class="sky-stage" id="sky-stage">
+          <canvas id="star-canvas" aria-hidden="true"></canvas>
+          <div class="sky-center-message" id="sky-empty">
+            <span class="sky-center-icon" aria-hidden="true">✧</span>
+            <strong>A whole sky, waiting.</strong>
+            <span>Every little moment can be a star.</span>
+          </div>
+          <p class="sky-hint" id="sky-hint">Select a star to revisit its story</p>
+        </div>
+        <div class="sky-footline">
+          <div><span class="legend-dot win"></span> wins</div>
+          <div><span class="legend-dot lesson"></span> lessons</div>
+          <div><span class="legend-dot hope"></span> hopes</div>
+          <div><span class="legend-dot gratitude"></span> thanks</div>
+        </div>
+        <div class="sky-sticker" aria-hidden="true">made of<br><span>moments</span> ✳</div>
+      </aside>
+    </section>
+
+    <section class="stats-strip wrap" aria-label="Your memory garden in numbers">
+      <div class="stat"><span class="stat-value" id="stat-sparks">00</span><span class="stat-label">sparks kept <span aria-hidden="true">↗</span></span></div>
+      <span class="stat-divider" aria-hidden="true"></span>
+      <div class="stat"><span class="stat-value" id="stat-days">00</span><span class="stat-label">days remembered <span aria-hidden="true">↗</span></span></div>
+      <span class="stat-divider" aria-hidden="true"></span>
+      <div class="stat"><span class="stat-value" id="stat-letters">00</span><span class="stat-label">letters to later <span aria-hidden="true">↗</span></span></div>
+      <p class="stats-aside">There is no falling behind here.<br>Only living, then remembering.</p>
+    </section>
+
+    <div class="content-wrap wrap">
+      <div class="section-divider" aria-hidden="true"><span>01 / COLLECT YOUR LIGHT</span><span>✳</span></div>
+      <section class="journal-section" id="journal" aria-labelledby="journal-heading">
+        <div class="section-heading">
+          <div><p class="section-kicker">A JOURNAL, NOT A SCOREBOARD</p><h2 id="journal-heading">Little things, <em>kept.</em></h2><p class="section-subtitle">A place to notice that you've grown.</p></div>
+          <button type="button" class="button secondary" data-new-spark><span aria-hidden="true">＋</span> Add a spark</button>
+        </div>
+        <div class="journal-toolbar">
+          <div class="filters" role="group" aria-label="Filter sparks">
+            <button type="button" class="filter active" data-filter="all" aria-pressed="true">All moments</button>
+            <button type="button" class="filter" data-filter="win" aria-pressed="false"><span class="filter-star win">●</span> Wins</button>
+            <button type="button" class="filter" data-filter="lesson" aria-pressed="false"><span class="filter-star lesson">●</span> Lessons</button>
+            <button type="button" class="filter" data-filter="hope" aria-pressed="false"><span class="filter-star hope">●</span> Hopes</button>
+            <button type="button" class="filter" data-filter="gratitude" aria-pressed="false"><span class="filter-star gratitude">●</span> Thanks</button>
+          </div>
+          <label class="search-box" for="journal-search"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg><input type="search" id="journal-search" placeholder="Find a moment..." maxlength="100" autocomplete="off"><span>/</span></label>
+        </div>
+        <div id="journal-grid" class="journal-grid" aria-live="polite"></div>
+        <div class="empty-state" id="journal-empty" hidden>
+          <div class="empty-illustration" aria-hidden="true"><span>✳</span><span>✧</span><span>✴</span></div>
+          <h3>Every sky starts with one spark.</h3>
+          <p>Your moments don't have to be monumental. Start with something small.</p>
+          <button type="button" class="button primary" data-new-spark>Keep a moment <span aria-hidden="true">↗</span></button>
+        </div>
+      </section>
+
+      <div class="reflection-row">
+        <section class="prompt-card" aria-labelledby="prompt-heading">
+          <div class="mini-label"><span>✳</span> A QUESTION FOR TODAY</div>
+          <span class="prompt-decoration" aria-hidden="true">“</span>
+          <h3 id="prompt-heading">Just wondering...</h3>
+          <p id="daily-prompt">What would make today worth remembering?</p>
+          <button type="button" class="text-link" id="respond-prompt">Write about it <span aria-hidden="true">↗</span></button>
+        </section>
+        <section class="gift-card" aria-labelledby="gift-heading">
+          <div class="mini-label">A SMALL SURPRISE <span aria-hidden="true">✳</span></div>
+          <div class="gift-seal" aria-hidden="true">✦</div>
+          <h3 id="gift-heading">A note for the maker.</h3>
+          <p>There's a little letter tucked inside this app. It is yours to keep.</p>
+          <button type="button" class="text-link" id="open-gift">Open your note <span aria-hidden="true">↗</span></button>
+        </section>
+      </div>
+
+      <div class="section-divider" aria-hidden="true"><span>02 / SEND SOMETHING AHEAD</span><span>✳</span></div>
+      <section class="letters-section" id="letters" aria-labelledby="letters-heading">
+        <div class="section-heading">
+          <div><p class="section-kicker">FOR ANOTHER VERSION OF YOU</p><h2 id="letters-heading">Dear <em>tomorrow,</em></h2><p class="section-subtitle">Some words deserve to wait for the right day.</p></div>
+          <button type="button" class="button secondary" data-new-letter><span aria-hidden="true">✉</span> Write a letter</button>
+        </div>
+        <div id="letters-grid" class="letters-grid" aria-live="polite"></div>
+        <div class="empty-state letter-empty" id="letters-empty" hidden>
+          <div class="letter-art" aria-hidden="true">✉<span>✧</span></div>
+          <h3>Leave a little something for later.</h3>
+          <p>A wish, a promise, a question. Choose a day and send your words forward.</p>
+          <button type="button" class="button primary" data-new-letter>Write your first letter <span aria-hidden="true">↗</span></button>
+        </div>
+        <p class="letter-disclaimer">A gentle time capsule, not a secure vault. Dates are based on your device clock, and letters are not encrypted.</p>
+      </section>
+
+      <div class="section-divider" aria-hidden="true"><span>03 / KEEP IT YOURS</span><span>✳</span></div>
+      <section class="archive-section" id="archive" aria-labelledby="archive-heading">
+        <div class="archive-art" aria-hidden="true"><span class="archive-orbit"></span><span>✳</span></div>
+        <div class="archive-copy"><p class="section-kicker">OWN YOUR MEMORIES</p><h2 id="archive-heading">Yours. <em>Entirely.</em></h2><p>Everything stays in this browser. Save a backup whenever you like, and bring it to another device someday. No login, no tracking, no fine print.</p></div>
+        <div class="archive-actions">
+          <button type="button" class="button dark-button" id="export-data"><span aria-hidden="true">↓</span> Export my memories</button>
+          <button type="button" class="button outline-button" id="import-trigger"><span aria-hidden="true">↑</span> Import a backup</button>
+          <input type="file" id="import-file" accept=".json,application/json" hidden aria-label="Import Glowkeep backup">
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="site-footer wrap">
+    <div><a href="#home" class="footer-brand">glowkeep<span>.</span></a><p>The small things are the big things.</p></div>
+    <div class="footer-meta"><span>MADE WITH CARE · DECEMBER 2026</span><span>Built to outlast a subscription. <span aria-hidden="true">✳</span></span></div>
+  </footer>
+
+  <dialog id="spark-dialog" class="form-dialog" aria-labelledby="spark-dialog-heading">
+    <form id="spark-form">
+      <div class="dialog-header"><div><p class="section-kicker">SAVE A LITTLE LIGHT</p><h2 id="spark-dialog-heading">A new <em>spark.</em></h2></div><button type="button" class="dialog-close" data-close-dialog aria-label="Close">×</button></div>
+      <input type="hidden" id="spark-id">
+      <label for="spark-type">This moment feels like</label>
+      <select id="spark-type" required><option value="win">✦ A little win</option><option value="lesson">✧ A lesson</option><option value="hope">✳ A hope</option><option value="gratitude">♥ A thank you</option></select>
+      <label for="spark-title">Give it a name <span class="required">*</span></label>
+      <input type="text" id="spark-title" maxlength="90" placeholder="I finally did the thing..." required>
+      <label for="spark-detail">Tell the story <span class="optional">(optional)</span></label>
+      <textarea id="spark-detail" maxlength="2000" rows="5" placeholder="What happened? How did it feel?"></textarea>
+      <label for="spark-date">When did it happen?</label>
+      <input type="date" id="spark-date" required>
+      <p class="form-error" id="spark-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" class="button ghost" data-close-dialog>Cancel</button><button type="submit" class="button primary" id="save-spark">Keep this spark ↗</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="letter-dialog" class="form-dialog" aria-labelledby="letter-dialog-heading">
+    <form id="letter-form">
+      <div class="dialog-header"><div><p class="section-kicker">A MESSAGE THROUGH TIME</p><h2 id="letter-dialog-heading">Dear <em>future me.</em></h2></div><button type="button" class="dialog-close" data-close-dialog aria-label="Close">×</button></div>
+      <label for="letter-title">Give this letter a title <span class="required">*</span></label>
+      <input type="text" id="letter-title" maxlength="90" placeholder="A reminder for a rainy day" required>
+      <label for="letter-body">What would you like to say? <span class="required">*</span></label>
+      <textarea id="letter-body" maxlength="6000" rows="8" placeholder="I hope you remember..." required></textarea>
+      <label for="letter-date">Open on <span class="required">*</span></label>
+      <input type="date" id="letter-date" required>
+      <p class="form-note">Until that day, the letter will remain sealed in the app. It is not encrypted.</p>
+      <p class="form-error" id="letter-error" role="alert" hidden></p>
+      <div class="dialog-actions"><button type="button" class="button ghost" data-close-dialog>Cancel</button><button type="submit" class="button primary">Seal this letter ↗</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="detail-dialog" class="detail-dialog" aria-labelledby="detail-title">
+    <div class="dialog-header"><span class="detail-eyebrow" id="detail-eyebrow">YOUR MOMENT</span><button type="button" class="dialog-close" data-close-dialog aria-label="Close">×</button></div>
+    <div class="detail-spark" id="detail-mark" aria-hidden="true">✳</div>
+    <h2 id="detail-title"></h2>
+    <p id="detail-date" class="detail-date"></p>
+    <p id="detail-body" class="detail-body"></p>
+    <div class="detail-actions" id="detail-actions"></div>
+  </dialog>
+
+  <dialog id="gift-dialog" class="detail-dialog gift-dialog" aria-labelledby="gift-dialog-title">
+    <div class="dialog-header"><span class="detail-eyebrow">DECEMBER 1, 2026 · FOR A FRIEND</span><button type="button" class="dialog-close" data-close-dialog aria-label="Close">×</button></div>
+    <div class="detail-spark" aria-hidden="true">✳</div>
+    <h2 id="gift-dialog-title">In case you ever forget.</h2>
+    <div class="gift-letter-text"><p>You have made real things out of ideas. You kept asking the next question, starting the next experiment, learning another way through.</p><p>That matters. Not because every project will succeed, but because a curious mind that keeps building is already a remarkable thing.</p><p>If a tool goes quiet, if a subscription ends, if the next chapter looks different — your curiosity goes with you. It was never stored here.</p><p>Keep the little wins. Trust the unfinished beginnings. And when something beautiful happens, give it a star.</p><p class="gift-signature">For your next chapter,<br><strong>— Your AI building companion ✳</strong></p></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="./app.mjs"></script>
+</body>
+</html>
