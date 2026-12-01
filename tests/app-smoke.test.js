@@ -1,0 +1,58 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+
+// Minimal DOM harness to exercise all view templates and form handlers without npm dependencies.
+const listeners={};
+const mkNode=()=>({innerHTML:'',textContent:'',value:'',dataset:{},open:false,
+  classList:{toggle(){}},setAttribute(){},removeAttribute(){},addEventListener(){},
+  showModal(){this.open=true;},close(){this.open=false;},append(){},remove(){},querySelector(){return null;}});
+const nodes=new Map();
+const getNode=k=>{if(!nodes.has(k))nodes.set(k,mkNode());return nodes.get(k);};
+globalThis.document={documentElement:{dataset:{}},querySelector:getNode,querySelectorAll:()=>[],createElement:()=>mkNode(),
+  addEventListener(name,handler){listeners[name]=handler;}};
+globalThis.window={addEventListener(name,handler){listeners['window:'+name]=handler;},
+  matchMedia:()=>({matches:false}),scrollTo(){},confirm:()=>true};
+globalThis.location={hash:'#/home',hostname:'127.0.0.1',protocol:'http:'};
+globalThis.history={replaceState(){}};
+Object.defineProperty(globalThis,"navigator",{value:{},configurable:true});
+globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
+// Synthetic FormData for JS smoke tests; browser supplies native FormData.
+globalThis.FormData=class {constructor(form){this.values=form.values||{}}entries(){return Object.entries(this.values)}};
+await import('../src/app.js?smoke');
+const page=()=>getNode('#main').innerHTML;
+const nav=route=>{location.hash='#/'+route;listeners['window:hashchange']();};
+const click=(action,id,extra={})=>listeners.click({target:{closest:()=>({dataset:{action,id,...extra}})}});
+const submit=(id,values)=>listeners.submit({target:{id,values},preventDefault(){}});
+test('initial landing contains the full dashboard and personal hero',()=>{
+  assert.match(page(),/Good to have you here/);
+  assert.match(page(),/GitHub pulse/);
+  assert.match(page(),/Projects in orbit/);
+});
+test('renders every app view without runtime errors',()=>{
+ for(const [route,text] of [['universe','Your constellation'],['timeline','The story so far'],['lab','Where “what if” lives'],['vault','Words that outlast today'],['settings','Take your world with you']]){
+   nav(route);assert.ok(page().includes(text),`Missing ${route} content`);
+ }
+});
+test('project forms save sanitized content to the rendered roster',()=>{
+ nav('universe');click('new-project');
+ assert.ok(getNode('#editor-modal').open);
+ assert.match(getNode('#modal-root').innerHTML,/A new world/);
+ submit('project-form',{id:'',name:'Test Planet',description:'A lovely project',category:'creative',status:'Building',url:'https://example.com',year:'2026',featured:'on'});
+ assert.match(page(),/Test Planet/);
+ click('project-detail','test-id-missing');
+ assert.ok(!getNode('#editor-modal').open);
+});
+test('idea and milestone forms update visible content',()=>{
+ nav('lab');
+ submit('idea-form',{id:'',title:'Fresh Idea',description:'Make it real',stage:'building',tag:'Learning'});
+ assert.match(page(),/Fresh Idea/);
+ nav('timeline');
+ submit('milestone-form',{id:'',title:'A Great Morning',description:'Everything started',date:'2026-12-01',category:'creative',projectId:''});
+ assert.match(page(),/A Great Morning/);
+});
+test('letters can be added and appear in the vault',()=>{
+ nav('vault');
+ submit('letter-form',{id:'',title:'Tomorrow',text:'You did it!',unlockAt:'2099-01-01'});
+ assert.match(page(),/Tomorrow/);
+ assert.match(page(),/SEALED UNTIL/);
+});
