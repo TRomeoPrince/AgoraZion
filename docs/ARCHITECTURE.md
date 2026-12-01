@@ -1,0 +1,46 @@
+# Echo architecture
+
+Echo is a deliberately small, static application. Keeping it portable is a feature.
+
+```text
+index.html                  Accessible shell, navigation, dialog, PWA metadata
+styles.css                  Responsive layout, themes, interaction states
+src/app.js                  Routing, view templates, forms, public GitHub sync
+src/data.js                 Categories, starter project constellation and gift
+src/storage.js              Versioned local persistence and safe import normalization
+src/ui.js                   Escaping, human-friendly labels, small UI helpers
+src/universe.js             Deterministic, interactive 2D canvas star field
+sw.js                       Same-origin static file cache for offline operation
+manifest.webmanifest        Install metadata
+assets/                     Hand-crafted scalable branding
+```
+
+## Data model
+
+State has schema `1`, saved in `localStorage` under `project-echo:v1`:
+
+- `profile`: display name, GitHub handle, theme, reduced motion
+- `projects`: ID, name, description, category, status, URL, start year, featured
+- `milestones`: ID, date, title, description, category, linked project
+- `ideas`: ID, title, description, stage, tag, source
+- `letters`: ID, title, creation date, opening date, author label, plaintext
+- `intentions`: ISO date → short intention
+- `github`: optional read-only public snapshot, limited to six recent entries
+
+Every state loaded from browser storage or imported JSON passes through `normalizeState`, which caps string lengths, validates enumerated values, strips disallowed URL schemes, and removes duplicate or invalid record IDs. Text is escaped when interpolated into HTML. No HTML from user input is trusted.
+
+## Persistence and backup
+
+No backend or account exists. Export emits complete JSON with schema and export metadata; import replaces browser state *only after confirmation*. Import files are limited to 5 MB. Reset is confirmed and restores the curated starting dataset. Private user data is never committed to GitHub.
+
+## Security boundaries
+
+GitHub sync is a public REST call performed only after a click. The future-letter unlock feature is not encryption, merely progressive disclosure in the interface. Personal content is not remotely secured, so users should avoid secrets and keep backups private. No tokens are required or stored.
+
+## Accessibility and performance
+
+Canvas content has a keyboard-usable, text-based project roster, and semantic buttons open the same project dialogs. Focus-visible states, labels, high-contrast dark backgrounds and motion preferences are provided. Canvas is capped to 2x DPR, ~30 fps, and pauses in hidden tabs. No external JavaScript libraries are used.
+
+## Deployment
+
+All paths are relative to the app root, enabling hosting from a GitHub Pages project subdirectory or any static server. The PWA caches known same-origin application files only. After updates, increment the cache version in `sw.js`.

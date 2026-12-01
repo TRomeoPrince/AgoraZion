@@ -1,0 +1,22 @@
+name: Echo quality
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Syntax checks
+        run: npm run check
+      - name: Unit tests
+        run: npm test
+      - name: Validate manifest and source files
+        run: |
+          node -e "const fs=require('fs');JSON.parse(fs.readFileSync('manifest.webmanifest'));['index.html','styles.css','sw.js','assets/icon.svg'].forEach(f=>{if(!fs.existsSync(f))process.exit(1)})"

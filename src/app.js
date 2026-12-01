@@ -1,0 +1,265 @@
+import { CATEGORIES, STATUSES, IDEA_STAGES, DEFAULT_STATE } from './data.js';
+import { loadState, normalizeState, persistState, todayISO, uniqueId, isUnlocked, safeUrl } from './storage.js';
+import { e, shortDate, niceDate, tag, status, external, emptyState, sectionTop } from './ui.js';
+import { UniverseCanvas } from './universe.js';
+
+let state = loadState();
+let canvas = null;
+let universeFilter = 'all';
+let universeSearch = '';
+let selectedProject = null;
+let installPrompt = null;
+const main = document.querySelector('#main');
+const dialog = document.querySelector('#editor-modal');
+const modalRoot = document.querySelector('#modal-root');
+const labels = { home: 'Overview', universe: 'The universe', timeline: 'Time machine', lab: 'Idea laboratory', vault: 'Legacy vault', settings: 'Settings & backup' };
+const categoryOptions = (selected = 'creative') => Object.entries(CATEGORIES).map(([id,c])=>`<option value="${id}" ${selected===id?'selected':''}>${e(c.name)}</option>`).join('');
+const statusOptions = (selected = 'Exploring') => STATUSES.map(s=>`<option ${selected===s?'selected':''}>${e(s)}</option>`).join('');
+const stageOptions = (selected = 'spark') => IDEA_STAGES.map(s=>`<option value="${s.id}" ${selected===s.id?'selected':''}>${e(s.label)}</option>`).join('');
+const dateNow = () => new Date();
+const orbitColor = category => CATEGORIES[category]?.color || CATEGORIES.creative.color;
+const routeName = () => { const r = location.hash.replace(/^#\/?/, '').split('?')[0]; return Object.hasOwn(labels, r) ? r : 'home'; };
+
+function save() {
+  if (!persistState(state)) toast('This browser could not save your changes. Export a backup to keep them.', 'error');
+}
+function toast(message, type = '') {
+  const area = document.querySelector('#toasts');
+  const item = document.createElement('div');
+  item.className = `toast ${type}`;
+  item.textContent = message;
+  area.append(item);
+  setTimeout(() => item.remove(), 3900);
+}
+function theme() {
+  document.documentElement.dataset.theme = state.profile.theme;
+  document.documentElement.dataset.reducedMotion = String(state.profile.reducedMotion);
+  document.querySelector('#avatar-button').textContent = state.profile.name.slice(0, 1).toUpperCase() || 'E';
+  document.querySelector('meta[name="theme-color"]').content = state.profile.theme === 'dark' ? '#121a27' : '#f7f6f2';
+}
+function destroyCanvas() { if (canvas) { canvas.destroy(); canvas = null; } }
+function render() {
+  destroyCanvas(); theme();
+  const route = routeName();
+  document.querySelector('#page-label').textContent = labels[route];
+  document.querySelector('#today-date').textContent = niceDate();
+  document.querySelectorAll('[data-nav]').forEach(node => {
+    const isActive = node.dataset.nav === route;
+    node.classList.toggle('active', isActive);
+    if (isActive) node.setAttribute('aria-current', 'page'); else node.removeAttribute('aria-current');
+  });
+  const views = { home: renderHome, universe: renderUniverse, timeline: renderTimeline, lab: renderLab, vault: renderVault, settings: renderSettings };
+  main.innerHTML = `<div class="view-enter">${views[route]()}</div>`;
+  const node = main.querySelector('canvas');
+  if (node && route === 'home') canvas = new UniverseCanvas(node, state.projects.slice(0, 9), { compact: true, reducedMotion: state.profile.reducedMotion });
+  if (node && route === 'universe') canvas = new UniverseCanvas(node, filteredProjects(), { onSelect: openProject, reducedMotion: state.profile.reducedMotion });
+}
+function renderHome() {
+  const featured = state.projects.filter(p=>p.featured && p.id !== 'echo').slice(0,3);
+  const chosen = featured.length ? featured : state.projects.filter(p=>p.id!=='echo').slice(0,3);
+  const current = state.intentions[todayISO()] || '';
+  const recent = [...state.milestones].sort(sortDates).slice(0,3);
+  const git = state.github;
+  return `
+    <div class="home-head"><div><div class="eyebrow">YOUR STORY IS STILL UNFOLDING</div><h1>Good to have you here, <em>${e(state.profile.name)}.</em></h1><p>Every meaningful thing begins with showing up.</p></div><div class="handwritten">keep becoming ↗</div></div>
+    <section class="hero" aria-label="Welcome to Echo"><div class="hero-copy"><div class="hero-overline">✧ &nbsp; A LIVING ARCHIVE OF YOU</div><h2>Make space for <em>everything you’ll become.</em></h2><p>One home for your projects, brilliant ideas, little victories, and the moments worth remembering.</p><a class="hero-link" href="#/universe">Enter your universe <span aria-hidden="true">↗</span></a></div><div class="hero-art"><canvas aria-label="Animated constellation of your projects" role="img"></canvas><span class="hero-art-label">✳ &nbsp; YOUR IDEAS, CONNECTED</span></div></section>
+    <section class="metric-grid" aria-label="Your progress at a glance">
+      ${metric('Projects in orbit',state.projects.length,'the worlds you are making','✧')}
+      ${metric('Milestones held',state.milestones.length,'moments that matter','◷')}
+      ${metric('Ideas in motion',state.ideas.filter(i=>i.stage!=='shipped').length,'possibilities still growing','✳')}
+      ${metric('Letters kept',state.letters.length,'words for another day','▤')}
+    </section>
+    <div class="home-two-col"><section class="surface-card section-card intent-card"><div class="eyebrow">A SMALL PRACTICE</div><h2>What's one good thing you want to move forward today?</h2><p>Not a whole mountain. Just the next step.</p><form class="intent-form" id="intention-form"><input class="input" id="intention-input" name="intention" maxlength="320" placeholder="Today, I’m going to..." value="${e(current)}" aria-label="Today's intention" required/><button class="primary-btn" type="submit">${current?'Update':'Save'} ↗</button></form></section><section class="surface-card quote-card"><div class="quote-mark">“</div><blockquote>The future is built in a thousand ordinary moments of courage.</blockquote><footer>— A NOTE FROM ECHO</footer></section></div>
+    <div class="heading-inline"><h2>Currently in your orbit</h2><a href="#/universe" class="text-link">All projects ↗</a></div>
+    <section class="project-cards" aria-label="Featured projects">${chosen.map(projectCard).join('') || emptyState('✧','No projects yet','Add your first project to begin mapping your universe.')}</section>
+    <div class="home-bottom"><section class="surface-card section-card"><div class="heading-inline"><h2>Moments worth keeping</h2><a href="#/timeline" class="text-link">Your timeline ↗</a></div>${recent.map(m=>`<div class="small-event"><span class="event-dot">${CATEGORIES[m.category]?.icon||'✧'}</span><div><strong>${e(m.title)}</strong><p>${e(m.description.slice(0,105))}${m.description.length>105?'…':''}</p><time>${e(shortDate(m.date))}</time></div></div>`).join('')||emptyState('◷','No milestones yet','Begin your story with a moment you want to remember.')}</section><section class="surface-card section-card gift-preview"><span class="seal">✉</span><div class="eyebrow">SOMETHING PERSONAL</div><h2>There's a letter waiting for you.</h2><p>From a moment in time, to the person you are becoming. Some words are worth keeping.</p><a class="text-link" href="#/vault">Open the legacy vault ↗</a></section></div>
+    <section class="surface-card section-card" style="margin-top:21px"><div class="heading-inline"><h2>GitHub pulse</h2><button type="button" class="ghost-btn" data-action="sync-github">↻ &nbsp; Refresh public activity</button></div><div class="github-sync-top"><div><p style="font-size:12px;color:var(--muted);margin:0">${git.checkedAt ? `Last checked ${e(shortDate(git.checkedAt.slice(0,10)))} · ${git.repoCount ?? '—'} public repositories` : 'Connect to your public GitHub activity whenever you like. No token needed.'}</p></div><a class="text-link" href="https://github.com/${e(state.profile.github)}" target="_blank" rel="noopener noreferrer">View GitHub ↗</a></div>${git.recent?.length ? `<div style="margin-top:15px">${git.recent.slice(0,3).map(gitRepo).join('')}</div>` : ''}</section>`;
+}
+function metric(title, count, foot, icon) {return `<article class="metric"><div class="metric-top"><span>${e(title)}</span><span aria-hidden="true">${icon}</span></div><div class="metric-number">${count}</div><div class="metric-foot">${e(foot)}</div></article>`;}
+function projectCard(p) {return `<button type="button" class="project-card" data-action="project-detail" data-id="${e(p.id)}"><div class="project-card-top"><span class="project-orb" style="--orb:${orbitColor(p.category)}">${CATEGORIES[p.category]?.icon||'✧'}</span>${status(p.status)}</div><h3>${e(p.name)}</h3><p>${e(p.description)}</p><div class="card-tail"><strong>${e(CATEGORIES[p.category]?.name || 'Project')}</strong><span aria-hidden="true">↗</span></div></button>`;}
+function filteredProjects() { return state.projects.filter(p=>(universeFilter==='all'||p.category===universeFilter)&&`${p.name} ${p.description}`.toLowerCase().includes(universeSearch.toLowerCase())); }
+function rosterItem(p) {return `<button type="button" class="roster-item ${selectedProject===p.id?'is-selected':''}" data-action="project-detail" data-id="${e(p.id)}"><span class="roster-orb" style="--orb:${orbitColor(p.category)}">${CATEGORIES[p.category]?.icon||'✧'}</span><span><strong>${e(p.name)}</strong><small>${e(CATEGORIES[p.category]?.name||'Project')} · ${e(p.status)}</small></span><span class="roster-arrow" aria-hidden="true">↗</span></button>`;}
+function renderUniverse() {
+  const list = filteredProjects();
+  return `<div class="universe-top">${sectionTop('THE UNIVERSE','Your ideas have <em style="font-style:normal;color:var(--accent)">gravity.</em>','Every project is a world. Together, they make a constellation that is completely yours.',`<button class="primary-btn" data-action="new-project">＋ &nbsp; Add a project</button>`)}</div><div class="universe-controls"><div class="filter-row">${[['all','All worlds'],...Object.entries(CATEGORIES).map(([id,c])=>[id,c.name])].map(([id,text])=>`<button class="pill-filter ${universeFilter===id?'active':''}" data-action="filter-universe" data-filter="${id}" aria-pressed="${universeFilter===id}">${e(text)}</button>`).join('')}</div><div class="search-box"><input class="input" id="universe-search" type="search" placeholder="Find a world..." value="${e(universeSearch)}" aria-label="Search projects"/></div></div><section class="universe-layout"><div class="star-field"><span class="field-top-label">ECHO / THE BIG PICTURE</span><span class="field-count" id="universe-count">${list.length} WORLDS</span><canvas aria-label="Interactive project constellation. Choose a project using the list to the right or below." role="img"></canvas><span class="field-foot">✧ &nbsp; Tap a star to discover its story · drag to explore</span></div><div class="project-roster"><div class="roster-head"><h2>Your constellation</h2><p>Open any world to see its story.</p></div><div class="roster-scroll" id="roster-scroll">${list.length ? list.map(rosterItem).join('') : emptyState('✧','No matches','Try a different search or category.')}</div><div class="roster-footer">${list.length} of ${state.projects.length} worlds &nbsp; · &nbsp; Yours to shape</div></div></section><p class="universe-hint">✦ &nbsp; Your seed constellation includes selected projects from your journey. Add, edit or remove anything.</p>`;
+}
+function updateUniverseSearch() {
+  const list = filteredProjects();
+  const scroll = document.querySelector('#roster-scroll');
+  if(scroll) scroll.innerHTML = list.length ? list.map(rosterItem).join('') : emptyState('✧','No matches','Try a different search or category.');
+  const count = document.querySelector('#universe-count');if(count) count.textContent = `${list.length} WORLDS`;
+  const footer = document.querySelector('.roster-footer');if(footer) footer.textContent = `${list.length} of ${state.projects.length} worlds · Yours to shape`;
+  canvas?.setProjects(list);
+}
+function sortDates(a,b){return b.date.localeCompare(a.date);}
+function renderTimeline(){
+ const milestones=[...state.milestones].sort(sortDates);
+ return `${sectionTop('THE TIME MACHINE','The story so far.','Not just the finished things. The beginnings, lessons, breakthroughs and brave attempts.',`<button class="primary-btn" data-action="new-milestone">＋ &nbsp; Capture a moment</button>`)}<section class="timeline-body">${milestones.map(m=>`<article class="timeline-item"><time class="timeline-date">${e(shortDate(m.date))}</time><div class="timeline-center" style="--marker:${orbitColor(m.category)}"><span></span></div><div class="timeline-card">${tag(m.category)}<h3>${e(m.title)}</h3><p>${e(m.description)}</p><div class="timeline-actions">${m.projectId&&state.projects.find(p=>p.id===m.projectId)?`<button class="ghost-btn" type="button" data-action="project-detail" data-id="${e(m.projectId)}">↗ See linked project</button>`:'<span></span>'}<span class="mini-actions"><button class="ghost-btn" data-action="edit-milestone" data-id="${e(m.id)}" aria-label="Edit ${e(m.title)}">Edit</button></span></div></div></article>`).join('')||emptyState('◷','Every story begins somewhere','Save your first milestone — even a small one counts.')}</section>`;
+}
+function renderLab() {
+  return `${sectionTop('THE IDEA LABORATORY','Where “what if” lives.','Every extraordinary thing begins as a thought somebody decided to take seriously.',`<button class="primary-btn" data-action="new-idea">＋ &nbsp; Catch an idea</button>`)}<p class="lab-stats">${state.ideas.length} ideas collected &nbsp;·&nbsp; ${state.ideas.filter(i=>i.stage==='building').length} in motion &nbsp;·&nbsp; ${state.ideas.filter(i=>i.stage==='shipped').length} made real</p><section class="kanban" aria-label="Idea stages">${IDEA_STAGES.map(stage=>{const items=state.ideas.filter(i=>i.stage===stage.id);return `<div class="kanban-column"><div class="kanban-column-head"><span class="stage-icon">${stage.glyph}</span><div><h2>${e(stage.label)}</h2><p>${e(stage.blurb)}</p></div><span class="stage-count">${items.length}</span></div>${items.map(ideaCard).join('')||`<p class="empty-column">A little room for a new beginning.</p>`}<button class="add-dashed" data-action="new-idea" data-stage="${stage.id}">＋ &nbsp; Add an idea</button></div>`}).join('')}</section>`;
+}
+function ideaCard(i) {return `<article class="idea-card"><span class="idea-tag">${e(i.tag||'Uncategorized')}</span><h3>${e(i.title)}</h3><p>${e(i.description)}</p><div class="idea-card-foot"><span>${e(i.source||'From you')}</span><button class="ghost-btn" data-action="edit-idea" data-id="${e(i.id)}">Open ↗</button></div></article>`;}
+function renderVault() {
+  const letters=[...state.letters].sort((a,b)=>b.date.localeCompare(a.date));
+  return `${sectionTop('THE LEGACY VAULT','Words that outlast today.','Letters to your future self, private reflections, and a few things you never want to forget.',`<button class="primary-btn" data-action="new-letter">＋ &nbsp; Write a letter</button>`)}<div class="vault-hero"><div><div class="eyebrow">YOUR OWN TIME CAPSULE</div><h2>One day, you'll be glad you wrote it down.</h2><p>Write something for the person you'll be next month, next year, or in another chapter. Future-dated letters stay concealed in this app until their opening day.</p></div><div class="vault-art" aria-hidden="true"><span class="vault-orbit"></span><span class="vault-envelope">✉</span><span class="vault-star">✧</span></div></div><div class="heading-inline"><h2>In your keeping</h2><small>${letters.length} ${letters.length===1?'letter':'letters'}</small></div><section class="vault-grid">${letters.map(l=>{const unlocked=isUnlocked(l);return `<button type="button" class="letter-card" data-action="read-letter" data-id="${e(l.id)}"><span class="letter-icon">${unlocked?'✉':'♙'}</span><h3>${e(l.title)}</h3><p>${unlocked?e((l.from||'From you')+' · '+shortDate(l.date)):'A message waiting for '+e(shortDate(l.unlockAt))}</p><span class="letter-meta">${unlocked?'✧ &nbsp; READY TO READ':'◷ &nbsp; SEALED UNTIL '+e(shortDate(l.unlockAt).toUpperCase())} <span aria-hidden="true">↗</span></span></button>`}).join('')||emptyState('✉','A letter is a beginning','Write something you would love to rediscover later.')}</section><div class="privacy-note"><span aria-hidden="true">ⓘ</span><span><strong>Privacy matters.</strong> Letters are stored only in this browser, not sent to us. They are not encrypted: anyone with access to this browser profile can potentially read local data. Use Export backup to preserve them before clearing your browser or switching devices.</span></div>`;
+}
+function gitRepo(r) {return `<div class="github-repo"><div><strong>${e(r.name)}</strong><p>${e(r.description||'Public repository')}</p></div>${r.url?external(r.url,'View ↗'):''}</div>`;}
+function renderSettings() {
+ const git = state.github;
+ return `${sectionTop('MAKE IT YOURS','A home on your terms.','Everything here is designed to be carried forward. Change the details, keep the memories.')}
+ <div class="settings-grid"><section class="surface-card settings-card"><h2>Your identity</h2><p>This is your space. Name it the way you want it to feel.</p><form id="profile-form" class="form-stack"><label class="field-label">What should Echo call you?<input class="input" name="name" maxlength="60" value="${e(state.profile.name)}" required></label><label class="field-label">Public GitHub username<input class="input" name="github" maxlength="39" pattern="[A-Za-z0-9-]+" value="${e(state.profile.github)}" required></label><button class="primary-btn" type="submit">Save preferences ↗</button></form></section>
+ <section class="surface-card settings-card"><h2>Make yourself comfortable</h2><p>A quiet place should feel right, day or night.</p><div class="setting-option"><span><strong>Night mode</strong><small>A darker view for late-night inspiration</small></span><input id="dark-toggle" class="toggle" type="checkbox" role="switch" aria-label="Night mode" ${state.profile.theme==='dark'?'checked':''}></div><div class="setting-option"><span><strong>Reduce motion</strong><small>Quieter transitions and a still constellation</small></span><input id="motion-toggle" class="toggle" type="checkbox" role="switch" aria-label="Reduce motion" ${state.profile.reducedMotion?'checked':''}></div><div class="setting-option"><span><strong>Install this app</strong><small>Works offline after your first visit</small></span><button class="outline-btn" data-action="install-app" id="install-btn">Install ↗</button></div></section>
+ <section class="surface-card settings-card"><h2>Take your world with you</h2><p>Your journal, letters and projects are yours. A backup keeps them safe when you change browsers or devices.</p><div class="settings-actions"><button type="button" class="primary-btn" data-action="export">↓ &nbsp; Export your universe</button><button type="button" class="outline-btn" data-action="import">↑ &nbsp; Restore backup</button></div><p class="settings-note">JSON backup includes your locally stored information. Keep exported files somewhere private.</p><div class="thin-line"></div><button class="danger-btn" data-action="reset">Reset this device's data</button><input type="file" id="import-input" accept=".json,application/json" hidden></section>
+ <section class="surface-card settings-card"><h2>What Echo can and can't do</h2><p>Designed to be useful without subscriptions, API keys, or a server.</p><div class="setting-option"><span><strong>Offline &amp; portable</strong><small>Core features work offline; the first visit requires internet to load.</small></span><span class="status-pill">✓</span></div><div class="setting-option"><span><strong>Local-only personal data</strong><small>Changes save to this browser. Nothing is automatically synchronized.</small></span><span class="status-pill">✓</span></div><div class="setting-option"><span><strong>Public GitHub overview</strong><small>Optional, read-only; uses the public GitHub API online.</small></span><span class="status-pill">✓</span></div><div class="setting-option"><span><strong>Private cloud sync</strong><small>Not included. Your exports are your migration path.</small></span><span class="muted" style="font-size:11px">—</span></div></section>
+ <section class="surface-card settings-card github-card"><div class="github-sync-top"><div><h2>Public GitHub pulse</h2><p>Optional insight into repositories that are already public.</p></div><button class="outline-btn" data-action="sync-github">↻ &nbsp; Sync public data</button></div><div class="github-metrics"><div class="github-metric"><strong>${git.repoCount??'—'}</strong><small>Public repositories</small></div><div class="github-metric"><strong>${git.recent.length}</strong><small>Recent repositories shown</small></div></div>${git.checkedAt?`<p class="hint">Last synced ${e(shortDate(git.checkedAt.slice(0,10)))}. Activity data is a snapshot, not live streaming.</p>`:`<p class="hint">No sync yet. A connection is never required to use Echo.</p>`}<div>${git.recent.map(gitRepo).join('')}</div></section></div><p class="settings-footnote">Made for a lifetime, not a billing cycle. This is your space, and you decide where it goes next. · Project Echo · December 2026</p>`;
+}
+
+function openModal(title, subtitle, inner, footer = '') {
+ modalRoot.innerHTML = `<div class="modal-inner"><div class="modal-head"><div><h2 id="modal-title">${e(title)}</h2>${subtitle?`<p>${e(subtitle)}</p>`:''}</div><button class="close-button" type="button" data-action="close-modal" aria-label="Close dialog">×</button></div>${inner}${footer}</div>`;
+ if(!dialog.open)dialog.showModal();
+}
+function closeModal(){ if(dialog.open)dialog.close(); modalRoot.innerHTML=''; }
+function openProject(id) {
+ const p=state.projects.find(x=>x.id===id);if(!p)return;selectedProject=id;canvas?.setSelected(id);
+ openModal(p.name, 'A world in your universe', `<div class="detail-meta">${tag(p.category)}${status(p.status)}<span class="muted" style="font-size:10px">Since ${e(p.year)}</span></div><p class="detail-desc">${e(p.description||'A new world, ready for its story.')}</p><div class="detail-actions">${p.url?external(p.url,'Visit project'):''}<button class="outline-btn" data-action="edit-project" data-id="${e(p.id)}">Edit this world</button></div>`);
+}
+function projectEditor(id = null) {
+ const p=state.projects.find(x=>x.id===id)||{};
+ openModal(id?'Edit your project':'A new world',id?'Change the details of this world.':'Every project begins with a name.',`<form id="project-form" class="form-stack"><input type="hidden" name="id" value="${e(id||'')}"><label class="field-label">Project name<input class="input" name="name" maxlength="100" value="${e(p.name||'')}" placeholder="Your brilliant idea" required autofocus></label><label class="field-label">What is it about?<textarea class="input" name="description" maxlength="2000" placeholder="What does this project hope to become?">${e(p.description||'')}</textarea></label><div class="two-fields"><label class="field-label">Category<select class="input" name="category">${categoryOptions(p.category||'creative')}</select></label><label class="field-label">Current phase<select class="input" name="status">${statusOptions(p.status||'Exploring')}</select></label></div><label class="field-label">Project link (optional)<input class="input" name="url" type="url" placeholder="https://" value="${e(p.url||'')}"></label><label class="field-label">Year begun<input class="input" name="year" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" value="${e(p.year||String(new Date().getFullYear()))}" required></label><label style="display:flex;gap:10px;align-items:center;font-size:12px;color:var(--soft-ink)"><input name="featured" type="checkbox" ${p.featured?'checked':''}> Feature on my overview</label><div class="modal-actions">${id?`<button class="danger-btn" type="button" data-action="delete-project" data-id="${e(id)}">Delete</button>`:''}<button class="outline-btn" type="button" data-action="close-modal">Cancel</button><button class="primary-btn" type="submit">${id?'Save changes':'Add to universe'} ↗</button></div></form>`);
+}
+function milestoneEditor(id=null){
+ const m=state.milestones.find(x=>x.id===id)||{};
+ openModal(id?'Edit this moment':'Capture a moment', 'A little piece of your story, preserved.', `<form id="milestone-form" class="form-stack"><input type="hidden" name="id" value="${e(id||'')}"><label class="field-label">The moment<input class="input" name="title" required maxlength="150" value="${e(m.title||'')}" placeholder="What happened?"></label><div class="two-fields"><label class="field-label">Date<input class="input" name="date" type="date" value="${e(m.date?.length===10?m.date:todayISO())}" required></label><label class="field-label">Category<select class="input" name="category">${categoryOptions(m.category||'creative')}</select></label></div><label class="field-label">Why it matters<textarea class="input" name="description" maxlength="3000" placeholder="The story, in your own words">${e(m.description||'')}</textarea></label><label class="field-label">Linked project (optional)<select class="input" name="projectId"><option value="">None</option>${state.projects.map(p=>`<option value="${e(p.id)}" ${p.id===m.projectId?'selected':''}>${e(p.name)}</option>`).join('')}</select></label><div class="modal-actions">${id?`<button type="button" class="danger-btn" data-action="delete-milestone" data-id="${e(id)}">Delete</button>`:''}<button class="outline-btn" type="button" data-action="close-modal">Cancel</button><button class="primary-btn" type="submit">Save the moment ↗</button></div></form>`);
+}
+function ideaEditor(id=null, stage='spark'){
+ const i=state.ideas.find(x=>x.id===id)||{};
+ openModal(id?'Shape this idea':'Catch a spark','No idea is too small to write down.',`<form id="idea-form" class="form-stack"><input type="hidden" name="id" value="${e(id||'')}"><label class="field-label">The idea<input class="input" name="title" required maxlength="150" value="${e(i.title||'')}" placeholder="What if we...?"></label><label class="field-label">The thinking behind it<textarea class="input" name="description" maxlength="3000" placeholder="Keep the thought alive.">${e(i.description||'')}</textarea></label><div class="two-fields"><label class="field-label">Stage<select class="input" name="stage">${stageOptions(i.stage||stage)}</select></label><label class="field-label">Tag<input class="input" name="tag" maxlength="60" value="${e(i.tag||'')}" placeholder="e.g. Side project"></label></div><div class="modal-actions">${id?`<button type="button" class="danger-btn" data-action="delete-idea" data-id="${e(id)}">Delete</button>`:''}<button class="outline-btn" type="button" data-action="close-modal">Cancel</button><button class="primary-btn" type="submit">${id?'Save idea':'Keep this spark'} ↗</button></div></form>`);
+}
+function letterEditor(id=null) {
+ const l=state.letters.find(x=>x.id===id)||{};
+ if(id && !isUnlocked(l)){toast('This letter stays sealed until its opening day.','error');return;}
+ openModal(id?'Edit your letter':'Write to your future self','A message you can carry into another chapter.',`<form id="letter-form" class="form-stack"><input type="hidden" name="id" value="${e(id||'')}"><label class="field-label">Title<input class="input" name="title" maxlength="150" required value="${e(l.title||'')}" placeholder="Dear future me..."></label><label class="field-label">Open this letter on<input class="input" name="unlockAt" type="date" value="${e(l.unlockAt||todayISO())}" required></label><label class="field-label">Your letter<textarea class="input" name="text" required maxlength="12000" style="min-height:200px" placeholder="Dear future me,\n\nI hope you remember...">${e(l.text||'')}</textarea></label><div class="modal-actions">${id?`<button class="danger-btn" type="button" data-action="delete-letter" data-id="${e(id)}">Delete</button>`:''}<button class="outline-btn" type="button" data-action="close-modal">Cancel</button><button class="primary-btn" type="submit">Seal the letter ↗</button></div></form>`);
+}
+function openLetter(id) {
+ const l=state.letters.find(x=>x.id===id);if(!l)return;
+ if(!isUnlocked(l)) { openModal('Not quite yet',`This letter opens ${shortDate(l.unlockAt)}.`,`<div class="locked-message">✉<h3>Some words are worth waiting for.</h3><p>This letter is waiting for its opening day.</p></div>`);return; }
+ openModal(l.title,`${l.from||'From you'} · ${shortDate(l.date)}`,`<div class="letter-reading"><div class="letter-reading-header">AN ECHO FROM ${e(shortDate(l.date))}</div><div class="letter-reading-body">${e(l.text)}</div>${l.createdBy!=='echo'?`<div class="detail-actions"><button class="outline-btn" data-action="edit-letter" data-id="${e(l.id)}">Edit my letter</button></div>`:''}</div>`);
+}
+function formData(form) {return Object.fromEntries(new FormData(form).entries());}
+function handleSubmit(event) {
+ const form=event.target;if(!form.id)return;event.preventDefault();const d=formData(form);
+ if(form.id==='intention-form'){const text=(d.intention||'').trim();if(!text)return;state.intentions[todayISO()]=text;save();render();toast('Your next step is saved. You’ve got this.');return;}
+ if(form.id==='profile-form'){state.profile.name=d.name.trim();state.profile.github=d.github.trim();save();render();toast('This space feels a little more like you.');return;}
+ if(form.id==='project-form'){
+   const name=d.name?.trim(), year=d.year;if(!name||!/^[0-9]{4}$/.test(year))return;
+   const url=d.url?.trim()||'';if(url && !safeUrl(url)){toast('Please use a full http:// or https:// link.','error');return;}
+   const item={id:d.id||uniqueId(),name,description:d.description||'',category:d.category,status:d.status,url:safeUrl(url),year,featured:d.featured==='on'};
+   state.projects=d.id?state.projects.map(p=>p.id===d.id?item:p):[...state.projects,item];save();closeModal();render();toast(d.id?'Project updated.':'A new star joined your universe.');return;
+ }
+ if(form.id==='milestone-form'){
+   const item={id:d.id||uniqueId(),title:d.title.trim(),date:d.date,description:d.description||'',category:d.category,projectId:d.projectId||'',createdBy:'you'};
+   state.milestones=d.id?state.milestones.map(m=>m.id===d.id?item:m):[...state.milestones,item];save();closeModal();render();toast('A moment worth remembering, kept.');return;
+ }
+ if(form.id==='idea-form'){
+   const item={id:d.id||uniqueId(),title:d.title.trim(),description:d.description||'',stage:d.stage,tag:d.tag||'',source:'From you'};
+   state.ideas=d.id?state.ideas.map(i=>i.id===d.id?item:i):[...state.ideas,item];save();closeModal();render();toast('Good ideas deserve a home.');return;
+ }
+ if(form.id==='letter-form'){
+   const current=state.letters.find(x=>x.id===d.id);if(current && !isUnlocked(current)){toast('Sealed letters can’t be edited before their opening day.','error');return;}
+   const item={id:d.id||uniqueId(),title:d.title.trim(),date:current?.date||todayISO(),unlockAt:d.unlockAt,from:'From you',text:d.text.trim(),createdBy:'you'};
+   state.letters=d.id?state.letters.map(l=>l.id===d.id?item:l):[...state.letters,item];save();closeModal();render();toast('Your words have been saved for another day.');
+ }
+}
+function deletion(kind,id){
+ const labels={project:'project',milestone:'milestone',idea:'idea',letter:'letter'};
+ if(!window.confirm(`Delete this ${labels[kind]} from this device? This cannot be undone unless you have an exported backup.`))return;
+ if(kind==='project'){state.projects=state.projects.filter(p=>p.id!==id);state.milestones=state.milestones.map(m=>m.projectId===id?{...m,projectId:''}:m);}
+ if(kind==='milestone')state.milestones=state.milestones.filter(m=>m.id!==id);
+ if(kind==='idea')state.ideas=state.ideas.filter(i=>i.id!==id);
+ if(kind==='letter')state.letters=state.letters.filter(l=>l.id!==id);
+ save();closeModal();render();toast('Removed from this device.');
+}
+function exportBackup(){
+ const data=JSON.stringify({ ...state, exportedAt:new Date().toISOString(), format:'Project Echo portable backup' },null,2);
+ const blob=new Blob([data],{type:'application/json'});const url=URL.createObjectURL(blob);
+ const a=document.createElement('a');a.href=url;a.download=`echo-backup-${todayISO()}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ toast('Your universe is in the downloaded backup.');
+}
+async function importBackup(file){
+ if(!file)return;
+ try{
+   if(file.size>5_000_000)throw new Error('The backup exceeds the 5 MB safety limit.');
+   const next=normalizeState(JSON.parse(await file.text()));
+   if(!window.confirm('Restore this backup? It will replace all Echo data currently saved in this browser. Export your current data first if you want to keep it.'))return;
+   state=next;save();render();toast('Your universe has been restored.');
+ }catch(error){toast(error.message||'Could not read this backup.','error');}
+}
+async function githubSync(){
+ const button=document.querySelector('[data-action="sync-github"]');if(button){button.disabled=true;button.textContent='Checking GitHub…';}
+ try{
+   const username=state.profile.github;
+   const ctrl=new AbortController();const timer=setTimeout(()=>ctrl.abort(),9500);
+   let profile, repos;
+   try{
+     const [pr,rr]=await Promise.all([fetch(`https://api.github.com/users/${encodeURIComponent(username)}`,{headers:{Accept:'application/vnd.github+json'},signal:ctrl.signal}),fetch(`https://api.github.com/users/${encodeURIComponent(username)}/repos?sort=updated&per_page=20&type=owner`,{headers:{Accept:'application/vnd.github+json'},signal:ctrl.signal})]);
+     if(!pr.ok||!rr.ok)throw new Error(pr.status===403||rr.status===403?'GitHub is rate-limiting public requests. Try again later.':`Public GitHub data for ${username} could not be retrieved.`);
+     [profile,repos]=await Promise.all([pr.json(),rr.json()]);
+   }finally{clearTimeout(timer);}
+   state.github={checkedAt:new Date().toISOString(),repoCount:profile.public_repos??0,recent:repos.slice(0,6).map(r=>({name:r.name,url:safeUrl(r.html_url),description:r.description||'',updated:r.pushed_at||r.updated_at||''}))};
+   save();render();toast('Your public GitHub pulse is up to date.');
+ }catch(err){render();toast(err.name==='AbortError'?'GitHub took too long to respond. Try again when online.':err.message||'GitHub is unavailable right now.','error');}
+}
+function handleClick(event){
+ const target=event.target.closest('[data-action]');if(!target)return;
+ const a=target.dataset.action,id=target.dataset.id;
+ if(a==='close-modal')closeModal();
+ if(a==='new-project')projectEditor();
+ if(a==='project-detail')openProject(id);
+ if(a==='edit-project')projectEditor(id);
+ if(a==='delete-project')deletion('project',id);
+ if(a==='filter-universe'){universeFilter=target.dataset.filter;render();}
+ if(a==='new-milestone')milestoneEditor();
+ if(a==='edit-milestone')milestoneEditor(id);
+ if(a==='delete-milestone')deletion('milestone',id);
+ if(a==='new-idea')ideaEditor(null,target.dataset.stage||'spark');
+ if(a==='edit-idea')ideaEditor(id);
+ if(a==='delete-idea')deletion('idea',id);
+ if(a==='new-letter')letterEditor();
+ if(a==='read-letter')openLetter(id);
+ if(a==='edit-letter')letterEditor(id);
+ if(a==='delete-letter')deletion('letter',id);
+ if(a==='export')exportBackup();
+ if(a==='import')document.querySelector('#import-input')?.click();
+ if(a==='reset'){
+   if(window.confirm('Permanently reset all Echo data in this browser? This cannot be undone. Export a backup first if you want to keep anything.')){
+     state=normalizeState(JSON.parse(JSON.stringify(DEFAULT_STATE)));save();render();toast('A fresh beginning. Your starter constellation is back.');
+   }
+ }
+ if(a==='sync-github')githubSync();
+ if(a==='install-app'){
+   if(installPrompt){installPrompt.prompt();installPrompt.userChoice.finally(()=>{installPrompt=null;});}
+   else toast('In a supported browser, use its menu and choose “Install app” or “Add to Home screen”.');
+ }
+}
+function handleChange(event){
+ if(event.target.id==='dark-toggle'){state.profile.theme=event.target.checked?'dark':'light';save();render();}
+ if(event.target.id==='motion-toggle'){state.profile.reducedMotion=event.target.checked;save();render();}
+ if(event.target.id==='import-input'){importBackup(event.target.files?.[0]);event.target.value='';}
+}
+function handleInput(event) {if(event.target.id==='universe-search'){universeSearch=event.target.value;updateUniverseSearch();}}
+function init(){
+ theme();
+ if(!location.hash)history.replaceState(null,'','#/home');
+ window.addEventListener('hashchange',()=>{render();window.scrollTo({top:0,behavior:'instant'});});
+ document.addEventListener('click',handleClick);
+ document.addEventListener('submit',handleSubmit);
+ document.addEventListener('change',handleChange);
+ document.addEventListener('input',handleInput);
+ document.querySelector('#avatar-button').addEventListener('click',()=>location.hash='/settings');
+ document.querySelector('#editor-modal').addEventListener('click',event=>{if(event.target===dialog)closeModal();});
+ window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;});
+ render();
+ if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+init();
