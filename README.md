@@ -19,7 +19,7 @@ It began as a goodbye-for-now gift on **December 1, 2026**. It belongs to the pe
 
 ## Start
 
-Open `index.html` in a browser for a quick look. For the offline service worker and the fullest experience, serve the folder locally:
+Because modern browsers restrict JavaScript modules loaded from `file://`, serve the folder locally (rather than double-clicking `index.html`):
 
 ```bash
 python -m http.server 8000
