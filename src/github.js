@@ -6,7 +6,7 @@ async function github(path) {
   let response;
   try {
     response = await fetch(ROOT + path, {
-      headers: { "Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28" }
+      headers: { "Accept": "application/vnd.github+json" }
     });
   } catch {
     throw new Error("Cannot reach GitHub. Check your connection and try again.");

@@ -15,8 +15,15 @@ const port = Number(process.env.PORT) || 4173;
 
 http.createServer(async (req, res) => {
   try {
+    if (req.method !== "GET" && req.method !== "HEAD") {
+      res.writeHead(405, { "Allow": "GET, HEAD" }); res.end("Method not allowed"); return;
+    }
     const url = new URL(req.url, "http://localhost");
     const requested = decodeURIComponent(url.pathname);
+    const segments = requested.split("/").filter(Boolean);
+    if (segments.some(segment => segment === ".git" || segment === "node_modules" || /^\.env(?:\..*)?$/i.test(segment))) {
+      res.writeHead(403); res.end("Forbidden"); return;
+    }
     const resolved = path.resolve(root, "." + requested);
     if (!(resolved === root || resolved.startsWith(root + path.sep))) {
       res.writeHead(403); res.end("Forbidden"); return;
@@ -27,7 +34,10 @@ http.createServer(async (req, res) => {
     res.writeHead(200, {
       "Content-Type": mime[path.extname(file)] || "application/octet-stream",
       "X-Content-Type-Options": "nosniff",
-      "Cache-Control": "no-cache"
+      "Cache-Control": "no-cache",
+      "X-Frame-Options": "DENY",
+      "Referrer-Policy": "no-referrer",
+      "Permissions-Policy": "geolocation=(), microphone=(), camera=()"
     });
     res.end(data);
   } catch {

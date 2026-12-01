@@ -503,9 +503,14 @@ document.addEventListener("submit", async event => {
     if (file.size > 5 * 1024 * 1024) { notify("Archive must be smaller than 5 MB.", "error"); return; }
     try {
       const projects = importArchive(await file.text());
+      const before = { projects: state.projects, selectedId: state.selectedId };
       state.projects = projects;
       state.selectedId = projects[0]?.id || null;
-      if (!persist()) { notify("Restore was not saved. Please free browser storage first.", "error"); return; }
+      if (!persist()) {
+        state.projects = before.projects; state.selectedId = before.selectedId;
+        notify("Restore was not saved; your existing workspace remains active.", "error");
+        return;
+      }
       closeDialogs(); showView("projects");
       notify("Workspace restored: " + projects.length + " projects.");
     } catch (error) {

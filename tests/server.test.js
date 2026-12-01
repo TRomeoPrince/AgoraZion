@@ -32,4 +32,10 @@ test("local server serves the actual app and returns 404 for missing files", asy
   assert.match(script.headers["content-type"], /text\/javascript/);
   const missing = await request("/nothing-here");
   assert.equal(missing.status, 404);
+  const forbidden = await request("/.git/config");
+  assert.equal(forbidden.status, 403);
+  const env = await request("/.env");
+  assert.equal(env.status, 403);
+  assert.equal(index.headers["x-frame-options"], "DENY");
+  assert.equal(index.headers["referrer-policy"], "no-referrer");
 });
