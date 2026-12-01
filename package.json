@@ -1,0 +1,15 @@
+{
+  "name": "lumen-little-universe",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A tiny, offline-first universe for memories, ideas, and letters to your future self.",
+  "scripts": {
+    "test": "node --test",
+    "check": "node scripts/check.mjs",
+    "verify": "npm run check && npm test",
+    "serve": "npx --yes http-server . -p 4173 -c-1"
+  },
+  "engines": { "node": ">=20" },
+  "license": "MIT"
+}

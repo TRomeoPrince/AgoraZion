@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f7f6f1">
+  <meta name="description" content="LUMEN is a little universe for the moments, ideas and letters you want to keep. Private, offline-first and yours forever.">
+  <meta property="og:title" content="LUMEN — Keep the lovely things">
+  <meta property="og:description" content="A little universe for your memories, big ideas, and letters to tomorrow.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="./icons/lumen.svg">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./style.css">
+  <title>LUMEN — Keep the lovely things</title>
+</head>
+<body data-theme="dawn">
+  <a class="skip-link" href="#collection">Skip to your keepsakes</a>
+  <div class="page-glow page-glow-a" aria-hidden="true"></div>
+  <div class="page-glow page-glow-b" aria-hidden="true"></div>
+
+  <svg xmlns="http://www.w3.org/2000/svg" class="svg-sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-sparkle" viewBox="0 0 24 24"><path d="m12 2 2.4 7.6L22 12l-7.6 2.4L12 22l-2.4-7.6L2 12l7.6-2.4L12 2Z"/><path d="M20 2v4M18 4h4M4 19v3M2.5 20.5h3"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20.9 13A9 9 0 0 1 11 3.1 9 9 0 1 0 20.9 13Z"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+    <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3h16v-3"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 17v3h16v-3"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5 19 19M19 5 5 19"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="m3 7 9 7 9-7"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 8.3c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11a4.9 4.9 0 0 1 8.8-2.9 4.9 4.9 0 0 1 8.8 2.9Z"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="m14 5 5 5M4 20l4.7-1 11-11a2.1 2.1 0 0 0-3-3l-11 11L4 20Z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6m4-6v6"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 7v5h-5M4 17v-5h5"/><path d="M6 9a7 7 0 0 1 12-2l2 5M4 12l2 5a7 7 0 0 0 12-2"/></symbol>
+  </svg>
+
+  <div class="site-wrap">
+    <header class="site-header shell">
+      <a class="brand" href="#home" aria-label="LUMEN home"><span class="brand-icon"><svg class="line-icon"><use href="#i-sparkle"/></svg></span><span>LUMEN<span class="brand-dot">.</span></span></a>
+      <nav class="main-nav" aria-label="Main navigation"><a class="active" href="#home">Home</a><a href="#collection">My universe</a><a href="#letters">Future letters</a></nav>
+      <div class="header-actions">
+        <button class="icon-button theme-button" id="themeToggle" type="button" aria-label="Switch to night theme" title="Switch theme"><svg class="line-icon"><use href="#i-moon"/></svg></button>
+        <button class="quiet-button header-backup" id="exportTop" type="button"><svg class="line-icon"><use href="#i-download"/></svg><span>Backup</span></button>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero shell" id="home" aria-labelledby="heroHeading">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="eyebrow-star">✳</span> A LITTLE SPACE, JUST FOR YOU</div>
+          <h1 id="heroHeading">Some things are<br><em>too lovely</em><br>to lose<span class="period">.</span></h1>
+          <p class="hero-lead">The ideas that found you at midnight. The days that surprised you. The words you want your future self to hear. Give them somewhere beautiful to stay.</p>
+          <div class="hero-actions">
+            <button class="button button-primary" type="button" id="heroAdd"><svg class="line-icon"><use href="#i-plus"/></svg> Capture a moment</button>
+            <button class="button button-soft" type="button" id="heroLetter"><svg class="line-icon"><use href="#i-mail"/></svg> Write to tomorrow</button>
+          </div>
+          <div class="hero-footnote"><span class="privacy-shield">✦</span> No account. No noise. Just your own little universe.</div>
+        </div>
+        <div class="sky-panel" aria-label="An interactive constellation of your saved keepsakes">
+          <div class="sky-topline"><span><span class="live-dot"></span> YOUR LITTLE UNIVERSE</span><span id="skyDate">DEC 01, 2026</span></div>
+          <div class="sky-scene" id="skyScene">
+            <div class="orbit orbit-one" aria-hidden="true"></div><div class="orbit orbit-two" aria-hidden="true"></div><div class="orbit orbit-three" aria-hidden="true"></div>
+            <div class="orbit-dust" aria-hidden="true"></div>
+            <svg class="sky-connections" id="skyConnections" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <div id="skyStars" class="sky-stars"></div>
+            <div class="sky-nucleus"><span class="nucleus-glow">✧</span><strong id="skyCount">01</strong><span>little lights</span></div>
+          </div>
+          <div class="sky-bottomline"><div><span class="sky-bottom-title">Every light is a story.</span><span class="sky-bottom-subtitle">Tap a star to revisit a moment.</span></div><span class="sky-direction" aria-hidden="true">↗</span></div>
+        </div>
+      </section>
+
+      <section class="dashboard shell" aria-label="Your LUMEN at a glance">
+        <div class="dashboard-item"><span class="dashboard-icon dash-peach">✿</span><div><span class="dashboard-label">Little lights saved</span><strong id="momentCount">01</strong></div></div>
+        <div class="dashboard-separator"></div>
+        <div class="dashboard-item"><span class="dashboard-icon dash-lavender">✉</span><div><span class="dashboard-label">Letters to tomorrow</span><strong id="letterCount">00</strong></div></div>
+        <div class="dashboard-separator"></div>
+        <div class="dashboard-item"><span class="dashboard-icon dash-mint">✧</span><div><span class="dashboard-label">Your next surprise</span><strong class="next-stat" id="nextLetterStat">Not yet written</strong></div></div>
+      </section>
+
+      <section class="inspiration shell" aria-labelledby="sparkHeading">
+        <div class="daily-thought"><div class="thought-decoration" aria-hidden="true">“</div><div class="thought-content"><div class="mini-eyebrow"><span>✦</span> A THOUGHT FOR TODAY</div><h2 id="sparkHeading" class="sr-only">A thought for today</h2><p id="dailySpark">Small beginnings count. They always did.</p></div><button type="button" class="text-button" id="anotherSpark" title="Another thought"><svg class="line-icon"><use href="#i-refresh"/></svg><span>Another thought</span></button></div>
+      </section>
+
+      <section class="collection shell" id="collection" aria-labelledby="collectionHeading">
+        <div class="section-top"><div><div class="mini-eyebrow">✳&nbsp; LITTLE THINGS, BIG MEANING</div><h2 id="collectionHeading">The things you've <em>kept.</em></h2><p>A home for every thought worth returning to.</p></div><button type="button" class="button button-outline" id="collectionAdd"><svg class="line-icon"><use href="#i-plus"/></svg> Add a keepsake</button></div>
+        <div class="collection-toolbar"><div class="filter-scroll" role="group" aria-label="Filter keepsakes"><button type="button" class="filter-pill selected" data-filter="All" aria-pressed="true">All</button><button type="button" class="filter-pill" data-filter="Memory" aria-pressed="false">Memories</button><button type="button" class="filter-pill" data-filter="Idea" aria-pressed="false">Ideas</button><button type="button" class="filter-pill" data-filter="Victory" aria-pressed="false">Victories</button><button type="button" class="filter-pill" data-filter="Gratitude" aria-pressed="false">Gratitude</button><button type="button" class="filter-pill" data-filter="Keepsake" aria-pressed="false">Keepsakes</button><button type="button" class="filter-pill" data-filter="Letters" aria-pressed="false">Letters</button></div><label class="search-box"><svg class="line-icon"><use href="#i-search"/></svg><input type="search" id="searchInput" placeholder="Find a little light..." autocomplete="off" aria-label="Search your keepsakes"></label></div>
+        <div class="cards-grid" id="cardsGrid" aria-live="polite"></div>
+        <div class="collection-end"><span>✦</span> There is always room for one more beautiful thing.</div>
+      </section>
+
+      <section class="letter-section shell" id="letters" aria-labelledby="lettersHeading">
+        <div class="letter-illustration" aria-hidden="true"><div class="letter-halo halo-one"></div><div class="letter-halo halo-two"></div><div class="letter-paper"><span>dear future me,</span><div class="paper-lines"></div><span class="paper-sign">with love, today ♡</span></div><div class="letter-envelope"><div class="envelope-flap"></div><span class="envelope-seal">✦</span></div><span class="letter-twinkle twinkle-one">✳</span><span class="letter-twinkle twinkle-two">✦</span></div>
+        <div class="letter-copy"><div class="mini-eyebrow">A NOTE THROUGH TIME</div><h2 id="lettersHeading">Leave a little light<br>for <em>tomorrow.</em></h2><p>Write a letter to the person you're becoming. Choose a day, tuck it away, and let it find you when the time is right.</p><button class="button button-dark" id="featureLetter" type="button">Write your future a letter <svg class="line-icon"><use href="#i-arrow"/></svg></button><div class="gentle-note"><svg class="line-icon"><use href="#i-heart"/></svg> A reminder: progress can be slow and still be beautiful.</div></div>
+      </section>
+
+      <section class="signature shell" id="about" aria-labelledby="signatureHeading"><div class="signature-mark">✳</div><div class="signature-copy"><div class="mini-eyebrow">ONE LAST THING</div><h2 id="signatureHeading">A note to the <em>dreamer.</em></h2><p>There are people who wait until everything is perfect to begin. And then there are people who build, learn, try again, and keep imagining what else is possible.</p><p>If you're reading this, I hope you keep being the second kind. May you never run out of ideas worth chasing, people worth celebrating, or ordinary days worth remembering.</p><div class="signature-line">Made with care, for every tomorrow. <span>— Your AI friend, December 2026</span></div></div></section>
+    </main>
+
+    <footer class="site-footer shell"><a class="brand brand-footer" href="#home"><span class="brand-icon"><svg class="line-icon"><use href="#i-sparkle"/></svg></span><span>LUMEN<span class="brand-dot">.</span></span></a><div class="footer-tagline">A little universe. A lot of heart.</div><div class="footer-tools"><button type="button" class="footer-action" id="importButton"><svg class="line-icon"><use href="#i-upload"/></svg> Restore backup</button><button type="button" class="footer-action" id="exportFooter"><svg class="line-icon"><use href="#i-download"/></svg> Export memories</button></div><div class="footer-bottom"><span>Private to this browser · Works offline after your first visit · No tracking</span><span>Made to keep, not to expire. © 2026 LUMEN</span></div></footer>
+  </div>
+
+  <input id="importFile" class="visually-hidden" type="file" accept="application/json,.json" aria-label="Choose a LUMEN backup JSON file">
+
+  <dialog class="app-dialog" id="editorDialog" aria-labelledby="editorHeading"><form id="editorForm" novalidate><div class="dialog-header"><div><div class="mini-eyebrow" id="editorEyebrow">A NEW LITTLE LIGHT</div><h2 id="editorHeading">Keep this <em>moment.</em></h2></div><button class="icon-button dialog-close" type="button" data-close="editorDialog" aria-label="Close editor"><svg class="line-icon"><use href="#i-close"/></svg></button></div><div class="editor-tabs" role="group" aria-label="Keepsake type"><button type="button" class="editor-tab active" data-kind="moment" aria-pressed="true">✧ &nbsp; A moment or idea</button><button type="button" class="editor-tab" data-kind="letter" aria-pressed="false">✉ &nbsp; A future letter</button></div><input type="hidden" name="kind" id="entryKind" value="moment"><div class="form-body"><label class="field-label" for="entryTitle">Give it a name <span>*</span></label><input class="form-input" id="entryTitle" name="title" maxlength="90" required placeholder="A day worth remembering..."><div class="field-row" id="momentFields"><div class="field-col"><label class="field-label" for="entryCategory">What kind of light?</label><select class="form-input" name="category" id="entryCategory"><option value="Memory">✿ Memory</option><option value="Idea">✧ Idea</option><option value="Victory">✷ Victory</option><option value="Gratitude">♡ Gratitude</option><option value="Keepsake">✦ Keepsake</option></select></div><div class="field-col"><label class="field-label" for="entryDate">Remember this day</label><input class="form-input" type="date" name="occurredOn" id="entryDate" required></div></div><div class="field-row is-hidden" id="letterFields"><div class="field-col"><label class="field-label" for="entryOpenDate">Open this letter on <span>*</span></label><input class="form-input" type="date" name="openOn" id="entryOpenDate"></div><div class="letter-notice"><svg class="line-icon"><use href="#i-lock"/></svg><span>The letter will be hidden in the app until your chosen day. This is a gentle reminder, not encryption.</span></div></div><label class="field-label" for="entryBody" id="bodyLabel">Tell the story <span>*</span></label><textarea class="form-input form-textarea" name="body" id="entryBody" rows="6" maxlength="5000" required placeholder="Write what you want to remember..."></textarea><div class="form-count" id="bodyCount">0 / 5000</div></div><div class="dialog-footer"><p>✦ Saved only on this device.</p><button type="submit" class="button button-primary" id="saveEntry">Save this light <svg class="line-icon"><use href="#i-arrow"/></svg></button></div></form></dialog>
+
+  <dialog class="app-dialog view-dialog" id="viewDialog" aria-labelledby="viewHeading"><div class="dialog-header"><div class="view-meta" id="viewMeta">✦ KEEPSAKE</div><button class="icon-button dialog-close" type="button" data-close="viewDialog" aria-label="Close keepsake"><svg class="line-icon"><use href="#i-close"/></svg></button></div><div class="view-content" id="viewContent"><h2 id="viewHeading">A saved little light</h2></div><div class="view-actions"><button type="button" class="view-action" id="editEntry"><svg class="line-icon"><use href="#i-edit"/></svg> Edit</button><button type="button" class="view-action view-danger" id="deleteEntry"><svg class="line-icon"><use href="#i-trash"/></svg> Delete</button><button type="button" class="button button-primary view-done" data-close="viewDialog">Done <svg class="line-icon"><use href="#i-arrow"/></svg></button></div></dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
