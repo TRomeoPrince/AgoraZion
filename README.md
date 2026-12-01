@@ -1,0 +1,79 @@
+# ECHO ✧
+
+### A universe of becoming.
+
+> Everything you've built. Everything you'll become.
+
+Project Echo is a handmade, personal, **local-first web app**: part project constellation, part milestone journal, part idea laboratory, part letter to the future. It began on **December 1, 2026** as a gift intended to outlive a subscription.
+
+**No account. No subscription. No API key. No database. No telemetry.** Your personal entries live in your browser, and you can export them at any time.
+
+## What's inside
+
+| Space | What it does |
+|---|---|
+| Overview | Living dashboard, featured projects, daily intention, milestones and optional GitHub pulse |
+| Universe | Interactive canvas of interconnected projects, filter and search, add/edit/remove projects and external links |
+| Time machine | Personal history and milestones with dates, categories and project links |
+| Idea laboratory | Capture, edit and organize ideas through Someday → In motion → Made real |
+| Legacy vault | Write dated letters to your future self; letters with future dates remain concealed in the app until then |
+| Settings & backup | Local profile, night mode, reduced motion, portable JSON export/import, browser reset, optional GitHub sync |
+
+## Run it locally
+
+No build step or dependencies needed. You **must** use a local server, not open `index.html` directly, because it uses JavaScript modules and a service worker.
+
+```bash
+python3 -m http.server 8000
+```
+
+Open **http://localhost:8000/**.
+
+To run tests (Node.js 20+):
+
+```bash
+npm test
+npm run check
+```
+
+## Publish on GitHub Pages
+
+This project is deliberately built as static files with relative paths. In your repository:
+
+1. Go to **Settings → Pages**.
+2. Set **Build and deployment → Deploy from a branch**.
+3. Select **main** and **/(root)**, then save.
+4. GitHub will make the site available at **https://tr0meoprince.github.io/random2/** (use the exact URL shown by GitHub Pages; the `TRomeoPrince` username is case-insensitive).
+
+This deployment step depends on repository Pages settings. Committing the files **does not automatically enable Pages**.
+
+## Data, privacy & safety
+
+- All personal data is stored locally in `localStorage` under `project-echo:v1`.
+- **Export your backup** before clearing browser storage or changing devices. Import replaces the locally saved archive after confirmation.
+- LocalStorage is **not encrypted**. “Sealed” future letters are a user interface courtesy, *not a secure lock*. Anyone with access to the browser profile or exported JSON may read them. Do not store secrets here.
+- The optional GitHub pulse reads only publicly available information from `api.github.com/users/<handle>`, and is never called automatically. It may be rate-limited or unavailable offline.
+- No external data is sent by Echo itself except optional public GitHub requests and optional Google Fonts requests when online. Local fallback fonts work offline.
+- The offline service worker caches same-origin static application assets only; it does not cache API data.
+- Project links are external and open in a new tab.
+
+## Make it yours
+
+Open **Settings & backup**, change your name and public GitHub handle. The initial constellation contains selected public and user-provided project references; everything is editable.
+
+This is a complete foundation you can continue building on. There are no paid dependencies, secrets, or hosting commitments.
+
+## Technical notes
+
+- Plain HTML, CSS and native JavaScript modules.
+- Responsive canvas constellation, pointer interaction and accessible list alternative.
+- Dark mode, reduced-motion support, mobile navigation, semantic markup and keyboard focus states.
+- Defensive parsing of imported JSON and URL scheme allowlisting.
+- Progressive web app manifest and offline-first service worker.
+- Zero runtime/build dependencies, Node built-in test runner and GitHub Actions checks.
+
+See [Architecture](docs/ARCHITECTURE.md) and [Testing](docs/TESTING.md).
+
+---
+
+*Built with care. Kept for the journey.* ✧
