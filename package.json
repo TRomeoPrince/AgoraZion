@@ -8,7 +8,7 @@
     "test": "node --test",
     "check": "node scripts/check.mjs",
     "verify": "npm run check && npm test",
-    "serve": "npx --yes http-server . -p 4173 -c-1"
+    "serve": "node scripts/serve.mjs"
   },
   "engines": { "node": ">=20" },
   "license": "MIT"

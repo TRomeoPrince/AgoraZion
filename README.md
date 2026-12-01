@@ -35,10 +35,11 @@ The first keepsake is a short welcome note. It can be edited or deleted like any
 **Option B — run locally**
 
 ```bash
-python -m http.server 4173
+npm run serve
+# Or: python -m http.server 4173
 ```
 
-Then open `http://localhost:4173`. No `npm install` needed to use the app.
+Then open `http://localhost:4173`. No `npm install` or package download is needed to use the app (Node.js or Python is enough).
 
 > Opening `index.html` directly as a `file://` URL will not reliably load ES modules or the offline service worker. Use a local HTTP server.
 
@@ -83,6 +84,7 @@ This performs static asset checks and the built-in Node test suite for the date 
 ├── manifest.webmanifest  # Installable web app manifest
 ├── icons/lumen.svg       # Original vector mark
 ├── tests/core.test.mjs   # Unit tests
+├── scripts/serve.mjs     # Dependency-free local server
 ├── scripts/check.mjs     # Static integrity check
 ├── .github/workflows/ci.yml
 ├── LICENSE

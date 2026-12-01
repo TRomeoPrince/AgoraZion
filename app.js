@@ -213,19 +213,19 @@ function saveEntry(event) {
     const record = makeRecord(fields, existing);
     if (existing) records = records.map(item => item.id === record.id ? record : item);
     else records.unshift(record);
-    persist();
+    const saved = persist();
     refs.editor.close();
     render();
-    notify(kind === 'letter' ? 'Your letter is tucked away for tomorrow. ✦' : 'A little light has been saved. ✦');
+    notify(!saved ? 'Kept for this session only. Please export a backup.' : kind === 'letter' ? 'Your letter is tucked away for tomorrow. ✦' : 'A little light has been saved. ✦');
   } catch (error) { notify(error.message || 'Could not save that keepsake.'); }
 }
 function removeEntry() {
   const item = records.find(r => r.id === viewingId);
   if (!item || !window.confirm(`Permanently delete “${item.title}”? This cannot be undone.`)) return;
   records = records.filter(r => r.id !== item.id);
-  persist();
+  const saved = persist();
   refs.view.close(); viewingId = null;
-  render(); notify('That keepsake was removed.');
+  render(); notify(saved ? 'That keepsake was removed.' : 'Removed for this session only. Storage is unavailable.');
 }
 function exportData() {
   const content = exportBackup(records);
@@ -243,13 +243,13 @@ async function importData(event) {
   const file = event.target.files?.[0];
   event.target.value = '';
   if (!file) return;
-  if (file.size > 2_000_000) { notify('That backup is too large (2 MB maximum).'); return; }
+  if (file.size > 10_000_000) { notify('That backup is too large (10 MB maximum).'); return; }
   try {
     const incoming = JSON.parse(await file.text());
     const result = mergeImport(records, incoming);
     records = result.records;
-    persist(); render();
-    notify(`${result.added} ${result.added === 1 ? 'light' : 'lights'} restored. ${result.skipped} skipped as duplicates or invalid.`);
+    const saved = persist(); render();
+    notify(!saved ? 'Restored in this session only. Export a backup to protect your entries.' : `${result.added} ${result.added === 1 ? 'light' : 'lights'} restored. ${result.skipped} skipped as duplicates or invalid.`);
   } catch (error) { notify(error.message || 'That backup could not be read.'); }
 }
 function setTheme(theme) {
