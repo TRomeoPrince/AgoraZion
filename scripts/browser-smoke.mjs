@@ -93,6 +93,8 @@ try {
   assert.equal(await js("document.querySelectorAll('.metric-card').length"), 4);
   await snapshot('prince-os-desktop.png');
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  // CSS media-query transitions must settle before capturing the narrow layout.
+  await sleep(650);
   await snapshot('prince-os-mobile.png');
   await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 
