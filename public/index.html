@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#071018">
+  <meta name="description" content="SENTINEL — your local-first engineering command center and living project memory.">
+  <title>SENTINEL — Project Command Center</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="stylesheet" href="/styles.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <div class="backdrop-grid" aria-hidden="true"></div>
+  <div class="app-shell" id="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none"><path d="M24 4 42 14v20L24 44 6 34V14L24 4Z" stroke="currentColor" stroke-width="1.8"/><path d="m13 30 11-20 11 20H13Zm7 0 4 8 4-8" stroke="currentColor" stroke-width="1.8"/><circle cx="24" cy="24" r="3" fill="currentColor"/></svg>
+        </div>
+        <div><div class="brand-title">SENTINEL<span class="brand-period">.</span></div><div class="brand-caption">ENGINEERING OS <span> / 01</span></div></div>
+      </div>
+      <div class="sidebar-body">
+        <div class="nav-caption">WORKSPACE</div>
+        <nav class="nav-list" aria-label="Main navigation">
+          <button class="nav-link active" data-view="overview" aria-current="page"><span data-icon="overview"></span><span>Overview</span><span class="nav-dot"></span></button>
+          <button class="nav-link" data-view="repositories"><span data-icon="layers"></span><span>Repositories</span><span class="nav-count" id="repo-count-side">—</span></button>
+          <button class="nav-link" data-view="activity"><span data-icon="activity"></span><span>Activity</span></button>
+          <button class="nav-link" data-view="ideas"><span data-icon="idea"></span><span>Idea vault</span><span class="nav-count" id="idea-count-side">—</span></button>
+          <button class="nav-link" data-view="handover"><span data-icon="document"></span><span>Handover engine</span></button>
+        </nav>
+        <div class="nav-caption nav-caption-second">CONTROL</div>
+        <nav class="nav-list" aria-label="Settings navigation">
+          <button class="nav-link" data-view="settings"><span data-icon="settings"></span><span>Settings</span></button>
+        </nav>
+        <div class="sidebar-spacer"></div>
+        <div class="side-note"><div class="side-note-top"><span class="pulse-orb"></span><span>INDEPENDENCE MODE</span></div><p>Your workspace lives on your machine. No AI subscription required.</p><span class="side-note-line"></span><small>Local first. Yours forever.</small></div>
+      </div>
+      <div class="side-footer"><span class="tiny-terminal">&gt;_</span><div><strong>THE BUILDER CONTINUES</strong><span>Made to outlast the tools.</span></div><span class="version">v1.0</span></div>
+    </aside>
+
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="topbar-left"><button class="icon-btn mobile-menu" id="menu-btn" aria-label="Toggle navigation" title="Toggle navigation"><span data-icon="menu"></span></button><span class="topbar-kicker">WORKSPACE <span class="slash">/</span></span><span class="topbar-where" id="page-breadcrumb">Overview</span></div>
+        <div class="topbar-right">
+          <div class="search-box"><span data-icon="search"></span><input id="global-search" type="search" aria-label="Find a repository" placeholder="Search your universe…" autocomplete="off"><kbd>⌘ K</kbd></div>
+          <button id="refresh-btn" class="icon-btn refresh-btn" aria-label="Sync with GitHub" title="Sync with GitHub"><span data-icon="refresh"></span></button>
+          <button id="theme-btn" class="icon-btn" aria-label="Toggle color theme" title="Toggle color theme"><span data-icon="sun"></span></button>
+          <div class="connection-pill" id="connection-pill"><span class="status-light"></span><span>INITIALIZING</span></div>
+        </div>
+      </header>
+      <main id="main-content" tabindex="-1">
+        <section id="view-overview" class="view active" aria-label="Overview">
+          <div class="hero reveal">
+            <div class="hero-copy"><span class="eyebrow"><span class="eyebrow-line"></span> YOUR PERSONAL MISSION CONTROL <span class="hero-index">001 / ∞</span></span><h1>Everything you build.<br><span>One place to remember it.</span></h1><p>Ideas become code. Code becomes legacy. Keep every project, decision, and next move in focus.</p><div class="hero-actions"><button class="btn btn-accent" data-action="browse-projects"><span data-icon="layers"></span> Explore projects <span class="arrow-right">↗</span></button><button class="btn btn-quiet" data-action="add-idea"><span data-icon="plus"></span> Capture an idea</button></div></div>
+            <div class="hero-art" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="orbit-center"><svg viewBox="0 0 76 76" fill="none"><path d="M38 6 66 22v32L38 70 10 54V22L38 6Z" stroke="currentColor" stroke-width="2"/><path d="M24 48 38 22l14 26H24Z" stroke="currentColor" stroke-width="2"/><path d="m32 48 6 10 6-10" stroke="currentColor" stroke-width="2"/><circle cx="38" cy="38" r="4" fill="currentColor"/></svg></div><span class="orbit-point point-1"></span><span class="orbit-point point-2"></span><span class="orbit-point point-3"></span><div class="art-code art-code-1">const future = build();</div><div class="art-code art-code-2">● ALL SYSTEMS YOURS</div></div>
+          </div>
+          <div class="section-head"><div><span class="section-eyebrow">AT A GLANCE</span><h2>Workspace telemetry</h2></div><div class="tiny-muted" id="last-sync-label">Awaiting first sync</div></div>
+          <div class="stat-grid" id="stats-grid" aria-live="polite"></div>
+          <div class="overview-grid">
+            <div class="panel panel-activity"><div class="panel-heading"><div><span class="section-eyebrow">REPOSITORY PULSE</span><h3>Latest push distribution</h3><p class="subtle">Number of repositories whose most recent push was in each month.</p></div><span class="panel-marker">06 MONTHS</span></div><div id="pulse-chart" class="pulse-chart"></div></div>
+            <div class="panel panel-focus"><div class="panel-heading"><div><span class="section-eyebrow">AT YOUR FINGERTIPS</span><h3>Quick actions</h3></div><span class="panel-marker">03 SHORTCUTS</span></div><div class="quick-actions"><button data-action="add-idea"><span class="quick-symbol symbol-green"><span data-icon="idea"></span></span><span><strong>Capture a thought</strong><small>Don't let the spark disappear</small></span><span class="quick-arrow">↗</span></button><button data-action="handover"><span class="quick-symbol symbol-blue"><span data-icon="document"></span></span><span><strong>Generate a handover</strong><small>Carry project context anywhere</small></span><span class="quick-arrow">↗</span></button><button data-action="sync"><span class="quick-symbol symbol-gold"><span data-icon="refresh"></span></span><span><strong>Refresh your universe</strong><small>Retrieve the latest GitHub data</small></span><span class="quick-arrow">↗</span></button></div></div>
+          </div>
+          <div class="section-head projects-heading"><div><span class="section-eyebrow">THE WORK</span><h2>Projects in focus</h2></div><button class="text-link" data-action="browse-projects">All repositories <span>↗</span></button></div>
+          <div class="featured-grid" id="featured-grid"></div>
+          <div class="footer-quote"><span class="quote-star">✳</span><p>“The tools may change. <em>The builder continues.</em>”</p><span>— SENTINEL / 2026</span></div>
+        </section>
+
+        <section id="view-repositories" class="view" aria-label="Repositories"><div class="page-intro"><div><span class="section-eyebrow">YOUR DIGITAL UNIVERSE</span><h1>Repository constellation<span class="accent-dot">.</span></h1><p>Every project has a story. Find the next chapter.</p></div><button class="btn btn-outline" data-action="sync"><span data-icon="refresh"></span> Sync GitHub</button></div><div class="filter-strip"><div class="filter-tabs" id="repo-filter-tabs"><button class="filter-chip active" data-repo-filter="all">All</button><button class="filter-chip" data-repo-filter="active">In motion</button><button class="filter-chip" data-repo-filter="starred">Starred</button><button class="filter-chip" data-repo-filter="archived">Archived</button></div><div class="filter-select-wrap"><label for="repo-sort">SORT</label><select id="repo-sort"><option value="recent">Recent activity</option><option value="name">Name A–Z</option><option value="stars">GitHub stars</option></select></div></div><div id="repo-results-meta" class="results-meta"></div><div class="repository-grid" id="repository-grid"></div></section>
+
+        <section id="view-activity" class="view" aria-label="Activity"><div class="page-intro"><div><span class="section-eyebrow">REAL MOMENTUM, REAL HISTORY</span><h1>Activity stream<span class="accent-dot">.</span></h1><p>A chronological window into the work behind the work.</p></div><button class="btn btn-outline" data-action="sync"><span data-icon="refresh"></span> Refresh timeline</button></div><div class="activity-layout"><div class="panel"><div class="panel-heading"><div><span class="section-eyebrow">PUBLIC GITHUB ACTIVITY</span><h3>Recent events</h3></div><span class="panel-marker">LIVE ON SYNC</span></div><div id="activity-feed" class="activity-feed"></div></div><aside class="panel activity-aside"><span class="section-eyebrow">A NOTE ON THE DATA</span><h3>No invented milestones.</h3><p>SENTINEL only displays GitHub events and repository timestamps actually returned by GitHub. Events may be limited by GitHub's retention and visibility rules.</p><span class="aside-divider"></span><div class="mini-insight"><span data-icon="shield"></span><span>Public events don't reveal private actions. Connect a read-only token for private repository discovery.</span></div></aside></div></section>
+
+        <section id="view-ideas" class="view" aria-label="Idea vault"><div class="page-intro"><div><span class="section-eyebrow">SMALL SPARKS, BIG SYSTEMS</span><h1>The idea vault<span class="accent-dot">.</span></h1><p>A safe place for the ideas you haven't built. Yet.</p></div><button class="btn btn-accent" data-action="add-idea"><span data-icon="plus"></span> New idea</button></div><div class="vault-banner"><span data-icon="spark"></span><p>The best ideas don't arrive on a schedule. Capture them before they disappear.</p><span class="vault-counter" id="vault-counter">0 IDEAS CAPTURED</span></div><div class="kanban" id="kanban"></div></section>
+
+        <section id="view-handover" class="view" aria-label="Handover engine"><div class="page-intro"><div><span class="section-eyebrow">CONTEXT IS EVERYTHING</span><h1>Handover engine<span class="accent-dot">.</span></h1><p>Your work shouldn't need to be explained from scratch, ever again.</p></div></div><div class="handover-layout"><div class="panel handover-form"><div class="handover-glyph"><span data-icon="document"></span></div><h2>Build a project memory.</h2><p>SENTINEL assembles verified repository metadata, recent commits, workflow runs, the README, and your private notes into one portable Markdown document.</p><label class="field-label" for="handover-repo">CHOOSE A REPOSITORY</label><select id="handover-repo" class="input-control"><option value="">Select a project…</option></select><button class="btn btn-accent btn-full" id="generate-handover"><span data-icon="spark"></span> Generate handover <span>↗</span></button><div class="form-footnote"><span data-icon="shield"></span><span>Deterministic, source-grounded, and completely free of fabricated AI summaries.</span></div></div><div class="panel handover-preview-panel"><div class="preview-toolbar"><div class="file-label"><span class="file-dot"></span><span id="handover-filename">handover.md</span></div><div class="preview-actions"><button class="mini-button" id="copy-handover" disabled>Copy</button><button class="mini-button" id="download-handover" disabled>Download</button></div></div><div class="handover-preview" id="handover-preview"><div class="preview-empty"><span data-icon="document"></span><h3>Your next chapter starts here.</h3><p>Select a repository to create a verified project handover.</p></div></div></div></div></section>
+
+        <section id="view-settings" class="view" aria-label="Settings"><div class="page-intro"><div><span class="section-eyebrow">YOUR MACHINE, YOUR RULES</span><h1>Control room<span class="accent-dot">.</span></h1><p>Own your data. Decide what connects.</p></div></div><div class="settings-grid"><div class="panel settings-card"><span class="section-eyebrow">01 / INTEGRATIONS</span><h3>GitHub connection</h3><p>SENTINEL works with public repositories out of the box. Add a token on the server to include private repositories and raise API rate limits.</p><form id="settings-form" class="settings-form"><label class="field-label" for="settings-username">GITHUB USERNAME</label><div class="field-row"><input class="input-control" id="settings-username" maxlength="39" required spellcheck="false" placeholder="GitHub username"><button class="btn btn-accent" type="submit">Save</button></div></form><div class="config-line"><span>GitHub mode</span><strong id="settings-github-mode">PUBLIC</strong></div><div class="config-line"><span>Storage mode</span><strong>LOCAL JSON FILE</strong></div><p class="tiny-muted">Token setup: add <code>GITHUB_TOKEN</code> to your private <code>.env</code> file, then restart. Never paste tokens into this dashboard.</p></div><div class="panel settings-card"><span class="section-eyebrow">02 / DATA OWNERSHIP</span><h3>Back up your universe</h3><p>Download your ideas, notes, stars, and preferences as portable JSON. Restore the workspace on another computer at any time.</p><div class="settings-buttons"><button class="btn btn-outline" id="export-btn"><span data-icon="download"></span> Export backup</button><button class="btn btn-quiet" id="import-btn"><span data-icon="upload"></span> Restore backup</button><input type="file" accept="application/json,.json" id="import-file" hidden></div><div class="config-line"><span>Backup format</span><strong>JSON V1</strong></div><div class="config-line"><span>External database</span><strong>NOT REQUIRED</strong></div></div><div class="panel settings-card settings-wide"><span class="section-eyebrow">03 / PHILOSOPHY</span><h3>Built for independence.</h3><p>Zero npm runtime dependencies. No mandatory accounts beyond GitHub. No tracking analytics. No paid AI endpoints. Optional hosting, with an access key required whenever the server listens outside localhost.</p><div class="philosophy-tags"><span>LOCAL FIRST</span><span>OPEN SOURCE</span><span>PORTABLE</span><span>NO SUBSCRIPTION</span></div><div id="logout-row" hidden><button class="btn btn-outline" id="logout-btn">Lock this workspace</button></div></div></div></section>
+      </main>
+    </div>
+  </div>
+  <div class="mobile-backdrop" id="mobile-backdrop" hidden></div>
+  <dialog id="modal" class="modal"><div id="modal-body"></div></dialog>
+  <div class="toast-region" id="toasts" aria-live="polite" aria-atomic="true"></div>
+  <div id="lock-screen" class="lock-screen" hidden><form id="unlock-form" class="unlock-panel"><div class="lock-icon"><span data-icon="shield"></span></div><span class="section-eyebrow">PRIVATE CONTROL ROOM</span><h2>Unlock SENTINEL.</h2><p>Enter the access key configured on the server. Your projects and notes are protected.</p><label class="field-label" for="access-key">ACCESS KEY</label><input id="access-key" class="input-control" type="password" autocomplete="current-password" required><button class="btn btn-accent btn-full" type="submit">Unlock workspace <span>↗</span></button><p id="login-error" class="login-error" role="alert"></p></form></div>
+</body>
+</html>

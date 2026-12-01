@@ -1,0 +1,23 @@
+name: Sentinel checks
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    name: Node.js checks
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    strategy:
+      matrix:
+        node-version: ['22', '24']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Syntax checks
+        run: npm run check
+      - name: Unit and integration tests
+        run: npm test
