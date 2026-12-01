@@ -63,7 +63,7 @@ async function snapshot(name) {
 }
 try {
   let endpoint;
-  for (let i = 0; i < 100; i++) {
+  for (let i = 0; i < 250; i++) {
     try {
       const response = await fetch('http://127.0.0.1:' + port + '/json/list');
       if (response.ok) {
@@ -72,9 +72,9 @@ try {
         if (endpoint) break;
       }
     } catch (_) {}
-    await sleep(120);
+    await sleep(140);
   }
-  if (!endpoint) throw new Error('Cannot connect to headless Chrome.');
+  if (!endpoint) throw new Error('Cannot connect to headless Chrome within startup window. Check installed Chrome and runner resources.');
   ws = new WebSocket(endpoint);
   await new Promise(function (resolve, reject) { ws.addEventListener('open', resolve, { once: true }); ws.addEventListener('error', reject, { once: true }); });
   ws.addEventListener('message', function (event) {
@@ -92,6 +92,9 @@ try {
   await waitFor("document.querySelector('.hero h1')?.textContent.includes('Build what')");
   assert.equal(await js("document.querySelectorAll('.metric-card').length"), 4);
   await snapshot('prince-os-desktop.png');
+  await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await snapshot('prince-os-mobile.png');
+  await send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
 
   await js("document.querySelector('[data-nav=projects]').click()");
   await waitFor("document.querySelectorAll('.project-card').length >= 5");
@@ -124,7 +127,6 @@ try {
   await send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
   await js("document.querySelector('[data-nav=overview]')?.click()");
   await waitFor("!!document.querySelector('.mobile-toggle')");
-  await snapshot('prince-os-mobile.png');
   await js("document.querySelector('[data-action=toggle-menu]').click()");
   assert.equal(await js("document.querySelector('.sidebar').classList.contains('sidebar-open')"), true);
   assert.equal(runtimeErrors.length, 0, 'Browser runtime exceptions: ' + runtimeErrors.join('; '));
