@@ -23,7 +23,12 @@ self.addEventListener('fetch', function (event) {
     event.respondWith(fetch(event.request).catch(function () { return caches.match('./index.html'); }));
     return;
   }
-  event.respondWith(caches.match(event.request).then(function (cached) {
-    return cached || fetch(event.request);
-  }));
+  // Prefer a fresh version when online; fall back to the cached asset offline.
+  event.respondWith(fetch(event.request).then(function (response) {
+    if (response.ok) {
+      const copy = response.clone();
+      event.waitUntil(caches.open(CACHE).then(function (cache) { return cache.put(event.request, copy); }));
+    }
+    return response;
+  }).catch(function () { return caches.match(event.request); }));
 });
