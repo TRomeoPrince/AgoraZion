@@ -32,7 +32,7 @@ export function exportData(data) {
   setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
 }
 export async function importData(file) {
-  if (!file || file.size > 3 * 1024 * 1024) throw new Error('Select a JSON backup smaller than 3 MB.');
+  if (!file || file.size > 10 * 1024 * 1024) throw new Error('Select a JSON backup smaller than 10 MB.');
   let parsed;
   try { parsed = JSON.parse(await file.text()); }
   catch (_) { throw new Error('This file does not contain valid JSON.'); }
