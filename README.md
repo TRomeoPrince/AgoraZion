@@ -43,7 +43,7 @@ This project is deliberately built as static files with relative paths. In your 
 1. Go to **Settings → Pages**.
 2. Set **Build and deployment → Deploy from a branch**.
 3. Select **main** and **/(root)**, then save.
-4. GitHub will make the site available at **https://tr0meoprince.github.io/random2/** (use the exact URL shown by GitHub Pages; the `TRomeoPrince` username is case-insensitive).
+4. GitHub will make the site available at **https://tromeoprince.github.io/random2/** (use the exact URL shown by GitHub Pages; the `TRomeoPrince` username is case-insensitive).
 
 This deployment step depends on repository Pages settings. Committing the files **does not automatically enable Pages**.
 
