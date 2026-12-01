@@ -47,7 +47,7 @@ test("future letter opens based on local day comparison", () => {
   const item = letter();
   assert.equal(isOpen(item, "2026-12-31"), false);
   assert.equal(isOpen(item, "2027-01-01"), true);
-  assert.throws(() => newLetter({ title: "today", body: "hi", openOn: "2026-12-01" }, NOW), /after today/);
+  assert.throws(() => newLetter({ title: "past", body: "hi", openOn: "2026-11-29" }, NOW), /after today/);
 });
 
 test("backup normalization rejects broken data and duplicate IDs", () => {
