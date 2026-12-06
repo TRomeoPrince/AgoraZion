@@ -329,3 +329,15 @@
 .connect-launch-card p{font-size:11px;color:var(--muted);margin:0}
 .connect-launch-card .primary-btn{flex-shrink:0;text-decoration:none}
 @media(max-width:700px){.connect-hero{align-items:flex-start}.connect-hero-mark{flex-basis:60px;height:60px;border-radius:18px;font-size:30px}.connect-repo-heading{align-items:stretch;flex-direction:column}.connect-search{min-width:0}.connect-repo-grid{grid-template-columns:1fr}.connect-principles{grid-template-columns:1fr}.connect-launch-card{align-items:flex-start;flex-direction:column}.connect-launch-card .primary-btn{align-self:flex-start}.connect-account-actions{flex-direction:column;align-items:stretch}.connect-account-actions button{width:100%}}
+
+
+/* ECHO / interactive 3D universe */
+.star-field{min-height:610px;isolation:isolate;background:radial-gradient(ellipse at 50% 48%,#2b3a54 0%,#1a263d 48%,#111a2b 100%)}
+.star-field::after{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(ellipse at 50% 48%,transparent 38%,rgba(5,11,21,.28) 100%)}
+.star-field canvas{z-index:1;touch-action:none;outline:none}
+.star-field canvas:focus-visible{outline:2px solid rgba(208,229,185,.85);outline-offset:-6px;border-radius:20px}
+.star-field .field-top-label,.star-field .field-count,.star-field .field-mode,.star-field .field-foot{z-index:2}
+.field-mode{position:absolute;right:22px;top:48px;padding:7px 10px;border:1px solid rgba(211,231,218,.2);border-radius:999px;background:rgba(11,20,34,.58);color:#c7d9c8;font-size:8px;font-weight:800;letter-spacing:.14em;pointer-events:none;backdrop-filter:blur(8px)}
+.field-foot{max-width:calc(100% - 42px);line-height:1.45}
+@media(max-width:910px){.star-field{min-height:520px}}
+@media(max-width:650px){.star-field{min-height:470px}.field-top-label{left:17px;top:18px;font-size:8px}.field-count{right:16px;top:18px;font-size:8px}.field-mode{right:16px;top:43px;font-size:7px;padding:6px 8px}.field-foot{left:12px;bottom:12px;max-width:calc(100% - 24px);font-size:8px;padding:7px 9px}}
