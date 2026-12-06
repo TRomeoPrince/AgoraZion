@@ -88,3 +88,10 @@ This is the connection foundation, not cross-device data sync. The personal arch
 PRINCE OS stores its workspace under `prince-os:v1`, separate from Echo's `project-echo:v1` and the other embedded workspaces. Echo's main JSON backup does not include this data; use PRINCE OS Settings to export/import its own JSON backup. LocalStorage is not encrypted, and separate keys are a data-model boundary rather than a security boundary.
 
 The nested service worker is scoped to `/prince-os/` and uses the `prince-os-echo-*` cache namespace. It must not delete Echo, LUMEN, CONTINUUM, Little Universe or the standalone PRINCE OS caches. Echo's root service worker also precaches the embedded module's static shell for offline access. When updating the standalone project, deliberately refresh the embedded copy and keep its cache namespace scoped.
+
+
+## Agora Zion workspace integration contract
+
+The shell is the owner of global navigation, profile-level appearance and the overall workspace frame. First-party workspaces remain independently deployable modules, but are embedded same-origin and use `src/workspace-bridge.js` as their host contract. The parent sends a validated `agora:theme` message; the bridge emits an `agora:appearance` event and reports readiness. Modules map the shared appearance onto their own design tokens rather than maintaining a competing global theme toggle while embedded. CONTINUUM, PRINCE OS, Little Universe and LUMEN retain their own domain features and existing local-storage namespaces. No private workspace records are copied into the Agora shell by this bridge. Module-specific navigation remains available where needed; the host remains the single global wayfinding layer.
+
+This is a same-origin integration boundary, not a claim that independent backends or databases are synchronized. Cross-module business data exchange must be added through explicit, permissioned APIs/events with a defined schema; it must never be achieved by reading another module's local storage.
