@@ -40,3 +40,6 @@
 .sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
 @media(max-width:900px) { .intel-connect { grid-template-columns:1fr; }.intel-grid { grid-template-columns:1fr; } }
 @media(max-width:600px) { .intel-repo-form, .intel-repo-heading { align-items:stretch; flex-direction:column; }.intel-repo-form .btn { width:100%; }.compare-form { grid-template-columns:1fr; }.compare-form button { grid-column:auto; }.compare-stats { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+
+/* Match the shared navigation links and retain a usable mobile drawer. */
+.intelligence-content .nav-link { text-decoration: none; }
