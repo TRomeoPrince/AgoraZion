@@ -1,4 +1,4 @@
-import { DEFAULT_STATE, CATEGORIES, STATUSES } from './data.js';
+import { DEFAULT_STATE, CATEGORIES, STATUSES, TOOL_CATEGORIES } from './data.js';
 export const STORAGE_KEY = 'project-echo:v1';
 export const MAX_TEXT = 12000;
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -26,6 +26,25 @@ export function normalizeState(input) {
     const id = cleanId(p?.id); if (!id || projectIds.has(id)) return null; projectIds.add(id);
     return { id, name: cleanString(p?.name, 100) || 'Untitled project', description: cleanString(p?.description, 2000), category: CATEGORIES[p?.category] ? p.category : 'creative', status: STATUSES.includes(p?.status) ? p.status : 'Exploring', url: safeUrl(p?.url), year: cleanDate(p?.year) || '2026', featured: !!p?.featured };
   }).filter(Boolean);
+  const toolIds = new Set();
+  const tools = (Array.isArray(input.tools) ? input.tools : defaults.tools).slice(0, 200).map(t => {
+    const id = cleanId(t?.id);
+    if (!id || toolIds.has(id)) return null;
+    toolIds.add(id);
+    const name = cleanString(t?.name, 100) || 'Untitled tool';
+    const launchUrl = safeUrl(t?.launchUrl);
+    const sourceUrl = safeUrl(t?.sourceUrl);
+    if (!launchUrl && !sourceUrl) return null;
+    return {
+      id, name,
+      description: cleanString(t?.description, 1200),
+      category: TOOL_CATEGORIES.includes(t?.category) ? t.category : 'Other',
+      icon: cleanString(t?.icon, 8) || '✧',
+      launchUrl, sourceUrl,
+      publishUrl: safeUrl(t?.publishUrl),
+      builtIn: !!t?.builtIn,
+    };
+  }).filter(Boolean);
   const milestoneIds = new Set();
   const milestones = (Array.isArray(input.milestones) ? input.milestones : defaults.milestones).slice(0, 1000).map(m => {
     const id = cleanId(m?.id); if (!id || milestoneIds.has(id)) return null; milestoneIds.add(id);
@@ -50,7 +69,7 @@ export function normalizeState(input) {
   const github = input.github && typeof input.github === 'object' ? input.github : {};
   return { schema: 1,
     profile: { name: cleanString(profile.name, 60) || defaults.profile.name, github: cleanString(profile.github, 39).replace(/[^\w-]/g, '') || defaults.profile.github, theme: ['light','dark','continuum-light','continuum-dark','little-universe-light','little-universe-dark'].includes(profile.theme) ? profile.theme : 'light', reducedMotion: !!profile.reducedMotion },
-    projects, milestones, ideas, letters, intentions, achievements: [],
+    projects, tools, milestones, ideas, letters, intentions, achievements: [],
     github: { checkedAt: typeof github.checkedAt === 'string' ? github.checkedAt : null, repoCount: Number.isInteger(github.repoCount) && github.repoCount >= 0 ? github.repoCount : null, recent: (Array.isArray(github.recent) ? github.recent : []).slice(0, 6).map(r => ({ name: cleanString(r?.name, 100), url: safeUrl(r?.url), description: cleanString(r?.description, 300), updated: cleanString(r?.updated, 40) })) },
   };
 }
