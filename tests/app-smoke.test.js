@@ -75,15 +75,12 @@ globalThis.getComputedStyle=node=>{
     getPropertyValue:name=>values[name]||'',
     colorScheme:values.colorScheme,
     fontFamily:'"DM Sans",system-ui,sans-serif',
-    backgroundColor:node===document.body?values['--canvas']:'#ffffff',
-    color:values['--ink'],
+    backgroundColor:node===document.body?values['--canvas']:node?.selector?.includes('.primary-btn')?values['--dark']:values['--surface'],
+    color:node?.selector?.includes('.primary-btn')?'#ffffff':node?.selector?.includes('.hero h2 em')?values.heroAccent:node?.selector?.includes('.hero p')?values['--muted']:node?.selector?.includes('.hero')?'#ffffff':values['--ink'],
     borderColor:values['--border'],
-    borderRadius:'10px',
+    borderRadius:node?.selector?.includes('.surface-card')?'18px':'10px',
     boxShadow:values['--shadow'],
-    backgroundImage:values.heroBackground || '',
-    ...(node?.selector?.includes('.hero h2 em')?{color:values.heroAccent}:{}),
-    ...(node?.selector?.includes('.hero p')?{color:values['--muted']}:{}),
-    ...(node?.selector?.includes('.hero')?{color:'#ffffff'}:{})
+    backgroundImage:values.heroBackground || ''
   };
 };
 globalThis.window={addEventListener(name,handler){listeners['window:'+name]=handler;},
