@@ -7,12 +7,18 @@ import {
   postPrinceAITheme
 } from '../src/princeai-bridge.js';
 
-test('PrinceAI opens on the expected local service origin', () => {
+const THEMES = [
+  'light', 'dark',
+  'continuum-light', 'continuum-dark',
+  'little-universe-light', 'little-universe-dark'
+];
+
+test('PrinceAI uses the embedded local workspace URL', () => {
   assert.equal(PRINCE_AI_ORIGIN, 'http://127.0.0.1:8000');
-  assert.equal(PRINCE_AI_URL, 'http://127.0.0.1:8000/?agora=1');
+  assert.equal(PRINCE_AI_URL, 'http://127.0.0.1:8000/?embed=1');
 });
 
-test('only the registered PrinceAI window can complete the appearance handshake', () => {
+test('only the registered PrinceAI frame can complete the appearance handshake', () => {
   const target = {};
   const ready = {
     origin: PRINCE_AI_ORIGIN,
@@ -25,15 +31,25 @@ test('only the registered PrinceAI window can complete the appearance handshake'
   assert.equal(isPrinceAIReadyMessage({ ...ready, data: { type: 'agora:workspace-ready', module: 'other' } }, target), false);
 });
 
-test('appearance messages accept only the six canonical Agora themes', () => {
-  for (const theme of ['light', 'dark', 'continuum-light', 'continuum-dark', 'little-universe-light', 'little-universe-dark']) {
-    const target = { closed: false, messages: [], postMessage(message, origin) { this.messages.push({ message, origin }); } };
-    assert.equal(postPrinceAITheme(target, theme, { accent: '#ad7844' }), true);
+test('appearance messages use the exact loopback target origin and all six Agora themes', () => {
+  for (const theme of THEMES) {
+    const target = {
+      closed: false,
+      messages: [],
+      postMessage(message, origin) { this.messages.push({ message, origin }); }
+    };
+    const tokens = { canvas: '#faf8f3', dark: '#182237', radius: '18px' };
+    assert.equal(postPrinceAITheme(target, theme, tokens), true);
     assert.equal(target.messages[0].origin, PRINCE_AI_ORIGIN);
     assert.equal(target.messages[0].message.type, 'agora:theme');
     assert.equal(target.messages[0].message.theme, theme);
+    assert.equal(target.messages[0].message.tokens, tokens);
   }
-  const target = { closed: false, postMessage() { throw new Error('must not send'); } };
+});
+
+test('invalid themes and incomplete payloads are never sent', () => {
+  const target = { postMessage() { throw new Error('must not send'); } };
   assert.equal(postPrinceAITheme(target, 'not-a-theme', {}), false);
-  assert.equal(postPrinceAITheme({ ...target, closed: true }, 'dark', {}), false);
+  assert.equal(postPrinceAITheme(target, 'dark', null), false);
+  assert.equal(postPrinceAITheme(null, 'dark', {}), false);
 });
