@@ -5,6 +5,7 @@ import assert from 'node:assert/strict';
 const listeners={};
 const embeddedFrames=[];
 const frameMessages=[];
+const openedWindows=[];
 const themeValues={
   light:{
     '--canvas':'#f7f6f2','--surface':'#ffffff','--surface-soft':'#fafaf7','--ink':'#202534',
@@ -35,7 +36,8 @@ globalThis.document={documentElement:{dataset:{}},body:{},querySelector:getNode,
 globalThis.getComputedStyle=()=>{const values=themeValues[document.documentElement.dataset.theme]||themeValues.light;
   return {getPropertyValue:name=>values[name]||'',colorScheme:values.colorScheme,fontFamily:'"DM Sans",system-ui,sans-serif'};};
 globalThis.window={addEventListener(name,handler){listeners['window:'+name]=handler;},
-  matchMedia:()=>({matches:false}),scrollTo(){},confirm:()=>true};
+  matchMedia:()=>({matches:false}),scrollTo(){},confirm:()=>true,
+  open(url,name){const target={closed:false,messages:[],postMessage(message,origin){this.messages.push({message,origin});}};openedWindows.push({url,name,target});return target;}};
 globalThis.location={hash:'#/home',search:'',hostname:'127.0.0.1',protocol:'http:',origin:'http://127.0.0.1'};
 globalThis.history={replaceState(){}};
 Object.defineProperty(globalThis,"navigator",{value:{},configurable:true});
@@ -54,9 +56,27 @@ test('initial landing contains the full dashboard and personal hero',()=>{
   assert.match(page(),/Projects in orbit/);
 });
 test('renders every app view without runtime errors',()=>{
- for(const [route,text] of [['universe','Your constellation'],['tools','Everything,'],['connect','Connect your accounts'],['prince-os','Bring the work'],['little-universe','Your friendship, among the stars.'],['lumen','Your memories, among the stars.'],['timeline','The story so far'],['lab','Where “what if” lives'],['vault','Words that outlast today'],['settings','Take your world with you']]){
+ for(const [route,text] of [['universe','Your constellation'],['tools','Everything,'],['connect','Connect your accounts'],['prince-os','Bring the work'],['prince-ai','Your intelligence layer'],['little-universe','Your friendship, among the stars.'],['lumen','Your memories, among the stars.'],['timeline','The story so far'],['lab','Where “what if” lives'],['vault','Words that outlast today'],['settings','Take your world with you']]){
    nav(route);assert.ok(page().includes(text),`Missing ${route} content`);
  }
+});
+test('PrinceAI / SENTINEL appears in Overview and opens its local workspace launcher',()=>{
+ nav('home');
+ assert.match(page(),/PrinceAI \/ SENTINEL/);
+ nav('prince-ai');
+ assert.match(page(),/127\.0\.0\.1:8000/);
+ click('open-prince-ai');
+ const opened=openedWindows.at(-1);
+ assert.equal(opened.url,'http://127.0.0.1:8000/?agora=1');
+ assert.equal(opened.name,'agora-prince-ai');
+ assert.equal(opened.target.messages.at(-1).message.type,'agora:theme');
+ assert.equal(opened.target.messages.at(-1).message.theme,'light');
+ const onMessage=listeners['window:message'];
+ onMessage({origin:'http://127.0.0.1:8000',source:opened.target,data:{type:'agora:workspace-ready',module:'prince-ai'}});
+ assert.equal(opened.target.messages.at(-1).message.type,'agora:theme');
+ nav('settings');
+ click('set-theme',null,{theme:'little-universe-dark'});
+ assert.equal(opened.target.messages.at(-1).message.theme,'little-universe-dark');
 });
 test('PRINCE OS opens as an independent embedded Founder OS workspace',()=>{
  nav('prince-os');
