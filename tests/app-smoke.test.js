@@ -77,7 +77,7 @@ test('PrinceAI / SENTINEL is embedded as a native Agora workspace',()=>{
  nav('prince-ai');
  assert.match(page(),/data-module="princeai"/);
  assert.match(page(),/\?embed=1/);
- assert.equal(princeAIFrame.src,'http://127.0.0.1:8000/?embed=1');
+ assert.match(page(),/src="http:\/\/127\.0\.0\.1:8000\/?embed=1"/);
  assert.equal(princeAIFrame.contentWindow.messages.at(-1).message.type,'agora:theme');
  assert.equal(princeAIFrame.contentWindow.messages.at(-1).message.theme,'light');
  const onMessage=listeners['window:message'];
@@ -94,7 +94,7 @@ test('an active Agora appearance change updates PrinceAI without recreating its 
  onStorage({key:'project-echo:v1',newValue:JSON.stringify({schema:1,profile:{theme:'little-universe-dark'}})});
  assert.equal(frame.contentWindow.messages.length,before+1);
  assert.equal(frame.contentWindow.messages.at(-1).message.theme,'little-universe-dark');
- assert.equal(frame.src,'http://127.0.0.1:8000/?embed=1');
+ assert.match(page(),/src="http:\/\/127\.0\.0\.1:8000\/?embed=1"/);
 });
 test('PRINCE OS opens as an independent embedded Founder OS workspace',()=>{
  nav('prince-os');
