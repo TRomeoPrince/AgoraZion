@@ -287,11 +287,8 @@ function renderUniverse() {
     '<button type="button" class="transform-depth-btn" data-action="universe-depth" data-delta="-1" ' + (selected?'':'disabled') + ' title="Move the selected planet further away">Send back</button></div>' +
     '<p class="transform-help">Move: drag a planet · Rotate: drag to spin and tilt · Orbit: drag the galaxy. Shift + drag moves a planet in depth.</p></div>' +
     '<section class="universe-layout"><div class="star-field">' +
-    '<span class="field-top-label">ECHO / 3D SPACE</span>' +
     '<span class="field-count" id="universe-count">' + list.length + ' WORLDS</span>' +
-    '<span class="field-mode">✧ &nbsp; INTERACTIVE 3D</span>' +
     '<canvas aria-label="Interactive 3D project constellation. Choose Move or Rotate, drag a planet to manipulate it, drag empty space to orbit, and select a planet to open its project." role="application" tabindex="0"></canvas>' +
-    '<span class="field-foot">✧ &nbsp; Drag empty space to orbit · choose Move or Rotate to manipulate a planet</span>' +
     '</div><div class="project-roster"><div class="roster-head"><h2>Your constellation</h2><p>Open any world to see its story.</p></div>' +
     '<div class="roster-scroll" id="roster-scroll">' + roster + '</div>' +
     '<div class="roster-footer">' + list.length + ' of ' + state.projects.length + ' worlds &nbsp; · &nbsp; Yours to shape</div></div></section>' +
