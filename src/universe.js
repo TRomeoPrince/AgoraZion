@@ -2,6 +2,7 @@ import { CATEGORIES } from './data.js';
 
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+const wrapAngle = value => ((value % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
 
 /** Build a stable spherical arrangement for the projects in a constellation. */
 export function buildSphericalLayout(projects, width, height, compact = false) {
@@ -15,11 +16,17 @@ export function buildSphericalLayout(projects, width, height, compact = false) {
     const angle = index * GOLDEN_ANGLE;
     const shell = base * (0.94 + (index % 4) * 0.045);
 
+    const saved = project.position && ['x', 'y', 'z'].every(axis => Number.isFinite(project.position[axis]))
+      ? project.position
+      : null;
+
     return {
       ...project,
-      x: Math.cos(angle) * planar * shell * 1.08,
-      y: vertical * shell * 0.76,
-      z: Math.sin(angle) * planar * shell,
+      x: saved ? saved.x * base : Math.cos(angle) * planar * shell * 1.08,
+      y: saved ? saved.y * base : vertical * shell * 0.76,
+      z: saved ? saved.z * base : Math.sin(angle) * planar * shell,
+      rotation: Number.isFinite(project.rotation) ? project.rotation : 0,
+      tilt: Number.isFinite(project.tilt) ? project.tilt : 0,
       radius: compact ? 7.2 : 9.2,
     };
   });
@@ -47,23 +54,60 @@ export function project3DPoint(point, yaw, pitch, cameraDistance, focalLength, c
   };
 }
 
+/** Move a point parallel to the camera plane while preserving its depth. */
+export function movePointInCameraPlane(point, deltaX, deltaY, yaw, pitch, projectionScale) {
+  const scale = Math.max(0.0001, projectionScale);
+  const cosYaw = Math.cos(yaw);
+  const sinYaw = Math.sin(yaw);
+  const cosPitch = Math.cos(pitch);
+  const sinPitch = Math.sin(pitch);
+
+  const rotatedX = point.x * cosYaw - point.z * sinYaw;
+  const yawZ = point.x * sinYaw + point.z * cosYaw;
+  const rotatedY = point.y * cosPitch - yawZ * sinPitch;
+  const rotatedZ = point.y * sinPitch + yawZ * cosPitch;
+
+  const targetX = rotatedX + deltaX / scale;
+  const targetY = rotatedY + deltaY / scale;
+  const targetWorldY = targetY * cosPitch + rotatedZ * sinPitch;
+  const targetYawZ = -targetY * sinPitch + rotatedZ * cosPitch;
+
+  return {
+    x: targetX * cosYaw + targetYawZ * sinYaw,
+    y: targetWorldY,
+    z: -targetX * sinYaw + targetYawZ * cosYaw,
+  };
+}
+
+/** Move a point along the camera's depth axis; positive values bring it forward. */
+export function movePointInCameraDepth(point, delta, yaw, pitch) {
+  const cosPitch = Math.cos(pitch);
+  return {
+    x: point.x + delta * Math.sin(yaw) * cosPitch,
+    y: point.y + delta * Math.sin(pitch),
+    z: point.z + delta * Math.cos(yaw) * cosPitch,
+  };
+}
+
 /**
  * A self-contained 3D constellation renderer.
  * It uses a perspective-projected 3D scene on Canvas 2D, so Echo stays fast,
  * dependency-free, and usable offline.
  */
 export class UniverseCanvas {
-  constructor(canvas, projects, { compact = false, onSelect = null, reducedMotion = false } = {}) {
+  constructor(canvas, projects, { compact = false, onSelect = null, onTransform = null, reducedMotion = false } = {}) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d', { alpha: true });
     this.projects = projects;
     this.compact = compact;
     this.onSelect = onSelect;
+    this.onTransform = onTransform;
     this.reducedMotion = reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.t = 0;
     this.yaw = -0.48;
     this.pitch = 0.24;
     this.zoom = 1;
+    this.mode = 'move';
     this.nodes = [];
     this.raf = 0;
     this.lastFrame = 0;
@@ -92,7 +136,7 @@ export class UniverseCanvas {
     if (!compact) {
       canvas.tabIndex = 0;
       canvas.setAttribute('role', 'application');
-      canvas.setAttribute('aria-label', 'Interactive 3D project constellation. Drag to rotate, pinch or scroll to zoom, and select a planet to open its project.');
+      canvas.setAttribute('aria-label', 'Interactive 3D project constellation. Choose Move or Rotate, drag a planet to manipulate it, drag empty space to orbit, and scroll or pinch to zoom.');
       canvas.style.touchAction = 'none';
       canvas.addEventListener('pointerdown', this.onPointerDown);
       canvas.addEventListener('pointermove', this.onPointerMove);
@@ -125,7 +169,44 @@ export class UniverseCanvas {
 
   setSelected(id) {
     this.selected = id;
-    if (this.reducedMotion) this.render();
+    this.render();
+  }
+
+  setMode(mode) {
+    if (this.compact || !['orbit', 'move', 'rotate'].includes(mode)) return false;
+    this.mode = mode;
+    this.canvas.dataset.mode = mode;
+    this.render();
+    return true;
+  }
+
+  commitTransform(node) {
+    if (!node || !this.w || !this.h) return;
+    const base = Math.max(1, Math.min(this.w, this.h) * 0.29);
+    const position = {};
+    for (const axis of ['x', 'y', 'z']) {
+      position[axis] = clamp(node[axis] / base, -2.25, 2.25);
+      node[axis] = position[axis] * base;
+    }
+    node.position = position;
+    node.rotation = wrapAngle(Number.isFinite(node.rotation) ? node.rotation : 0);
+    node.tilt = clamp(Number.isFinite(node.tilt) ? node.tilt : 0, -1.35, 1.35);
+    this.onTransform?.(node.id, {
+      position: { ...position },
+      rotation: node.rotation,
+      tilt: node.tilt,
+    });
+  }
+
+  moveSelectedDepth(direction) {
+    const node = this.nodes.find(item => item.id === this.selected);
+    if (!node || !this.w || !this.h || !Number.isFinite(direction) || direction === 0) return false;
+    const distance = Math.min(this.w, this.h) * 0.29 * 0.16 * Math.sign(direction);
+    const moved = movePointInCameraDepth(node, distance, this.yaw, this.pitch);
+    Object.assign(node, moved);
+    this.commitTransform(node);
+    this.render();
+    return true;
   }
 
   resize() {
@@ -273,6 +354,21 @@ export class UniverseCanvas {
     c.fill();
     c.restore();
 
+    // Fine meridian and latitude lines make each world visibly rotate on its own axis.
+    c.save();
+    c.translate(point.x, point.y);
+    c.rotate(Number.isFinite(node.rotation) ? node.rotation : 0);
+    c.beginPath();
+    c.ellipse(0, 0, r * 0.34, r * 0.9, Number.isFinite(node.tilt) ? node.tilt : 0, 0, Math.PI * 2);
+    c.strokeStyle = active ? 'rgba(255,255,255,.58)' : 'rgba(235,244,246,.24)';
+    c.lineWidth = active ? 1 : 0.7;
+    c.stroke();
+    c.beginPath();
+    c.ellipse(0, r * 0.16, r * 0.78, r * 0.2, Number.isFinite(node.tilt) ? node.tilt : 0, Math.PI * 1.08, Math.PI * 1.92);
+    c.strokeStyle = active ? 'rgba(255,255,255,.48)' : 'rgba(235,244,246,.18)';
+    c.stroke();
+    c.restore();
+
     c.beginPath();
     c.arc(point.x, point.y, r + (active ? 8 : 5), 0, Math.PI * 2);
     c.strokeStyle = active ? 'rgba(255,255,255,.84)' : 'rgba(225,239,244,.28)';
@@ -386,7 +482,9 @@ export class UniverseCanvas {
       return;
     }
 
-    this.drag = { start: point, last: point, moved: false };
+    const hit = this.hitTest(point);
+    const kind = hit && this.mode !== 'orbit' ? this.mode : 'orbit';
+    this.drag = { start: point, last: point, moved: false, kind, nodeId: hit?.id || null };
   }
 
   onPointerMove(event) {
@@ -410,8 +508,28 @@ export class UniverseCanvas {
         this.gestureMoved = true;
       }
       if (this.drag.moved) {
-        this.yaw += dx * 0.006;
-        this.pitch = clamp(this.pitch + dy * 0.005, -1.18, 1.18);
+        if (this.drag.kind === 'move' || this.drag.kind === 'rotate') {
+          const node = this.nodes.find(item => item.id === this.drag.nodeId);
+          if (node) {
+            if (this.drag.kind === 'move') {
+              const smallest = Math.min(this.w, this.h);
+              const screen = this.project(node, (smallest * 1.78) / this.zoom, smallest * 1.78, this.w / 2, this.h / 2);
+              if (event.shiftKey) {
+                const moved = movePointInCameraDepth(node, (-dy / Math.max(0.0001, screen.scale)) * 0.85, this.yaw, this.pitch);
+                Object.assign(node, moved);
+              } else {
+                const moved = movePointInCameraPlane(node, dx, dy, this.yaw, this.pitch, screen.scale);
+                Object.assign(node, moved);
+              }
+            } else {
+              node.rotation = wrapAngle((node.rotation || 0) + dx * 0.018);
+              node.tilt = clamp((node.tilt || 0) + dy * 0.012, -1.35, 1.35);
+            }
+          }
+        } else {
+          this.yaw += dx * 0.006;
+          this.pitch = clamp(this.pitch + dy * 0.005, -1.18, 1.18);
+        }
         this.render();
       }
       this.drag.last = point;
@@ -419,7 +537,7 @@ export class UniverseCanvas {
     }
 
     const hit = this.hitTest(point);
-    this.canvas.style.cursor = hit ? 'pointer' : 'grab';
+    this.canvas.style.cursor = hit ? 'grab' : 'grab';
     const nextHover = hit?.id || null;
     if (nextHover !== this.hovered) {
       this.hovered = nextHover;
@@ -428,11 +546,16 @@ export class UniverseCanvas {
   }
 
   onPointerUp(event) {
-    const suppressClick = this.gestureMoved || this.drag?.moved;
+    const drag = this.drag;
+    const suppressClick = this.gestureMoved || drag?.moved;
     this.pointers.delete(event.pointerId);
     this.drag = null;
     if (this.pointers.size === 0) this.pinch = null;
     if (suppressClick) {
+      if (drag?.moved && (drag.kind === 'move' || drag.kind === 'rotate')) {
+        const node = this.nodes.find(item => item.id === drag.nodeId);
+        if (node) this.commitTransform(node);
+      }
       if (this.pointers.size === 0) this.gestureMoved = false;
       return;
     }
@@ -444,9 +567,14 @@ export class UniverseCanvas {
   }
 
   onPointerCancel(event) {
+    const drag = this.drag;
     this.pointers.delete(event.pointerId);
     this.drag = null;
     this.pinch = null;
+    if (drag?.moved && (drag.kind === 'move' || drag.kind === 'rotate')) {
+      const node = this.nodes.find(item => item.id === drag.nodeId);
+      if (node) this.commitTransform(node);
+    }
     if (this.pointers.size === 0) this.gestureMoved = false;
   }
 
@@ -458,6 +586,26 @@ export class UniverseCanvas {
 
   onKeyDown(event) {
     const step = 0.12;
+    if (this.selected && this.mode === 'move' && event.key === 'PageUp') {
+      this.moveSelectedDepth(1);
+      event.preventDefault();
+      return;
+    }
+    if (this.selected && this.mode === 'move' && event.key === 'PageDown') {
+      this.moveSelectedDepth(-1);
+      event.preventDefault();
+      return;
+    }
+    if (this.selected && this.mode === 'rotate' && (event.key === '[' || event.key === ']')) {
+      const node = this.nodes.find(item => item.id === this.selected);
+      if (node) {
+        node.rotation = wrapAngle((node.rotation || 0) + (event.key === ']' ? 0.16 : -0.16));
+        this.commitTransform(node);
+        this.render();
+      }
+      event.preventDefault();
+      return;
+    }
     if (event.key === 'ArrowLeft') this.yaw -= step;
     else if (event.key === 'ArrowRight') this.yaw += step;
     else if (event.key === 'ArrowUp') this.pitch = clamp(this.pitch - step, -1.18, 1.18);
