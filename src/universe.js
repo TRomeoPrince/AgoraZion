@@ -133,18 +133,18 @@ export class UniverseCanvas {
     this.onKeyDown = this.onKeyDown.bind(this);
     this.onVisibility = this.onVisibility.bind(this);
 
-    if (!compact) {
-      canvas.tabIndex = 0;
-      canvas.setAttribute('role', 'application');
-      canvas.setAttribute('aria-label', 'Interactive 3D project constellation. Choose Move or Rotate, drag a planet to manipulate it, drag empty space to orbit, and scroll or pinch to zoom.');
-      canvas.style.touchAction = 'none';
-      canvas.addEventListener('pointerdown', this.onPointerDown);
-      canvas.addEventListener('pointermove', this.onPointerMove);
-      canvas.addEventListener('pointerup', this.onPointerUp);
-      canvas.addEventListener('pointercancel', this.onPointerCancel);
-      canvas.addEventListener('wheel', this.onWheel, { passive: false });
-      canvas.addEventListener('keydown', this.onKeyDown);
-    }
+    canvas.tabIndex = 0;
+    canvas.setAttribute('role', 'application');
+    canvas.setAttribute('aria-label', compact
+      ? 'Project galaxy. Drag a world to move it, choose Rotate to spin it, or drag empty space to orbit. Select a world to open its details.'
+      : 'Project constellation. Choose Move or Rotate, drag a planet to manipulate it, drag empty space to orbit, and scroll or pinch to zoom.');
+    canvas.style.touchAction = 'none';
+    canvas.addEventListener('pointerdown', this.onPointerDown);
+    canvas.addEventListener('pointermove', this.onPointerMove);
+    canvas.addEventListener('pointerup', this.onPointerUp);
+    canvas.addEventListener('pointercancel', this.onPointerCancel);
+    canvas.addEventListener('wheel', this.onWheel, { passive: false });
+    canvas.addEventListener('keydown', this.onKeyDown);
 
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(canvas);
@@ -173,7 +173,7 @@ export class UniverseCanvas {
   }
 
   setMode(mode) {
-    if (this.compact || !['orbit', 'move', 'rotate'].includes(mode)) return false;
+    if (!['orbit', 'move', 'rotate'].includes(mode)) return false;
     this.mode = mode;
     this.canvas.dataset.mode = mode;
     this.render();
@@ -182,7 +182,7 @@ export class UniverseCanvas {
 
   commitTransform(node) {
     if (!node || !this.w || !this.h) return;
-    const base = Math.max(1, Math.min(this.w, this.h) * 0.29);
+    const base = Math.max(1, Math.min(this.w, this.h) * (this.compact ? 0.245 : 0.29));
     const position = {};
     for (const axis of ['x', 'y', 'z']) {
       position[axis] = clamp(node[axis] / base, -2.25, 2.25);
@@ -201,7 +201,7 @@ export class UniverseCanvas {
   moveSelectedDepth(direction) {
     const node = this.nodes.find(item => item.id === this.selected);
     if (!node || !this.w || !this.h || !Number.isFinite(direction) || direction === 0) return false;
-    const distance = Math.min(this.w, this.h) * 0.29 * 0.16 * Math.sign(direction);
+    const distance = Math.min(this.w, this.h) * (this.compact ? 0.245 : 0.29) * 0.16 * Math.sign(direction);
     const moved = movePointInCameraDepth(node, distance, this.yaw, this.pitch);
     Object.assign(node, moved);
     this.commitTransform(node);
@@ -647,13 +647,11 @@ export class UniverseCanvas {
     this.raf = 0;
     this.observer.disconnect();
     document.removeEventListener('visibilitychange', this.onVisibility);
-    if (!this.compact) {
-      this.canvas.removeEventListener('pointerdown', this.onPointerDown);
-      this.canvas.removeEventListener('pointermove', this.onPointerMove);
-      this.canvas.removeEventListener('pointerup', this.onPointerUp);
-      this.canvas.removeEventListener('pointercancel', this.onPointerCancel);
-      this.canvas.removeEventListener('wheel', this.onWheel);
-      this.canvas.removeEventListener('keydown', this.onKeyDown);
-    }
+    this.canvas.removeEventListener('pointerdown', this.onPointerDown);
+    this.canvas.removeEventListener('pointermove', this.onPointerMove);
+    this.canvas.removeEventListener('pointerup', this.onPointerUp);
+    this.canvas.removeEventListener('pointercancel', this.onPointerCancel);
+    this.canvas.removeEventListener('wheel', this.onWheel);
+    this.canvas.removeEventListener('keydown', this.onKeyDown);
   }
 }
