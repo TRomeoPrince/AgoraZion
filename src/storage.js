@@ -49,7 +49,7 @@ export function normalizeState(input) {
   }
   const github = input.github && typeof input.github === 'object' ? input.github : {};
   return { schema: 1,
-    profile: { name: cleanString(profile.name, 60) || defaults.profile.name, github: cleanString(profile.github, 39).replace(/[^\w-]/g, '') || defaults.profile.github, theme: profile.theme === 'dark' ? 'dark' : 'light', reducedMotion: !!profile.reducedMotion },
+    profile: { name: cleanString(profile.name, 60) || defaults.profile.name, github: cleanString(profile.github, 39).replace(/[^\w-]/g, '') || defaults.profile.github, theme: ['light','dark','continuum-light','continuum-dark'].includes(profile.theme) ? profile.theme : 'light', reducedMotion: !!profile.reducedMotion },
     projects, milestones, ideas, letters, intentions, achievements: [],
     github: { checkedAt: typeof github.checkedAt === 'string' ? github.checkedAt : null, repoCount: Number.isInteger(github.repoCount) && github.repoCount >= 0 ? github.repoCount : null, recent: (Array.isArray(github.recent) ? github.recent : []).slice(0, 6).map(r => ({ name: cleanString(r?.name, 100), url: safeUrl(r?.url), description: cleanString(r?.description, 300), updated: cleanString(r?.updated, 40) })) },
   };
