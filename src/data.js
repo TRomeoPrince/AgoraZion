@@ -6,6 +6,20 @@ export const CATEGORIES = {
   creative: { name: 'Creative', color: '#d68f9e', icon: '✧' },
 };
 export const STATUSES = ['Exploring', 'Building', 'Shipped', 'Paused'];
+export const TOOL_CATEGORIES = ['Personal', 'Engineering', 'AI & research', 'Trading', 'Productivity', 'Community', 'Media', 'Learning', 'Creative', 'Other'];
+export const SEED_TOOLS = [
+  {
+    id: 'glowkeep',
+    name: 'Glowkeep',
+    category: 'Personal',
+    icon: '✳',
+    description: 'An independent memory garden for wins, lessons, hopes, gratitude and letters to your future self. Its archive stays separate from LUMEN.',
+    launchUrl: '',
+    sourceUrl: 'https://github.com/TRomeoPrince/random3',
+    publishUrl: 'https://github.com/TRomeoPrince/random3/settings/pages',
+    builtIn: true,
+  },
+];
 export const IDEA_STAGES = [
   { id: 'spark', label: 'Someday', blurb: 'Beautiful possibilities', glyph: '✧' },
   { id: 'building', label: 'In motion', blurb: 'Ideas becoming real', glyph: '↗' },
@@ -46,6 +60,7 @@ export const DEFAULT_STATE = {
   schema: 1,
   profile: { name: 'Prince', github: 'TRomeoPrince', theme: 'light', reducedMotion: false },
   projects: SEED_PROJECTS,
+  tools: SEED_TOOLS,
   milestones: SEED_MILESTONES,
   ideas: SEED_IDEAS,
   letters: [GIFT_LETTER],
