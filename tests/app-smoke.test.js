@@ -34,7 +34,12 @@ test('renders every app view without runtime errors',()=>{
    nav(route);assert.ok(page().includes(text),`Missing ${route} content`);
  }
 });
-test('PRINCE OS opens as an independent embedded Founder OS workspace',()=>{\n nav('prince-os');\n assert.match(page(),/prince-os\\/index\\.html\\?embed=1/);\n assert.match(page(),/Standalone source/);\n});\ntest('project forms save sanitized content to the rendered roster',()=>{
+test('PRINCE OS opens as an independent embedded Founder OS workspace',()=>{
+ nav('prince-os');
+ assert.match(page(),/prince-os\/index\.html\?embed=1/);
+ assert.match(page(),/Standalone source/);
+});
+test('project forms save sanitized content to the rendered roster',()=>{
  nav('universe');click('new-project');
  assert.ok(getNode('#editor-modal').open);
  assert.match(getNode('#modal-root').innerHTML,/A new world/);
