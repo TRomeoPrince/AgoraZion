@@ -5,7 +5,6 @@ import assert from 'node:assert/strict';
 const listeners={};
 const embeddedFrames=[];
 const frameMessages=[];
-const openedWindows=[];
 const themeValues={
   light:{
     '--canvas':'#f7f6f2','--surface':'#ffffff','--surface-soft':'#fafaf7','--ink':'#202534',
@@ -22,14 +21,23 @@ const themeValues={
     colorScheme:'light'
   }
 };
-const mkNode=()=>({innerHTML:'',textContent:'',value:'',dataset:{},open:false,
+const mkNode=()=>({innerHTML:'',textContent:'',value:'',dataset:{},open:false,hidden:false,
   classList:{toggle(){}},setAttribute(){},removeAttribute(){},addEventListener(){},
   showModal(){this.open=true;},close(){this.open=false;},append(){},remove(){},querySelector(){return null;}});
 const nodes=new Map();
 const getNode=k=>{if(!nodes.has(k))nodes.set(k,mkNode());return nodes.get(k);};
 const embeddedFrame={dataset:{},contentWindow:{postMessage(message,origin){frameMessages.push({message,origin});}},
   addEventListener(name,handler){this['on'+name]=handler;}};
-embeddedFrames.push(embeddedFrame);
+const princeAIFrame={dataset:{module:'princeai'},src:'',contentWindow:{messages:[],postMessage(message,origin){this.messages.push({message,origin});}},
+  addEventListener(name,handler){this['on'+name]=handler;}};
+const princeAIOffline={hidden:false};
+embeddedFrames.push(embeddedFrame,princeAIFrame);
+const mainNode=getNode('#main');
+mainNode.querySelector=selector=>{
+  if(selector==='iframe[data-module="princeai"]' && location.hash==='#/prince-ai')return princeAIFrame;
+  if(selector==='[data-princeai-offline]' && location.hash==='#/prince-ai')return princeAIOffline;
+  return null;
+};
 globalThis.document={documentElement:{dataset:{}},body:{},querySelector:getNode,
   querySelectorAll:selector=>selector==='iframe[data-module], #engineering-frame'?embeddedFrames:[],
   createElement:()=>mkNode(),addEventListener(name,handler){listeners[name]=handler;}};
@@ -56,27 +64,34 @@ test('initial landing contains the full dashboard and personal hero',()=>{
   assert.match(page(),/Projects in orbit/);
 });
 test('renders every app view without runtime errors',()=>{
- for(const [route,text] of [['universe','Your constellation'],['tools','Everything,'],['connect','Connect your accounts'],['prince-os','Bring the work'],['prince-ai','Your intelligence layer'],['little-universe','Your friendship, among the stars.'],['lumen','Your memories, among the stars.'],['timeline','The story so far'],['lab','Where “what if” lives'],['vault','Words that outlast today'],['settings','Take your world with you']]){
+ for(const [route,text] of [['universe','Your constellation'],['tools','Everything,'],['connect','Connect your accounts'],['prince-os','Bring the work'],['prince-ai','PrinceAI is waiting on this device.'],['little-universe','Your friendship, among the stars.'],['lumen','Your memories, among the stars.'],['timeline','The story so far'],['lab','Where “what if” lives'],['vault','Words that outlast today'],['settings','Take your world with you']]){
    nav(route);assert.ok(page().includes(text),`Missing ${route} content`);
  }
 });
-test('PrinceAI / SENTINEL appears in Overview and opens its local workspace launcher',()=>{
+test('PrinceAI / SENTINEL is embedded as a native Agora workspace',()=>{
  nav('home');
  assert.match(page(),/PrinceAI \/ SENTINEL/);
  nav('prince-ai');
- assert.match(page(),/127\.0\.0\.1:8000/);
- click('open-prince-ai');
- const opened=openedWindows.at(-1);
- assert.equal(opened.url,'http://127.0.0.1:8000/?agora=1');
- assert.equal(opened.name,'agora-prince-ai');
- assert.equal(opened.target.messages.at(-1).message.type,'agora:theme');
- assert.equal(opened.target.messages.at(-1).message.theme,'light');
+ assert.match(page(),/data-module="princeai"/);
+ assert.match(page(),/\?embed=1/);
+ assert.equal(princeAIFrame.src,'http://127.0.0.1:8000/?embed=1');
+ assert.equal(princeAIFrame.contentWindow.messages.at(-1).message.type,'agora:theme');
+ assert.equal(princeAIFrame.contentWindow.messages.at(-1).message.theme,'light');
  const onMessage=listeners['window:message'];
- onMessage({origin:'http://127.0.0.1:8000',source:opened.target,data:{type:'agora:workspace-ready',module:'princeai'}});
- assert.equal(opened.target.messages.at(-1).message.type,'agora:theme');
- nav('settings');
- click('set-theme',null,{theme:'little-universe-dark'});
- assert.equal(opened.target.messages.at(-1).message.theme,'little-universe-dark');
+ onMessage({origin:'http://127.0.0.1:8000',source:princeAIFrame.contentWindow,data:{type:'agora:workspace-ready',module:'princeai'}});
+ assert.equal(princeAIOffline.hidden,true);
+ assert.equal(princeAIFrame.contentWindow.messages.at(-1).message.type,'agora:theme');
+});
+
+test('an active Agora appearance change updates PrinceAI without recreating its iframe',()=>{
+ nav('prince-ai');
+ const frame=princeAIFrame;
+ const before=frame.contentWindow.messages.length;
+ const onStorage=listeners['window:storage'];
+ onStorage({key:'project-echo:v1',newValue:JSON.stringify({schema:1,profile:{theme:'little-universe-dark'}})});
+ assert.equal(frame.contentWindow.messages.length,before+1);
+ assert.equal(frame.contentWindow.messages.at(-1).message.theme,'little-universe-dark');
+ assert.equal(frame.src,'http://127.0.0.1:8000/?embed=1');
 });
 test('PRINCE OS opens as an independent embedded Founder OS workspace',()=>{
  nav('prince-os');
