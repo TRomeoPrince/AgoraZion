@@ -32,6 +32,15 @@ test('import sanitizes hostile/oversized fields and conflicting IDs', () => {
   assert.equal(data.profile.theme,'light');
   assert.equal(data.profile.github,'badusername');
 });
+test('accepts all Echo, CONTINUUM, and Little Universe appearance themes',()=>{
+  const state=fresh();
+  for(const theme of ['light','dark','continuum-light','continuum-dark','little-universe-light','little-universe-dark']){
+    state.profile.theme=theme;
+    assert.equal(normalizeState(state).profile.theme,theme);
+  }
+  state.profile.theme='unknown';
+  assert.equal(normalizeState(state).profile.theme,'light');
+});
 test('rejects incompatible backups',()=>{
   assert.throws(()=>normalizeState({schema:999}),/not a compatible Echo/);
   assert.throws(()=>normalizeState([]),/not a compatible Echo/);
@@ -40,10 +49,12 @@ test('can round trip through local storage',()=>{
   const data=new Map();const store={getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)};
   const state=normalizeState(fresh());
   state.profile.name='Future Builder';
+  state.profile.theme='little-universe-dark';
   state.ideas.push({id:'new-one',title:'Something new',description:'',stage:'spark',tag:'',source:'From you'});
   assert.equal(persistState(state,store),true);
   const restored=loadState(store);
   assert.equal(restored.profile.name,'Future Builder');
+  assert.equal(restored.profile.theme,'little-universe-dark');
   assert.ok(restored.ideas.find(i=>i.id==='new-one'));
 });
 test('handles corrupt browser state without crashing',()=>{
