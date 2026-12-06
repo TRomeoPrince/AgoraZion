@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
 
-const source = fs.readFileSync(new URL("../src/workspace-bridge.js", import.meta.url), "utf8").replace(/\nexport \{ embedded \};\s*$/, "");
+const source = fs.readFileSync(new URL("../src/workspace-bridge.js", import.meta.url), "utf8").replace("export { embedded };", "");
 
 function boot() {
   const listeners = {};
