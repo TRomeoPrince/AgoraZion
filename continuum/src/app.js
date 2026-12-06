@@ -1,3 +1,4 @@
+import '../../src/workspace-bridge.js';
 import {
   parseRepository, projectId, dateOf, relativeDate, compactNumber,
   analyzeProject, languageBreakdown, activityDays, folderOverview,
