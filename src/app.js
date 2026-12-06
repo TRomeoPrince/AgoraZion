@@ -656,6 +656,7 @@ function init(){
   }catch{}
  });
  window.addEventListener('message',event=>{
+  if(isPrinceAIReadyMessage(event,princeAIWindow)){syncPrinceAITheme();return;}
   if(event.origin!==location.origin)return;
   const frame=[...document.querySelectorAll('iframe[data-module], #engineering-frame')].find(item=>item.contentWindow===event.source);
   if(!frame)return;
