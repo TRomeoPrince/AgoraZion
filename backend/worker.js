@@ -44,12 +44,14 @@ function json(request, env, data, status = 200) {
   headers.set("Referrer-Policy", "no-referrer");
   return new Response(JSON.stringify(data), { status, headers });
 }
-function frontendRedirect(env, values = {}) {
+function frontendRedirect(env, values = {}, clearOAuthCookie = false) {
   const target = new URL(env.FRONTEND_URL || FRONTEND_FALLBACK);
   target.search = "";
   for (const [key, value] of Object.entries(values)) target.searchParams.set(key, String(value));
   target.hash = "/connect";
-  return Response.redirect(target.toString(), 302);
+  const headers = new Headers({ "Location": target.toString(), "Cache-Control": "no-store" });
+  if (clearOAuthCookie) headers.append("Set-Cookie", "__Host-echo_oauth_state=; Path=/; Max-Age=0; HttpOnly; Secure; SameSite=Lax");
+  return new Response(null, { status: 302, headers });
 }
 function isConfigured(env) {
   return Boolean(env.GITHUB_APP_CLIENT_ID && env.GITHUB_APP_CLIENT_SECRET && env.TOKEN_ENCRYPTION_KEY && env.DB);
@@ -154,18 +156,25 @@ async function handleGithubStart(request, env) {
   target.searchParams.set("redirect_uri", callback);
   target.searchParams.set("state", state);
   target.searchParams.set("allow_signup", "true");
-  return Response.redirect(target.toString(), 302);
+  const headers = new Headers({ "Location": target.toString(), "Cache-Control": "no-store" });
+  headers.append("Set-Cookie", "__Host-echo_oauth_state=" + encodeURIComponent(state) + "; Path=/; Max-Age=600; HttpOnly; Secure; SameSite=Lax");
+  return new Response(null, { status: 302, headers });
 }
 async function handleGithubCallback(request, env) {
   const url = new URL(request.url);
-  if (url.searchParams.has("error")) return frontendRedirect(env, { echo_error: "GitHub authorization was cancelled." });
+  if (url.searchParams.has("error")) return frontendRedirect(env, { echo_error: "GitHub authorization was cancelled." }, true);
   const code = url.searchParams.get("code") || "";
   const state = url.searchParams.get("state") || "";
-  if (!code || !state) return frontendRedirect(env, { echo_error: "GitHub did not return a valid authorization response." });
+  if (!code || !state) return frontendRedirect(env, { echo_error: "GitHub did not return a valid authorization response." }, true);
+  const cookieHeader = request.headers.get("Cookie") || "";
+  const cookiePart = cookieHeader.split(";").map(part => part.trim()).find(part => part.startsWith("__Host-echo_oauth_state=")) || "";
+  let cookieState = "";
+  try { cookieState = decodeURIComponent(cookiePart.slice("__Host-echo_oauth_state=".length)); } catch {}
+  if (!cookieState || cookieState !== state) return frontendRedirect(env, { echo_error: "The sign-in request could not be verified. Please start again." }, true);
   const now = nowSeconds();
   const stateHash = await sha256(state);
   const savedState = await env.DB.prepare("SELECT state_hash FROM oauth_states WHERE state_hash = ? AND expires_at > ?").bind(stateHash, now).first();
-  if (!savedState) return frontendRedirect(env, { echo_error: "The sign-in request expired. Please try again." });
+  if (!savedState) return frontendRedirect(env, { echo_error: "The sign-in request expired. Please try again." }, true);
   await env.DB.prepare("DELETE FROM oauth_states WHERE state_hash = ?").bind(stateHash).run();
   try {
     const callback = env.GITHUB_REDIRECT_URI || new URL("/auth/github/callback", request.url).toString();
@@ -181,7 +190,7 @@ async function handleGithubCallback(request, env) {
       body: params.toString()
     });
     const tokens = await tokenResponse.json().catch(() => ({}));
-    if (!tokenResponse.ok || !tokens.access_token) return frontendRedirect(env, { echo_error: "GitHub could not complete authorization. Check the GitHub App configuration." });
+    if (!tokenResponse.ok || !tokens.access_token) return frontendRedirect(env, { echo_error: "GitHub could not complete authorization. Check the GitHub App configuration." }, true);
     const profile = await githubRequest("/user", tokens.access_token);
     const userId = String(profile.id);
     const accessCipher = await encryptToken(tokens.access_token, env);
@@ -197,9 +206,9 @@ async function handleGithubCallback(request, env) {
     const loginCode = randomToken();
     await env.DB.prepare("DELETE FROM login_codes WHERE expires_at < ?").bind(now).run();
     await env.DB.prepare("INSERT INTO login_codes (code_hash, user_id, created_at, expires_at) VALUES (?, ?, ?, ?)").bind(await sha256(loginCode), userId, now, now + 90).run();
-    return frontendRedirect(env, { echo_login: loginCode });
+    return frontendRedirect(env, { echo_login: loginCode }, true);
   } catch (error) {
-    return frontendRedirect(env, { echo_error: error instanceof HttpError ? error.message : "GitHub sign-in could not be completed." });
+    return frontendRedirect(env, { echo_error: error instanceof HttpError ? error.message : "GitHub sign-in could not be completed." }, true);
   }
 }
 async function handleExchange(request, env) {
