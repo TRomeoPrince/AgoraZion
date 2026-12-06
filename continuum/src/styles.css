@@ -500,3 +500,11 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
   .head-actions { align-items: stretch; justify-content: flex-start; margin-top: 17px; }
   .head-actions .select-wrap { flex: 1 1 100%; }
 }
+
+/* Embedded CONTINUUM inherits the active Agora Zion appearance. */
+:root[data-theme="agora-light"] { color-scheme:light; --bg:#f7f6f2; --surface:#fff; --sidebar:#f2f2ee; --ink:#202534; --muted:#858994; --subtle:#9a9e9c; --line:#e8e9e5; --accent:#859e6b; --accent-hover:#657e57; --accent-soft:#e9ebdf; --mint:#d6e9b9; --mint-deep:#a2bb86; --panel:#fafaf7; --shadow:0 13px 45px rgba(27,35,46,.055); --focus:#86a684; }
+:root[data-theme="agora-dark"] { color-scheme:dark; --bg:#121a27; --surface:#1b2637; --sidebar:#172235; --ink:#edf1f5; --muted:#aab4c2; --subtle:#8592a3; --line:#303d50; --accent:#cde4b3; --accent-hover:#dce9cb; --accent-soft:#29384a; --mint:#cde4b3; --mint-deep:#8baa9a; --panel:#202e40; --shadow:0 13px 45px rgba(0,0,0,.2); --focus:#a2c59a; }
+:root[data-theme="agora-continuum-light"] { color-scheme:light; }
+:root[data-theme="agora-continuum-dark"] { color-scheme:dark; }
+:root[data-theme="agora-little-universe-light"] { color-scheme:light; --bg:#faf8f3; --surface:#fffdf9; --sidebar:#f4f0e8; --ink:#293044; --muted:#89899a; --subtle:#aaa4a0; --line:#ebe4dc; --accent:#b18cba; --accent-hover:#9370a0; --accent-soft:#f1e9f3; --mint:#e7c5d8; --mint-deep:#c6a5ce; --panel:#f8f3f4; --shadow:0 13px 45px rgba(50,39,65,.06); --focus:#c6a5ce; }
+:root[data-theme="agora-little-universe-dark"] { color-scheme:dark; --bg:#10182c; --surface:#19233c; --sidebar:#141d33; --ink:#f0edf8; --muted:#b5b0c7; --subtle:#8585a3; --line:#303a58; --accent:#d7b5e4; --accent-hover:#e8c9ef; --accent-soft:#2b3150; --mint:#d7b5e4; --mint-deep:#9b8ebc; --panel:#202b46; --shadow:0 13px 45px rgba(0,0,0,.22); --focus:#c6a5ce; }
