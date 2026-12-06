@@ -305,7 +305,7 @@ function renderUniverse() {
   const roster = list.length ? list.map(rosterItem).join('') : emptyState('✧','No matches','Try a different search or category.');
   const selected = state.projects.some(project => project.id === selectedProject);
   const modes = [['move','↗ Move'],['rotate','⤾ Rotate'],['orbit','◎ Orbit']]
-    .map(([mode,label]) => '<button type="button" class="transform-mode ' + (mode==='move'?'active':'') + '" data-action="universe-mode" data-mode="' + mode + '" aria-pressed="' + (mode==='move') + '">' + label + '</button>')
+    .map(([mode,label]) => '<button type="button" class="transform-mode ' + (mode===SHARED_UNIVERSE_VIEW.mode?'active':'') + '" data-action="universe-mode" data-mode="' + mode + '" aria-pressed="' + (mode===SHARED_UNIVERSE_VIEW.mode) + '">' + label + '</button>')
     .join('');
   return '<div class="universe-top">' +
     sectionTop('THE UNIVERSE','Your ideas have <em style="font-style:normal;color:var(--accent)">gravity.</em>','Every project is a world. Together, they make a constellation that is completely yours.','<button class="primary-btn" data-action="new-project">＋ &nbsp; Add a project</button>') +
