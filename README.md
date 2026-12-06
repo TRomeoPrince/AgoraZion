@@ -77,3 +77,11 @@ See [Architecture](docs/ARCHITECTURE.md) and [Testing](docs/TESTING.md).
 ---
 
 *Built with care. Kept for the journey.* ✧
+
+## Engineering memory
+
+Echo includes **CONTINUUM** as its Engineering Memory section at `#/engineering`. It preserves the full CONTINUUM workspace inside `continuum/`, including repository browsing, recent commit history, architecture signals, project notes, time capsules, and portable AI handovers.
+
+The embedded workspace remains a separate module within Echo so its engineering features can evolve without mixing its data model into Echo's personal archive. Its browser data uses the `continuum.*` local-storage keys; Echo's own profile, projects, milestones, ideas and letters continue to use `project-echo:v1`. Both remain local to the same browser origin. Back up each workspace using its own export controls.
+
+CONTINUUM reads public GitHub repositories only and requires a network connection to refresh GitHub facts. Previously saved notes and repository snapshots remain local.
