@@ -33,6 +33,12 @@ const routeName = () => { const r = location.hash.replace(/^#\/?/, '').split('?'
 function save() {
   if (!persistState(state)) toast('This browser could not save your changes. Export a backup to keep them.', 'error');
 }
+function saveProjectTransform(id, transform) {
+  const project = state.projects.find(item => item.id === id);
+  if (!project) return;
+  Object.assign(project, transform);
+  save();
+}
 function toast(message, type = '') {
   const area = document.querySelector('#toasts');
   const item = document.createElement('div');
@@ -80,7 +86,7 @@ function render() {
   syncEmbeddedTheme();
   const node = main.querySelector('canvas');
   if (node && route === 'home') canvas = new UniverseCanvas(node, state.projects.slice(0, 9), { compact: true, reducedMotion: state.profile.reducedMotion });
-  if (node && route === 'universe') canvas = new UniverseCanvas(node, filteredProjects(), { onSelect: openProject, reducedMotion: state.profile.reducedMotion });
+  if (node && route === 'universe') canvas = new UniverseCanvas(node, filteredProjects(), { onSelect: openProject, onTransform: saveProjectTransform, reducedMotion: state.profile.reducedMotion });
 }
 function renderEngineering() {
   return `
@@ -267,17 +273,25 @@ function renderUniverse() {
     .map(([id,text]) => '<button class="pill-filter ' + (universeFilter===id?'active':'') + '" data-action="filter-universe" data-filter="' + id + '" aria-pressed="' + (universeFilter===id) + '">' + e(text) + '</button>')
     .join('');
   const roster = list.length ? list.map(rosterItem).join('') : emptyState('✧','No matches','Try a different search or category.');
+  const selected = state.projects.some(project => project.id === selectedProject);
+  const modes = [['move','↗ Move'],['rotate','⤾ Rotate'],['orbit','◎ Orbit']]
+    .map(([mode,label]) => '<button type="button" class="transform-mode ' + (mode==='move'?'active':'') + '" data-action="universe-mode" data-mode="' + mode + '" aria-pressed="' + (mode==='move') + '">' + label + '</button>')
+    .join('');
   return '<div class="universe-top">' +
     sectionTop('THE UNIVERSE','Your ideas have <em style="font-style:normal;color:var(--accent)">gravity.</em>','Every project is a world. Together, they make a constellation that is completely yours.','<button class="primary-btn" data-action="new-project">＋ &nbsp; Add a project</button>') +
     '</div>' +
     '<div class="universe-controls"><div class="filter-row">' + filters + '</div>' +
     '<div class="search-box"><input class="input" id="universe-search" type="search" placeholder="Find a world..." value="' + e(universeSearch) + '" aria-label="Search projects"/></div></div>' +
+    '<div class="universe-transform-bar"><div class="transform-mode-group" role="group" aria-label="3D manipulation mode">' + modes + '</div>' +
+    '<div class="transform-depth-group"><button type="button" class="transform-depth-btn" data-action="universe-depth" data-delta="1" ' + (selected?'':'disabled') + ' title="Move the selected planet closer">Bring forward</button>' +
+    '<button type="button" class="transform-depth-btn" data-action="universe-depth" data-delta="-1" ' + (selected?'':'disabled') + ' title="Move the selected planet further away">Send back</button></div>' +
+    '<p class="transform-help">Move: drag a planet · Rotate: drag to spin and tilt · Orbit: drag the galaxy. Shift + drag moves a planet in depth.</p></div>' +
     '<section class="universe-layout"><div class="star-field">' +
     '<span class="field-top-label">ECHO / 3D SPACE</span>' +
     '<span class="field-count" id="universe-count">' + list.length + ' WORLDS</span>' +
     '<span class="field-mode">✧ &nbsp; INTERACTIVE 3D</span>' +
-    '<canvas aria-label="Interactive 3D project constellation. Drag to rotate, pinch or scroll to zoom, and select a planet to open its project." role="application" tabindex="0"></canvas>' +
-    '<span class="field-foot">✧ &nbsp; Drag to rotate · pinch or scroll to zoom · tap a planet</span>' +
+    '<canvas aria-label="Interactive 3D project constellation. Choose Move or Rotate, drag a planet to manipulate it, drag empty space to orbit, and select a planet to open its project." role="application" tabindex="0"></canvas>' +
+    '<span class="field-foot">✧ &nbsp; Drag empty space to orbit · choose Move or Rotate to manipulate a planet</span>' +
     '</div><div class="project-roster"><div class="roster-head"><h2>Your constellation</h2><p>Open any world to see its story.</p></div>' +
     '<div class="roster-scroll" id="roster-scroll">' + roster + '</div>' +
     '<div class="roster-footer">' + list.length + ' of ' + state.projects.length + ' worlds &nbsp; · &nbsp; Yours to shape</div></div></section>' +
@@ -348,6 +362,7 @@ function toolEditor(id = null) {
 function closeModal(){ if(dialog.open)dialog.close(); modalRoot.innerHTML=''; }
 function openProject(id) {
  const p=state.projects.find(x=>x.id===id);if(!p)return;selectedProject=id;canvas?.setSelected(id);
+ document.querySelectorAll('[data-action="universe-depth"]').forEach(button => { button.disabled = false; });
  openModal(p.name, 'A world in your universe', `<div class="detail-meta">${tag(p.category)}${status(p.status)}<span class="muted" style="font-size:10px">Since ${e(p.year)}</span></div><p class="detail-desc">${e(p.description||'A new world, ready for its story.')}</p><div class="detail-actions">${p.url?external(p.url,'Visit project'):''}<button class="outline-btn" data-action="edit-project" data-id="${e(p.id)}">Edit this world</button></div>`);
 }
 function projectEditor(id = null) {
@@ -391,7 +406,8 @@ function handleSubmit(event) {
  if(form.id==='project-form'){
    const name=d.name?.trim(), year=d.year;if(!name||!/^[0-9]{4}$/.test(year))return;
    const url=d.url?.trim()||'';if(url && !safeUrl(url)){toast('Please use a full http:// or https:// link.','error');return;}
-   const item={id:d.id||uniqueId(),name,description:d.description||'',category:d.category,status:d.status,url:safeUrl(url),year,featured:d.featured==='on'};
+   const existing=state.projects.find(p=>p.id===d.id);
+   const item={...(existing||{}),id:d.id||uniqueId(),name,description:d.description||'',category:d.category,status:d.status,url:safeUrl(url),year,featured:d.featured==='on'};
    state.projects=d.id?state.projects.map(p=>p.id===d.id?item:p):[...state.projects,item];save();closeModal();render();toast(d.id?'Project updated.':'A new star joined your universe.');return;
  }
  if(form.id==='milestone-form'){
@@ -461,6 +477,22 @@ function handleClick(event){
    return;
  }
  if(a==='close-modal')closeModal();
+ if(a==='universe-mode'){
+   const mode=target.dataset.mode;
+   if(canvas?.setMode(mode)){
+     document.querySelectorAll('[data-action="universe-mode"]').forEach(button=>{
+       const active=button.dataset.mode===mode;
+       button.classList.toggle('active',active);
+       button.setAttribute('aria-pressed',String(active));
+     });
+   }
+   return;
+ }
+ if(a==='universe-depth'){
+   const moved=canvas?.moveSelectedDepth(Number(target.dataset.delta)||0);
+   if(!moved)toast('Select a planet in the constellation first.');
+   return;
+ }
  if(a==='new-tool')toolEditor();
  if(a==='edit-tool')toolEditor(id);
  if(a==='delete-tool')deletion('tool',id);
