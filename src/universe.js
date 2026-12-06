@@ -343,7 +343,7 @@ export class UniverseCanvas {
     }
 
     for (const item of projected) {
-      this.drawPlanet(item.node, item.point, item.node.id === this.selected, item.index);
+      this.drawPlanet(item.node, item.point, item.node.id === this.selected || item.node.id === this.hovered, item.index);
     }
 
     this.drawCore(centerX, centerY, smallest);
