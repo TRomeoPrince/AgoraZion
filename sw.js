@@ -1,5 +1,5 @@
 const CACHE = 'echo-static-v1';
-const ASSETS = ['./','./index.html','./styles.css','./src/app.js','./src/data.js','./src/storage.js','./src/ui.js','./src/universe.js','./assets/icon.svg','./assets/og-cover.svg','./manifest.webmanifest'];
+const ASSETS = ['./','./index.html','./styles.css','./src/app.js','./src/data.js','./src/storage.js','./src/ui.js','./src/universe.js','./assets/icon.svg','./assets/og-cover.svg','./manifest.webmanifest','./little-universe/','./little-universe/index.html','./little-universe/style.css','./little-universe/app.mjs','./little-universe/core.mjs','./little-universe/sw.js','./little-universe/icon.svg','./little-universe/manifest.webmanifest'];
 self.addEventListener('install', event => { event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', event => { event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', event => {
