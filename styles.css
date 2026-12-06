@@ -496,3 +496,7 @@
  .hero-art{height:360px;min-height:360px;margin-top:0}
  .hero-art-label{right:12px;bottom:11px;font-size:7px}
 }
+
+/* Embedded first-party workspaces share the Agora Zion host frame. */
+iframe[data-module],#engineering-frame{display:block;width:100%;border:0;background:var(--surface);}
+iframe[data-module][data-workspace-ready="true"],#engineering-frame[data-workspace-ready="true"]{outline:0;}
