@@ -75,6 +75,18 @@ test('Little Universe Daylight and Midnight are independent selectable Echo them
  assert.equal(document.documentElement.dataset.theme,'little-universe-light');
 });
 
+test('an active Echo theme change in another tab updates the open Connect view',()=>{
+ nav('connect');
+ const onStorage=listeners['window:storage'];
+ assert.equal(typeof onStorage,'function');
+ onStorage({key:'project-echo:v1',newValue:JSON.stringify({schema:1,profile:{theme:'little-universe-dark'}})});
+ assert.equal(document.documentElement.dataset.theme,'little-universe-dark');
+ assert.match(page(),/connect-page/);
+ onStorage({key:'project-echo:v1',newValue:JSON.stringify({schema:1,profile:{theme:'continuum-light'}})});
+ assert.equal(document.documentElement.dataset.theme,'continuum-light');
+ assert.match(page(),/connect-page/);
+});
+
 test('Toolbox links Glowkeep and accepts new external tools',()=>{
  nav('tools');
  assert.match(page(),/Glowkeep/);
