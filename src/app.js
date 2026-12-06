@@ -133,7 +133,7 @@ function renderLittleUniverse() {
         <p>Make memories into stars, write a personal letter, and create a standalone keepsake to share.</p></div>
         <a class="text-link" href="https://github.com/TRomeoPrince/rand0" target="_blank" rel="noopener noreferrer">Original project ↗</a>
       </div>
-      <iframe class="little-universe-frame" title="Little Universe friendship keepsake" src="little-universe/index.html?embed=1" loading="lazy" referrerpolicy="no-referrer"></iframe>
+      <iframe class="little-universe-frame" data-module="little-universe" title="Little Universe friendship keepsake" src="little-universe/index.html?embed=1" loading="lazy" referrerpolicy="no-referrer"></iframe>
     </section>`;
 }
 function renderLumen() {
