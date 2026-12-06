@@ -32,10 +32,25 @@ function toast(message, type = '') {
   setTimeout(() => item.remove(), 3900);
 }
 function theme() {
-  document.documentElement.dataset.theme = state.profile.theme;
+  const selected = state.profile.theme;
+  document.documentElement.dataset.theme = selected;
   document.documentElement.dataset.reducedMotion = String(state.profile.reducedMotion);
   document.querySelector('#avatar-button').textContent = state.profile.name.slice(0, 1).toUpperCase() || 'E';
-  document.querySelector('meta[name="theme-color"]').content = state.profile.theme === 'dark' ? '#121a27' : '#f7f6f2';
+  const colors = { light: '#f7f6f2', dark: '#121a27', 'continuum-light': '#f5f7f3', 'continuum-dark': '#0e1916' };
+  document.querySelector('meta[name="theme-color"]').content = colors[selected] || colors.light;
+}
+function syncEmbeddedTheme() {
+  const frame = document.querySelector('#engineering-frame');
+  if (!frame) return;
+  const send = () => {
+    const childTheme = state.profile.theme.endsWith('dark') ? 'dark' : 'light';
+    frame.contentWindow?.postMessage({ type: 'echo-theme', theme: childTheme }, location.origin);
+  };
+  if (frame.dataset.themeSync !== 'true') {
+    frame.addEventListener('load', send);
+    frame.dataset.themeSync = 'true';
+  }
+  send();
 }
 function destroyCanvas() { if (canvas) { canvas.destroy(); canvas = null; } }
 function render() {
@@ -50,6 +65,7 @@ function render() {
   });
   const views = { home: renderHome, universe: renderUniverse, engineering: renderEngineering, 'little-universe': renderLittleUniverse, lumen: renderLumen, timeline: renderTimeline, lab: renderLab, vault: renderVault, settings: renderSettings };
   main.innerHTML = `<div class="view-enter">${views[route]()}</div>`;
+  syncEmbeddedTheme();
   const node = main.querySelector('canvas');
   if (node && route === 'home') canvas = new UniverseCanvas(node, state.projects.slice(0, 9), { compact: true, reducedMotion: state.profile.reducedMotion });
   if (node && route === 'universe') canvas = new UniverseCanvas(node, filteredProjects(), { onSelect: openProject, reducedMotion: state.profile.reducedMotion });
@@ -67,8 +83,8 @@ function renderEngineering() {
         <p style="margin:0;color:var(--muted)">Repository activity, architecture, decisions, time capsules and portable AI handovers.</p></div>
         <a class="text-link" href="https://github.com/TRomeoPrince/CONTINUUM" target="_blank" rel="noopener noreferrer">Original project ↗</a>
       </div>
-      <iframe title="CONTINUUM engineering memory workspace" src="continuum/index.html?embed=1" loading="lazy"
-        style="display:block;width:100%;height:calc(100vh - 205px);min-height:720px;border:0;background:#f6f7f5"
+      <iframe id="engineering-frame" title="CONTINUUM engineering memory workspace" src="continuum/index.html?embed=1" loading="eager"
+        style="display:block;width:100%;height:calc(100vh - 205px);min-height:720px;border:0;background:var(--surface)"
         referrerpolicy="no-referrer"></iframe>
     </section>`;
 }
@@ -159,7 +175,16 @@ function renderSettings() {
  const git = state.github;
  return `${sectionTop('MAKE IT YOURS','A home on your terms.','Everything here is designed to be carried forward. Change the details, keep the memories.')}
  <div class="settings-grid"><section class="surface-card settings-card"><h2>Your identity</h2><p>This is your space. Name it the way you want it to feel.</p><form id="profile-form" class="form-stack"><label class="field-label">What should Echo call you?<input class="input" name="name" maxlength="60" value="${e(state.profile.name)}" required></label><label class="field-label">Public GitHub username<input class="input" name="github" maxlength="39" pattern="[A-Za-z0-9-]+" value="${e(state.profile.github)}" required></label><button class="primary-btn" type="submit">Save preferences ↗</button></form></section>
- <section class="surface-card settings-card"><h2>Make yourself comfortable</h2><p>A quiet place should feel right, day or night.</p><div class="setting-option"><span><strong>Night mode</strong><small>A darker view for late-night inspiration</small></span><input id="dark-toggle" class="toggle" type="checkbox" role="switch" aria-label="Night mode" ${state.profile.theme==='dark'?'checked':''}></div><div class="setting-option"><span><strong>Reduce motion</strong><small>Quieter transitions and a still constellation</small></span><input id="motion-toggle" class="toggle" type="checkbox" role="switch" aria-label="Reduce motion" ${state.profile.reducedMotion?'checked':''}></div><div class="setting-option"><span><strong>Install this app</strong><small>Works offline after your first visit</small></span><button class="outline-btn" data-action="install-app" id="install-btn">Install ↗</button></div></section>
+ <section class="surface-card settings-card theme-settings-card"><h2>Choose your appearance</h2><p>Four ways to see your universe. Keep Echo’s original looks, or switch to the original CONTINUUM colour palette.</p>
+ <div class="theme-grid">
+  <button type="button" class="theme-choice ${state.profile.theme==='light'?'is-selected':''}" data-action="set-theme" data-theme="light" aria-pressed="${state.profile.theme==='light'}"><span class="theme-preview theme-preview-echo-light"><i></i><i></i><i></i></span><span class="theme-choice-copy"><strong>Echo Light</strong><small>Original Echo appearance</small></span>${state.profile.theme==='light'?'<span class="theme-choice-check">✓</span>':''}</button>
+  <button type="button" class="theme-choice ${state.profile.theme==='dark'?'is-selected':''}" data-action="set-theme" data-theme="dark" aria-pressed="${state.profile.theme==='dark'}"><span class="theme-preview theme-preview-echo-dark"><i></i><i></i><i></i></span><span class="theme-choice-copy"><strong>Echo Night</strong><small>Original dark appearance</small></span>${state.profile.theme==='dark'?'<span class="theme-choice-check">✓</span>':''}</button>
+  <button type="button" class="theme-choice ${state.profile.theme==='continuum-light'?'is-selected':''}" data-action="set-theme" data-theme="continuum-light" aria-pressed="${state.profile.theme==='continuum-light'}"><span class="theme-preview theme-preview-continuum-light"><i></i><i></i><i></i></span><span class="theme-choice-copy"><strong>CONTINUUM Light</strong><small>Soft green editorial palette</small></span>${state.profile.theme==='continuum-light'?'<span class="theme-choice-check">✓</span>':''}</button>
+  <button type="button" class="theme-choice ${state.profile.theme==='continuum-dark'?'is-selected':''}" data-action="set-theme" data-theme="continuum-dark" aria-pressed="${state.profile.theme==='continuum-dark'}"><span class="theme-preview theme-preview-continuum-dark"><i></i><i></i><i></i></span><span class="theme-choice-copy"><strong>CONTINUUM Dark</strong><small>Deep forest appearance</small></span>${state.profile.theme==='continuum-dark'?'<span class="theme-choice-check">✓</span>':''}</button>
+ </div>
+ <div class="setting-option"><span><strong>Reduce motion</strong><small>Quieter transitions and a still constellation</small></span><input id="motion-toggle" class="toggle" type="checkbox" role="switch" aria-label="Reduce motion" ${state.profile.reducedMotion?'checked':''}></div>
+ <div class="setting-option"><span><strong>Install this app</strong><small>Works offline after your first visit</small></span><button class="outline-btn" data-action="install-app" id="install-btn">Install ↗</button></div>
+ </section>
  <section class="surface-card settings-card"><h2>Take your world with you</h2><p>Your journal, letters and projects are yours. A backup keeps them safe when you change browsers or devices.</p><div class="settings-actions"><button type="button" class="primary-btn" data-action="export">↓ &nbsp; Export your universe</button><button type="button" class="outline-btn" data-action="import">↑ &nbsp; Restore backup</button></div><p class="settings-note">JSON backup includes your locally stored information. Keep exported files somewhere private.</p><div class="thin-line"></div><button class="danger-btn" data-action="reset">Reset this device's data</button><input type="file" id="import-input" accept=".json,application/json" hidden></section>
  <section class="surface-card settings-card"><h2>What Echo can and can't do</h2><p>Designed to be useful without subscriptions, API keys, or a server.</p><div class="setting-option"><span><strong>Offline &amp; portable</strong><small>Core features work offline; the first visit requires internet to load.</small></span><span class="status-pill">✓</span></div><div class="setting-option"><span><strong>Local-only personal data</strong><small>Changes save to this browser. Nothing is automatically synchronized.</small></span><span class="status-pill">✓</span></div><div class="setting-option"><span><strong>Public GitHub overview</strong><small>Optional, read-only; uses the public GitHub API online.</small></span><span class="status-pill">✓</span></div><div class="setting-option"><span><strong>Private cloud sync</strong><small>Not included. Your exports are your migration path.</small></span><span class="muted" style="font-size:11px">—</span></div></section>
  <section class="surface-card settings-card github-card"><div class="github-sync-top"><div><h2>Public GitHub pulse</h2><p>Optional insight into repositories that are already public.</p></div><button class="outline-btn" data-action="sync-github">↻ &nbsp; Sync public data</button></div><div class="github-metrics"><div class="github-metric"><strong>${git.repoCount??'—'}</strong><small>Public repositories</small></div><div class="github-metric"><strong>${git.recent.length}</strong><small>Recent repositories shown</small></div></div>${git.checkedAt?`<p class="hint">Last synced ${e(shortDate(git.checkedAt.slice(0,10)))}. Activity data is a snapshot, not live streaming.</p>`:`<p class="hint">No sync yet. A connection is never required to use Echo.</p>`}<div>${git.recent.map(gitRepo).join('')}</div></section></div><p class="settings-footnote">Made for a lifetime, not a billing cycle. This is your space, and you decide where it goes next. · Project Echo · December 2026</p>`;
@@ -263,6 +288,14 @@ async function githubSync(){
 function handleClick(event){
  const target=event.target.closest('[data-action]');if(!target)return;
  const a=target.dataset.action,id=target.dataset.id;
+ if(a==='set-theme'){
+   const next=target.dataset.theme;
+   if(['light','dark','continuum-light','continuum-dark'].includes(next)){
+     state.profile.theme=next;save();render();
+     toast('Appearance updated.');
+   }
+   return;
+ }
  if(a==='close-modal')closeModal();
  if(a==='new-project')projectEditor();
  if(a==='project-detail')openProject(id);
@@ -293,7 +326,6 @@ function handleClick(event){
  }
 }
 function handleChange(event){
- if(event.target.id==='dark-toggle'){state.profile.theme=event.target.checked?'dark':'light';save();render();}
  if(event.target.id==='motion-toggle'){state.profile.reducedMotion=event.target.checked;save();render();}
  if(event.target.id==='import-input'){importBackup(event.target.files?.[0]);event.target.value='';}
 }
