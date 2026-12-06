@@ -73,7 +73,7 @@ The Toolbox is a link directory and navigation layer, not a shared runtime or ac
 
 ## Echo Connect service boundary
 
-`src/connect.js` is the frontend adapter. It calls the independently deployed Cloudflare Worker at `https://echo-connect-api.echo-hub-romeo.workers.dev`. The Worker owns OAuth state, one-time login codes, session validation, token encryption/refresh, and GitHub App API calls. Cloudflare D1 stores one user row and one encrypted GitHub connection per GitHub account, plus hashed one-time codes and session tokens. The migration is in `backend/migrations/0001_echo_connect.sql`.
+`src/connect.js` is the frontend adapter. It calls the independently deployed Cloudflare Worker at `https://echo-connect-api.echo-hub-romeo.workers.dev`. The Worker owns OAuth state (also bound to a short-lived Secure, HttpOnly, SameSite=Lax host cookie), one-time login codes, session validation, token encryption/refresh, and GitHub App API calls. Cloudflare D1 stores one user row and one encrypted GitHub connection per GitHub account, plus hashed one-time codes and session tokens. The migration is in `backend/migrations/0001_echo_connect.sql`.
 
 The backend identifies a person by their immutable GitHub user ID, never by a display name. Repository requests verify that the requested installation belongs to the signed-in GitHub user before listing repositories. The app is configured for an allowlist of frontend origins and does not enable credentialed cross-origin cookies. The browser session is a bearer token held in tab-scoped `sessionStorage`; GitHub tokens are never sent to the browser.
 
