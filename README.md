@@ -14,6 +14,7 @@ Project Echo is a handmade, personal, **local-first web app with an optional sec
 |---|---|
 | Overview | Living dashboard, featured projects, daily intention, milestones and optional GitHub pulse |
 | Toolbox | Central directory for independent workspaces, Glowkeep, external apps, bots, dashboards and project repositories; add your own links |
+| PRINCE OS / Founder OS | An embedded founder command center for projects, missions, manual finances, notes, AI Council briefs and a 2030 Time Capsule |
 | Echo Connect | Optional GitHub sign-in, per-user repository installations and a read-only repository directory |
 | LUMEN / Keepsakes | A dedicated memory garden for moments, ideas, victories, gratitude and future letters |
 | Universe | Interactive canvas of interconnected projects, filter and search, add/edit/remove projects and external links |
@@ -108,9 +109,15 @@ The embedded module remains intentionally independent. Its browser data uses the
 The original standalone project remains at [TRomeoPrince/rand0](https://github.com/TRomeoPrince/rand0). Echo carries a copy under `little-universe/` so the experience opens as part of the main application.
 
 
+## PRINCE OS — Founder’s Command Center
+
+Echo now includes **PRINCE OS** at `#/prince-os` and in the Toolbox. It brings project tracking, a mission board, a manual UGX/USD finance journal, searchable notes, reusable AI Council prompts and a 2030 Time Capsule into Echo.
+
+The embedded copy lives in `prince-os/` and is based on the standalone [`TRomeoPrince/Random1`](https://github.com/TRomeoPrince/Random1) repository. That standalone repository remains intact. PRINCE OS keeps its own `prince-os:v1` browser-storage key and its own JSON backup/restore controls; Echo's `project-echo:v1` archive and main backup do not include PRINCE OS data. The storage namespace is separate, not encrypted or a security boundary. Use PRINCE OS Settings to export or restore its own backup.
+
 ## Toolbox and Glowkeep
 
-The Toolbox at `#/tools` is Echo's central launchpad. It brings CONTINUUM, Little Universe and LUMEN together as independent workspaces, adds Glowkeep as a separate app in `TRomeoPrince/random3`, gathers the projects already listed in Echo, and lets you add more apps, websites, bots, dashboards and repositories. The directory is stored in Echo's `project-echo:v1` archive and included in its JSON backup.
+The Toolbox at `#/tools` is Echo's central launchpad. It brings CONTINUUM, Little Universe, LUMEN and PRINCE OS together as independent workspaces, adds Glowkeep as a separate app in `TRomeoPrince/random3`, gathers the projects already listed in Echo, and lets you add more apps, websites, bots, dashboards and repositories. The directory is stored in Echo's `project-echo:v1` archive and included in its JSON backup.
 
 Glowkeep's source is connected now. Its standalone launch address is not active until GitHub Pages is enabled for `TRomeoPrince/random3`. Open [Glowkeep Pages settings](https://github.com/TRomeoPrince/random3/settings/pages), publish from `main` / root, then edit the Glowkeep entry in Echo's Toolbox and set its launch URL to `https://tromeoprince.github.io/random3/`. Glowkeep remains independent from LUMEN and keeps its own local archive.
 
