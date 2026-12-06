@@ -556,3 +556,106 @@ body.agora-embedded .topbar{display:none!important;}
 body.agora-embedded .app-shell{min-height:100vh;}
 body.agora-embedded .app-main{min-width:0;}
 body.agora-embedded .content{min-height:0;}
+
+
+/* Agora Zion owns the complete visual system while PRINCE OS is embedded. */
+html[data-agora-theme] {
+  font-family: var(--agora-font-body, Inter, "Segoe UI", sans-serif);
+}
+html[data-agora-theme] body,
+html[data-agora-theme] button,
+html[data-agora-theme] input,
+html[data-agora-theme] textarea,
+html[data-agora-theme] select {
+  font-family: var(--agora-font-body, Inter, "Segoe UI", sans-serif);
+}
+html[data-agora-theme] h1,
+html[data-agora-theme] h2,
+html[data-agora-theme] h3,
+html[data-agora-theme] .brand strong {
+  font-family: var(--agora-font-headline, var(--agora-font-body, inherit));
+}
+html[data-agora-theme] body {
+  background: var(--bg);
+  color: var(--text);
+}
+html[data-agora-theme] .sidebar,
+html[data-agora-theme] .panel,
+html[data-agora-theme] .metric-card,
+html[data-agora-theme] .project-card,
+html[data-agora-theme] .note-card,
+html[data-agora-theme] .mission-card,
+html[data-agora-theme] .finance-card,
+html[data-agora-theme] .settings-card,
+html[data-agora-theme] .letter-panel,
+html[data-agora-theme] .timeline-panel,
+html[data-agora-theme] .modal,
+html[data-agora-theme] .command-box {
+  background-color: var(--panel);
+  border-color: var(--border);
+  color: var(--text);
+}
+html[data-agora-theme] .sidebar { background: var(--sidebar); }
+html[data-agora-theme] .panel,
+html[data-agora-theme] .metric-card,
+html[data-agora-theme] .project-card,
+html[data-agora-theme] .note-card,
+html[data-agora-theme] .mission-card,
+html[data-agora-theme] .finance-card,
+html[data-agora-theme] .settings-card { box-shadow: var(--shadow); }
+html[data-agora-theme] .nav-link.active {
+  color: var(--accent);
+  background: var(--soft);
+}
+html[data-agora-theme] .nav-link.active::before,
+html[data-agora-theme] .nav-diamond { background: var(--accent); box-shadow: none; }
+html[data-agora-theme] .eyebrow,
+html[data-agora-theme] .text-action,
+html[data-agora-theme] .metric-corner,
+html[data-agora-theme] .profile-settings,
+html[data-agora-theme] .icon-btn { color: var(--accent); }
+html[data-agora-theme] .btn-primary,
+html[data-agora-theme] .primary-btn {
+  color: var(--primary-text);
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: none;
+}
+html[data-agora-theme] .btn-ghost,
+html[data-agora-theme] .search-trigger,
+html[data-agora-theme] input,
+html[data-agora-theme] textarea,
+html[data-agora-theme] select {
+  background: var(--input);
+  color: var(--text);
+  border-color: var(--border);
+}
+html[data-agora-theme] .hero {
+  background:
+    radial-gradient(ellipse at 85% 47%, color-mix(in srgb, var(--agora-hero-glow, var(--accent)) 34%, transparent), transparent 48%),
+    linear-gradient(110deg, var(--agora-hero-deep, var(--panel)), var(--agora-hero-mid, var(--panel-2)) 52%, var(--agora-hero-end, var(--panel)));
+  border-color: var(--border);
+}
+html[data-agora-theme] .hero h1 { color: var(--agora-hero-muted, var(--text)); }
+html[data-agora-theme] .hero h1 em,
+html[data-agora-theme] .capsule-hero h1 em { color: var(--agora-hero-accent, var(--accent)); }
+html[data-agora-theme] .hero-copy > p,
+html[data-agora-theme] .hero-badge,
+html[data-agora-theme] .orbit-caption { color: var(--agora-hero-muted, var(--muted)); }
+html[data-agora-theme] .hero-badge { border-color: var(--border); background: var(--soft); }
+html[data-agora-theme] .hero-core { border-color: var(--border); }
+html[data-agora-theme] .capsule-mini,
+html[data-agora-theme] .export-visual,
+html[data-agora-theme] .data-note,
+html[data-agora-theme] .finance-banner,
+html[data-agora-theme] .source-note { background: var(--soft); border-color: var(--border); }
+html[data-agora-theme] .capsule-mini-icon,
+html[data-agora-theme] .seal-icon,
+html[data-agora-theme] .privacy-icon { color: var(--accent); background: var(--soft); }
+html[data-agora-theme] .metric-card:hover { border-color: var(--accent); }
+html[data-agora-theme] .footer-signal,
+html[data-agora-theme] .live-dot { background: var(--accent); box-shadow: 0 0 10px var(--accent); }
+html[data-agora-theme] .toast { background: var(--panel); color: var(--text); border-color: var(--border); }
+html[data-agora-theme] ::selection { color: var(--primary-text); background: var(--accent); }
+html[data-agora-theme] body.agora-embedded .app-shell { background: var(--bg); }
+html[data-agora-theme] body.agora-embedded .content { max-width:none; }
