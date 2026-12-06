@@ -93,7 +93,8 @@ function renderError(message) {
   return `<article class="connect-card connect-error-card"><span class="connect-status-pill pending">CONNECTION ISSUE</span><h2>We couldn't reach Echo Connect.</h2><p>${e(message)}</p><button class="outline-btn" type="button" data-action="refresh-github">Try again ↻</button></article>`;
 }
 export function renderConnectPage() {
-  return `<section class="connect-hero">
+  return `<div class="connect-page" data-theme-source="echo">
+  <section class="connect-hero section-heading">
     <div><div class="eyebrow">ECHO / CONNECT</div><h1>Connect your accounts <em>with confidence.</em></h1>
       <p>A secure bridge between Echo and the tools you already use. Each person connects their own accounts; one person's repositories and credentials are never shared with another.</p></div>
     <div class="connect-hero-mark" aria-hidden="true">⌘</div>
@@ -105,7 +106,8 @@ export function renderConnectPage() {
     <div><span>01</span><h3>Separate accounts</h3><p>Every connection belongs to the person who authorized it.</p></div>
     <div><span>02</span><h3>Read-only by default</h3><p>Echo can inspect selected repositories, not push code or change settings.</p></div>
     <div><span>03</span><h3>Independent workspaces</h3><p>CONTINUUM, LUMEN, Little Universe and Glowkeep keep their own data.</p></div>
-  </section>`;
+  </section>
+  </div>`;
 }
 export async function loadConnectPage(root = document, toast = () => {}) {
   const panel = root.querySelector('#connect-status-panel');
