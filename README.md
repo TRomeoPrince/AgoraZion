@@ -85,3 +85,12 @@ Echo includes **CONTINUUM** as its Engineering Memory section at `#/engineering`
 The embedded workspace remains a separate module within Echo so its engineering features can evolve without mixing its data model into Echo's personal archive. Its browser data uses the `continuum.*` local-storage keys; Echo's own profile, projects, milestones, ideas and letters continue to use `project-echo:v1`. Both remain local to the same browser origin. Back up each workspace using its own export controls.
 
 CONTINUUM reads public GitHub repositories only and requires a network connection to refresh GitHub facts. Previously saved notes and repository snapshots remain local.
+
+
+## Little Universe
+
+Echo includes **Little Universe** as a dedicated friendship and memory space at `#/little-universe`. It is embedded from `little-universe/` and retains its own constellation, dedication, letter editor, memory filters, JSON backup/restore, and standalone HTML keepsake export.
+
+The embedded module remains intentionally independent. Its browser data uses the `little-universe.v1` local-storage key; Echo's archive continues to use `project-echo:v1`, and CONTINUUM retains its own `continuum.*` keys. The three workspaces share the same browser origin but do not merge their data models. Use each workspace's own backup controls.
+
+The original standalone project remains at [TRomeoPrince/rand0](https://github.com/TRomeoPrince/rand0). Echo carries a copy under `little-universe/` so the experience opens as part of the main application.
