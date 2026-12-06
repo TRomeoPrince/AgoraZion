@@ -481,7 +481,7 @@ export class UniverseCanvas {
 
   onPointerDown(event) {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
-    if (event.cancelable) event.preventDefault();
+    if (event.pointerType !== 'mouse' && event.cancelable) event.preventDefault();
     if (this.pointers.size === 0) this.gestureMoved = false;
     const point = this.coords(event);
     this.pointers.set(event.pointerId, point);
