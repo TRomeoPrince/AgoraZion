@@ -24,4 +24,11 @@
 .little-universe-intro h2{margin:7px 0 5px}
 .little-universe-intro p{margin:0;color:var(--muted);font-size:12px;line-height:1.6}
 .little-universe-frame{display:block;width:100%;height:calc(100vh - 260px);min-height:760px;border:0;background:#10182c}
-@media(max-width:650px){.mobile-nav{grid-template-columns:repeat(8,minmax(0,1fr));padding-left:2px;padding-right:2px}.mobile-nav a{font-size:17px;min-width:0}.mobile-nav small{font-size:8px}.little-universe-intro{padding:18px}.little-universe-frame{height:calc(100vh - 190px);min-height:760px}}
+@media(max-width:650px){.mobile-nav{grid-template-columns:repeat(9,minmax(0,1fr));padding-left:2px;padding-right:2px}.mobile-nav a{font-size:17px;min-width:0}.mobile-nav small{font-size:8px}.little-universe-intro{padding:18px}.little-universe-frame{height:calc(100vh - 190px);min-height:760px}}
+
+/* LUMEN — embedded memory garden */
+.lumen-intro{padding:22px 24px 17px;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;border-bottom:1px solid var(--border);background:linear-gradient(115deg,#fffaf4,#f4f0fa)}
+.lumen-intro h2{margin:7px 0 4px;font-family:'Space Grotesk',sans-serif;font-size:23px}
+.lumen-intro p{margin:0;color:var(--muted);font-size:12px;max-width:720px;line-height:1.65}
+.lumen-frame{display:block;width:100%;height:980px;min-height:900px;border:0;background:#f7f6f1;transition:height .12s ease}
+@media(max-width:650px){.lumen-intro{padding:18px}.lumen-frame{min-height:900px}}

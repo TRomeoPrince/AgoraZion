@@ -13,6 +13,7 @@ Project Echo is a handmade, personal, **local-first web app**: part project cons
 | Space | What it does |
 |---|---|
 | Overview | Living dashboard, featured projects, daily intention, milestones and optional GitHub pulse |
+| LUMEN / Keepsakes | A dedicated memory garden for moments, ideas, victories, gratitude and future letters |
 | Universe | Interactive canvas of interconnected projects, filter and search, add/edit/remove projects and external links |
 | Time machine | Personal history and milestones with dates, categories and project links |
 | Idea laboratory | Capture, edit and organize ideas through Someday → In motion → Made real |
@@ -86,6 +87,12 @@ The embedded workspace remains a separate module within Echo so its engineering 
 
 CONTINUUM reads public GitHub repositories only and requires a network connection to refresh GitHub facts. Previously saved notes and repository snapshots remain local.
 
+
+## LUMEN / Memory garden
+
+Echo includes **LUMEN** as a dedicated personal keepsake space at `#/lumen`. It is embedded from `lumen/` and retains its own constellation, memory and idea capture, victories and gratitude categories, future letters, search, day/night themes, and JSON backup/restore.
+
+LUMEN remains an independent workspace inside the Echo shell. Its browser data uses the existing `lumen.universe.v1` and `lumen.theme.v1` local-storage keys, so its archive is not mixed into Echo's `project-echo:v1` data or the other embedded workspaces. Use LUMEN's own Backup and Restore controls to protect or move those keepsakes. The original standalone source project remains at [TRomeoPrince/random4](https://github.com/TRomeoPrince/random4).
 
 ## Little Universe
 

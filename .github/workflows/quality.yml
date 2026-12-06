@@ -19,4 +19,4 @@ jobs:
         run: npm test
       - name: Validate manifest and source files
         run: |
-          node -e "const fs=require('fs');JSON.parse(fs.readFileSync('manifest.webmanifest'));['index.html','styles.css','sw.js','assets/icon.svg'].forEach(f=>{if(!fs.existsSync(f))process.exit(1)})"
+          node -e "const fs=require('fs');JSON.parse(fs.readFileSync('manifest.webmanifest'));JSON.parse(fs.readFileSync('lumen/manifest.webmanifest'));['index.html','styles.css','sw.js','assets/icon.svg','lumen/index.html','lumen/style.css','lumen/app.js','lumen/service-worker.js'].forEach(f=>{if(!fs.existsSync(f))process.exit(1)})"

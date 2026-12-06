@@ -12,7 +12,7 @@ let installPrompt = null;
 const main = document.querySelector('#main');
 const dialog = document.querySelector('#editor-modal');
 const modalRoot = document.querySelector('#modal-root');
-const labels = { home: 'Overview', universe: 'The universe', engineering: 'Engineering memory', 'little-universe': 'Little Universe', timeline: 'Time machine', lab: 'Idea laboratory', vault: 'Legacy vault', settings: 'Settings & backup' };
+const labels = { home: 'Overview', universe: 'The universe', engineering: 'Engineering memory', 'little-universe': 'Little Universe', lumen: 'LUMEN · Keepsakes', timeline: 'Time machine', lab: 'Idea laboratory', vault: 'Legacy vault', settings: 'Settings & backup' };
 const categoryOptions = (selected = 'creative') => Object.entries(CATEGORIES).map(([id,c])=>`<option value="${id}" ${selected===id?'selected':''}>${e(c.name)}</option>`).join('');
 const statusOptions = (selected = 'Exploring') => STATUSES.map(s=>`<option ${selected===s?'selected':''}>${e(s)}</option>`).join('');
 const stageOptions = (selected = 'spark') => IDEA_STAGES.map(s=>`<option value="${s.id}" ${selected===s.id?'selected':''}>${e(s.label)}</option>`).join('');
@@ -48,7 +48,7 @@ function render() {
     node.classList.toggle('active', isActive);
     if (isActive) node.setAttribute('aria-current', 'page'); else node.removeAttribute('aria-current');
   });
-  const views = { home: renderHome, universe: renderUniverse, engineering: renderEngineering, 'little-universe': renderLittleUniverse, timeline: renderTimeline, lab: renderLab, vault: renderVault, settings: renderSettings };
+  const views = { home: renderHome, universe: renderUniverse, engineering: renderEngineering, 'little-universe': renderLittleUniverse, lumen: renderLumen, timeline: renderTimeline, lab: renderLab, vault: renderVault, settings: renderSettings };
   main.innerHTML = `<div class="view-enter">${views[route]()}</div>`;
   const node = main.querySelector('canvas');
   if (node && route === 'home') canvas = new UniverseCanvas(node, state.projects.slice(0, 9), { compact: true, reducedMotion: state.profile.reducedMotion });
@@ -86,6 +86,22 @@ function renderLittleUniverse() {
         <a class="text-link" href="https://github.com/TRomeoPrince/rand0" target="_blank" rel="noopener noreferrer">Original project ↗</a>
       </div>
       <iframe class="little-universe-frame" title="Little Universe friendship keepsake" src="little-universe/index.html?embed=1" loading="lazy" referrerpolicy="no-referrer"></iframe>
+    </section>`;
+}
+function renderLumen() {
+  return `
+    <div class="home-head">
+      <div><div class="eyebrow">A PLACE FOR THE MOMENTS THAT MATTER</div><h1>Keep a little light <em>close.</em></h1>
+      <p>Memories, ideas, victories and letters to your future self — held in one quiet corner of Echo.</p></div>
+      <div class="handwritten">some things deserve to stay ↗</div>
+    </div>
+    <section class="surface-card section-card lumen-shell" style="padding:0;overflow:hidden">
+      <div class="lumen-intro">
+        <div><div class="eyebrow">ECHO / LUMEN · MEMORY GARDEN</div><h2>Your memories, among the stars.</h2>
+        <p>Capture moments, revisit your constellation, write future letters, and keep portable backups. LUMEN keeps its own private archive inside Echo.</p></div>
+        <a class="text-link" href="https://github.com/TRomeoPrince/random4" target="_blank" rel="noopener noreferrer">Source archive ↗</a>
+      </div>
+      <iframe class="lumen-frame" data-module="lumen" title="LUMEN memory and keepsake workspace" src="lumen/index.html?embed=1" loading="lazy" referrerpolicy="no-referrer"></iframe>
     </section>`;
 }
 function renderHome() {
@@ -283,6 +299,12 @@ function handleChange(event){
 }
 function handleInput(event) {if(event.target.id==='universe-search'){universeSearch=event.target.value;updateUniverseSearch();}}
 function init(){
+ window.addEventListener('message',event=>{
+  const frame=document.querySelector('iframe[data-module="lumen"]');
+  if(!frame||event.origin!==location.origin||event.source!==frame.contentWindow||event.data?.type!=='echo:lumen-resize')return;
+  const height=Number(event.data.height);
+  if(Number.isFinite(height))frame.style.height=`${Math.min(8000,Math.max(900,Math.ceil(height)))}px`;
+ });
  theme();
  if(!location.hash)history.replaceState(null,'','#/home');
  window.addEventListener('hashchange',()=>{render();window.scrollTo({top:0,behavior:'instant'});});

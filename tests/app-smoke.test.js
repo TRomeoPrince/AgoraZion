@@ -29,7 +29,7 @@ test('initial landing contains the full dashboard and personal hero',()=>{
   assert.match(page(),/Projects in orbit/);
 });
 test('renders every app view without runtime errors',()=>{
- for(const [route,text] of [['universe','Your constellation'],['timeline','The story so far'],['lab','Where “what if” lives'],['vault','Words that outlast today'],['settings','Take your world with you']]){
+ for(const [route,text] of [['universe','Your constellation'],['lumen','Your memories, among the stars.'],['timeline','The story so far'],['lab','Where “what if” lives'],['vault','Words that outlast today'],['settings','Take your world with you']]){
    nav(route);assert.ok(page().includes(text),`Missing ${route} content`);
  }
 });

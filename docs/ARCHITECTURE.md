@@ -49,3 +49,14 @@ All paths are relative to the app root, enabling hosting from a GitHub Pages pro
 ## Embedded keepsake workspace
 
 `little-universe/` contains the standalone Little Universe application (HTML, CSS, native JavaScript modules, manifest, icon and service worker). Echo routes to it at `#/little-universe` using a same-origin iframe. Its storage key is `little-universe.v1`, separate from Echo's `project-echo:v1` and CONTINUUM's `continuum.*` keys. The nested service worker is scoped to the subdirectory; the Echo shell cache also precaches the nested app's static files.
+
+
+## Embedded workspaces
+
+Echo is the navigation shell for several deliberately isolated workspaces:
+
+- `continuum/` — engineering memory at `#/engineering`
+- `little-universe/` — friendship keepsakes at `#/little-universe`
+- `lumen/` — personal memories and future letters at `#/lumen`
+
+Each module owns its UI and local-storage namespace. The parent Echo shell embeds the modules in same-origin iframes and owns the primary navigation. LUMEN reports its content height to Echo so the embedded page can grow with the keepsake collection rather than trapping the user in a second scroll area. Echo's service worker pre-caches the LUMEN app shell for offline use.
