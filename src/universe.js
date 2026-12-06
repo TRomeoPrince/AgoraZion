@@ -1,134 +1,511 @@
 import { CATEGORIES } from './data.js';
 
-/** Self-contained canvas constellation: no network access, no third-party renderer. */
+const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
+const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
+
+/** Build a stable spherical arrangement for the projects in a constellation. */
+export function buildSphericalLayout(projects, width, height, compact = false) {
+  const smallest = Math.max(1, Math.min(width, height));
+  const base = smallest * (compact ? 0.245 : 0.29);
+  const total = Math.max(projects.length, 1);
+
+  return projects.map((project, index) => {
+    const vertical = total === 1 ? 0 : 1 - (2 * (index + 0.5)) / total;
+    const planar = Math.sqrt(Math.max(0, 1 - vertical * vertical));
+    const angle = index * GOLDEN_ANGLE;
+    const shell = base * (0.94 + (index % 4) * 0.045);
+
+    return {
+      ...project,
+      x: Math.cos(angle) * planar * shell * 1.08,
+      y: vertical * shell * 0.76,
+      z: Math.sin(angle) * planar * shell,
+      radius: compact ? 7.2 : 9.2,
+    };
+  });
+}
+
+/** Rotate a 3D point and project it onto the 2D canvas with perspective. */
+export function project3DPoint(point, yaw, pitch, cameraDistance, focalLength, centerX, centerY) {
+  const cosYaw = Math.cos(yaw);
+  const sinYaw = Math.sin(yaw);
+  const cosPitch = Math.cos(pitch);
+  const sinPitch = Math.sin(pitch);
+
+  const rotatedX = point.x * cosYaw - point.z * sinYaw;
+  const yawZ = point.x * sinYaw + point.z * cosYaw;
+  const rotatedY = point.y * cosPitch - yawZ * sinPitch;
+  const rotatedZ = point.y * sinPitch + yawZ * cosPitch;
+  const depth = Math.max(cameraDistance * 0.28, cameraDistance - rotatedZ);
+  const scale = focalLength / depth;
+
+  return {
+    x: centerX + rotatedX * scale,
+    y: centerY + rotatedY * scale,
+    z: rotatedZ,
+    scale,
+  };
+}
+
+/**
+ * A self-contained 3D constellation renderer.
+ * It uses a perspective-projected 3D scene on Canvas 2D, so Echo stays fast,
+ * dependency-free, and usable offline.
+ */
 export class UniverseCanvas {
   constructor(canvas, projects, { compact = false, onSelect = null, reducedMotion = false } = {}) {
     this.canvas = canvas;
-    this.ctx = canvas.getContext('2d');
+    this.ctx = canvas.getContext('2d', { alpha: true });
     this.projects = projects;
     this.compact = compact;
     this.onSelect = onSelect;
     this.reducedMotion = reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.t = 0;
-    this.offset = { x: 0, y: 0 };
-    this.drag = null;
+    this.yaw = -0.48;
+    this.pitch = 0.24;
+    this.zoom = 1;
     this.nodes = [];
     this.raf = 0;
     this.lastFrame = 0;
-    this.stars = Array.from({ length: compact ? 80 : 140 }, (_, i) => ({
-      x: ((Math.sin(i * 127.1 + 2) * 43758.5453) % 1 + 1) % 1,
-      y: ((Math.sin(i * 93.7 + 5) * 23421.631) % 1 + 1) % 1,
-      r: (i % 7 === 0 ? 1.35 : .62), alpha: .14 + (i % 5) * .065,
+    this.lastRender = 0;
+    this.drag = null;
+    this.pinch = null;
+    this.pointers = new Map();
+    this.gestureMoved = false;
+    this.hovered = null;
+    this.stars = Array.from({ length: compact ? 82 : 190 }, (_, index) => ({
+      x: ((((Math.sin(index * 127.1 + 2) * 43758.5453) % 1) + 1) % 1 - 0.5) * 2.5,
+      y: ((((Math.sin(index * 93.7 + 5) * 23421.631) % 1) + 1) % 1 - 0.5) * 2.1,
+      z: ((((Math.sin(index * 71.3 + 9) * 19283.174) % 1) + 1) % 1 - 0.5) * 2.4,
+      r: index % 9 === 0 ? 1.35 : 0.62,
+      alpha: 0.14 + (index % 5) * 0.065,
     }));
+
     this.onPointerDown = this.onPointerDown.bind(this);
     this.onPointerMove = this.onPointerMove.bind(this);
     this.onPointerUp = this.onPointerUp.bind(this);
-    this.onLeave = this.onLeave.bind(this);
+    this.onPointerCancel = this.onPointerCancel.bind(this);
+    this.onWheel = this.onWheel.bind(this);
+    this.onKeyDown = this.onKeyDown.bind(this);
     this.onVisibility = this.onVisibility.bind(this);
+
     if (!compact) {
+      canvas.tabIndex = 0;
+      canvas.setAttribute('role', 'application');
+      canvas.setAttribute('aria-label', 'Interactive 3D project constellation. Drag to rotate, pinch or scroll to zoom, and select a planet to open its project.');
+      canvas.style.touchAction = 'none';
       canvas.addEventListener('pointerdown', this.onPointerDown);
       canvas.addEventListener('pointermove', this.onPointerMove);
       canvas.addEventListener('pointerup', this.onPointerUp);
-      canvas.addEventListener('pointercancel', this.onLeave);
-      canvas.addEventListener('pointerleave', this.onLeave);
+      canvas.addEventListener('pointercancel', this.onPointerCancel);
+      canvas.addEventListener('wheel', this.onWheel, { passive: false });
+      canvas.addEventListener('keydown', this.onKeyDown);
     }
+
     this.observer = new ResizeObserver(() => this.resize());
     this.observer.observe(canvas);
     document.addEventListener('visibilitychange', this.onVisibility);
     this.resize();
   }
-  onVisibility() { if (document.hidden) cancelAnimationFrame(this.raf); else if (!this.reducedMotion) this.loop(performance.now()); }
-  setProjects(projects) { this.projects = projects; this.resize(); }
-  setSelected(id) { this.selected = id; if (this.reducedMotion) this.render(); }
+
+  onVisibility() {
+    if (document.hidden) {
+      cancelAnimationFrame(this.raf);
+      this.raf = 0;
+    } else if (!this.reducedMotion) {
+      this.loop(performance.now());
+    }
+  }
+
+  setProjects(projects) {
+    this.projects = projects;
+    this.layout();
+    this.render();
+  }
+
+  setSelected(id) {
+    this.selected = id;
+    if (this.reducedMotion) this.render();
+  }
+
   resize() {
     if (!this.canvas.isConnected || !this.ctx) return;
     const rect = this.canvas.getBoundingClientRect();
-    const w = Math.round(rect.width), h = Math.round(rect.height);
-    if (!w || !h) return;
-    this.w = w; this.h = h;
+    const width = Math.round(rect.width);
+    const height = Math.round(rect.height);
+    if (!width || !height) return;
+
+    this.w = width;
+    this.h = height;
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    this.canvas.width = Math.round(w * dpr);
-    this.canvas.height = Math.round(h * dpr);
+    this.canvas.width = Math.round(width * dpr);
+    this.canvas.height = Math.round(height * dpr);
     this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    this.layout(); this.render();
+    this.layout();
+    this.render();
+
     if (!this.reducedMotion && !this.raf) this.loop(performance.now());
   }
+
   layout() {
-    const w = this.w, h = this.h, cx = w / 2 + this.offset.x, cy = h / 2 + this.offset.y;
-    const smallest = Math.min(w, h);
-    const rBase = this.compact ? smallest * .23 : smallest * .27;
-    const total = this.projects.length;
-    this.nodes = this.projects.map((p, i) => {
-      // A stable, equiangular layout. No API-provided numeric data is fabricated.
-      const ring = total > 7 && i >= 7 ? 1.47 : 1;
-      const angle = (i * 2.39996323) - Math.PI / 2;
-      const wobble = (i % 3) * .12;
-      const r = rBase * ring * (1 + wobble);
-      return { ...p, x: cx + Math.cos(angle) * r * 1.32, y: cy + Math.sin(angle) * r * .96, radius: this.compact ? 8.7 : 10.5 };
-    });
+    if (!this.w || !this.h) return;
+    this.nodes = buildSphericalLayout(this.projects, this.w, this.h, this.compact);
   }
-  loop(now) {
-    cancelAnimationFrame(this.raf);
-    if (this.reducedMotion || document.hidden || !this.canvas.isConnected) { this.raf = 0; return; }
-    if (now - this.lastFrame > 32) { this.t += (now - this.lastFrame > 300 ? 16 : now - this.lastFrame) * .001; this.lastFrame = now; this.render(); }
-    this.raf = requestAnimationFrame(n => this.loop(n));
+
+  project(point, cameraDistance, focalLength, centerX, centerY) {
+    return project3DPoint(point, this.yaw, this.pitch, cameraDistance, focalLength, centerX, centerY);
   }
+
+  drawOrbit(radius, tiltX, tiltY, alpha, dashed, cameraDistance, focalLength, centerX, centerY) {
+    const c = this.ctx;
+    const cosX = Math.cos(tiltX);
+    const sinX = Math.sin(tiltX);
+    const cosY = Math.cos(tiltY);
+    const sinY = Math.sin(tiltY);
+
+    c.beginPath();
+    for (let step = 0; step <= 112; step += 1) {
+      const angle = (step / 112) * Math.PI * 2;
+      const x = Math.cos(angle) * radius * 1.34;
+      const y = Math.sin(angle) * radius * 0.68;
+      const z = 0;
+      const tiltedY = y * cosX - z * sinX;
+      const tiltedZ = y * sinX + z * cosX;
+      const tiltedX = x * cosY + tiltedZ * sinY;
+      const finalZ = -x * sinY + tiltedZ * cosY;
+      const point = this.project({ x: tiltedX, y: tiltedY, z: finalZ }, cameraDistance, focalLength, centerX, centerY);
+      if (step === 0) c.moveTo(point.x, point.y);
+      else c.lineTo(point.x, point.y);
+    }
+    c.closePath();
+    c.strokeStyle = 'rgba(194,222,225,' + alpha + ')';
+    c.lineWidth = 1;
+    c.setLineDash(dashed ? [3, 8] : []);
+    c.stroke();
+    c.setLineDash([]);
+  }
+
+  drawStarField(spread, cameraDistance, focalLength, centerX, centerY) {
+    const c = this.ctx;
+    for (const star of this.stars) {
+      const point = this.project(
+        { x: star.x * spread, y: star.y * spread, z: star.z * spread },
+        cameraDistance,
+        focalLength,
+        centerX,
+        centerY,
+      );
+      if (point.x < -4 || point.x > this.w + 4 || point.y < -4 || point.y > this.h + 4) continue;
+      const twinkle = this.reducedMotion ? 0 : Math.sin(this.t * 0.7 + star.x * 18 + star.z * 13) * 0.07;
+      const depthAlpha = clamp(0.8 + point.scale * 0.18, 0.55, 1.2);
+      c.fillStyle = 'rgba(231,241,244,' + clamp((star.alpha + twinkle) * depthAlpha, 0.04, 0.42) + ')';
+      c.beginPath();
+      c.arc(point.x, point.y, Math.max(0.35, star.r * point.scale), 0, Math.PI * 2);
+      c.fill();
+    }
+  }
+
+  drawCore(centerX, centerY, smallest) {
+    const c = this.ctx;
+    const radius = this.compact ? 5.6 : 8.3;
+    const haloRadius = smallest * (this.compact ? 0.17 : 0.2);
+    const halo = c.createRadialGradient(centerX, centerY, 0, centerX, centerY, haloRadius);
+    halo.addColorStop(0, 'rgba(192,224,198,.23)');
+    halo.addColorStop(0.42, 'rgba(192,224,198,.075)');
+    halo.addColorStop(1, 'rgba(192,224,198,0)');
+    c.fillStyle = halo;
+    c.beginPath();
+    c.arc(centerX, centerY, haloRadius, 0, Math.PI * 2);
+    c.fill();
+
+    c.save();
+    c.strokeStyle = 'rgba(214,235,211,.48)';
+    c.lineWidth = 1;
+    c.beginPath();
+    c.ellipse(centerX, centerY, radius * 2.1, radius * 0.82, -0.34, 0, Math.PI * 2);
+    c.stroke();
+    c.beginPath();
+    c.ellipse(centerX, centerY, radius * 1.48, radius * 0.62, 0.72, 0, Math.PI * 2);
+    c.stroke();
+
+    c.shadowBlur = 24;
+    c.shadowColor = '#d0e5b9';
+    const orb = c.createRadialGradient(centerX - radius * 0.35, centerY - radius * 0.4, 0.5, centerX, centerY, radius * 1.35);
+    orb.addColorStop(0, '#ffffff');
+    orb.addColorStop(0.25, '#e4f1d5');
+    orb.addColorStop(0.72, '#a8c68f');
+    orb.addColorStop(1, '#526c5c');
+    c.fillStyle = orb;
+    c.beginPath();
+    c.arc(centerX, centerY, radius, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+
+    c.font = '700 ' + (this.compact ? 8 : 9) + 'px DM Sans, sans-serif';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillStyle = '#e5eddf';
+    c.shadowColor = 'rgba(7,14,24,.9)';
+    c.shadowBlur = 7;
+    c.fillText('YOU', centerX, centerY + (this.compact ? 23 : 29));
+    c.shadowBlur = 0;
+  }
+
+  drawPlanet(node, point, active, index) {
+    const c = this.ctx;
+    const color = CATEGORIES[node.category]?.color || '#c6dfb2';
+    const radius = node.radius * clamp(point.scale, 0.72, 1.5) + (active ? 3.2 : 0);
+    const pulse = this.reducedMotion ? 0 : Math.sin(this.t * 1.25 + index * 0.8) * 0.5;
+    const r = Math.max(3.2, radius + pulse);
+
+    c.save();
+    c.globalAlpha = clamp(0.76 + point.scale * 0.18, 0.68, 1);
+    c.shadowColor = color;
+    c.shadowBlur = active ? 30 : 17;
+    const sphere = c.createRadialGradient(point.x - r * 0.34, point.y - r * 0.4, Math.max(0.3, r * 0.04), point.x, point.y, r * 1.25);
+    sphere.addColorStop(0, '#ffffff');
+    sphere.addColorStop(0.18, color);
+    sphere.addColorStop(0.7, color);
+    sphere.addColorStop(1, '#111b2a');
+    c.fillStyle = sphere;
+    c.beginPath();
+    c.arc(point.x, point.y, r, 0, Math.PI * 2);
+    c.fill();
+    c.restore();
+
+    c.beginPath();
+    c.arc(point.x, point.y, r + (active ? 8 : 5), 0, Math.PI * 2);
+    c.strokeStyle = active ? 'rgba(255,255,255,.84)' : 'rgba(225,239,244,.28)';
+    c.lineWidth = active ? 1.35 : 0.8;
+    c.stroke();
+
+    if (active) {
+      c.beginPath();
+      c.arc(point.x, point.y, r + 13, 0, Math.PI * 2);
+      c.strokeStyle = 'rgba(208,229,185,.44)';
+      c.lineWidth = 1;
+      c.stroke();
+    }
+
+    if (!this.compact || this.w > 350) {
+      const title = node.name.length > 23 ? node.name.slice(0, 21) + '…' : node.name;
+      const labelY = point.y < this.h / 2 - 25 ? point.y - r - 14 : point.y + r + 16;
+      c.save();
+      c.font = (active ? '700 ' : '500 ') + (this.compact ? 9 : 10) + 'px DM Sans, sans-serif';
+      c.textAlign = 'center';
+      c.textBaseline = 'middle';
+      c.fillStyle = active ? '#ffffff' : '#d1dae4';
+      c.shadowColor = 'rgba(5,12,22,.95)';
+      c.shadowBlur = 7;
+      c.fillText(title, point.x, labelY);
+      c.restore();
+    }
+  }
+
   render() {
     if (!this.w || !this.h || !this.ctx) return;
-    const c = this.ctx, w = this.w, h = this.h;
+    const c = this.ctx;
+    const w = this.w;
+    const h = this.h;
+    const smallest = Math.min(w, h);
+    const centerX = w / 2;
+    const centerY = h / 2;
+    const focalLength = smallest * 1.78;
+    const cameraDistance = (smallest * 1.78) / this.zoom;
+    const baseRadius = smallest * (this.compact ? 0.245 : 0.29);
+
     c.clearRect(0, 0, w, h);
-    for (const s of this.stars) {
-      c.fillStyle = `rgba(231,241,244,${s.alpha + (this.reducedMotion ? 0 : Math.sin(this.t * .5 + s.x * 33) * .08)})`;
-      c.beginPath(); c.arc(s.x * w, s.y * h, s.r, 0, Math.PI * 2); c.fill();
+    this.drawStarField(smallest * 1.25, cameraDistance, focalLength, centerX, centerY);
+
+    this.drawOrbit(baseRadius * 0.94, 0.22, -0.42, 0.18, false, cameraDistance, focalLength, centerX, centerY);
+    this.drawOrbit(baseRadius * 1.28, 1.02, 0.34, 0.13, true, cameraDistance, focalLength, centerX, centerY);
+    if (!this.compact) {
+      this.drawOrbit(baseRadius * 1.58, -0.72, 0.88, 0.085, false, cameraDistance, focalLength, centerX, centerY);
     }
-    const cx = w/2 + this.offset.x, cy = h/2 + this.offset.y;
-    c.save(); c.translate(cx,cy); c.rotate(-.32);
-    c.strokeStyle = 'rgba(202,230,219,.105)'; c.lineWidth = 1;
-    const smallest = Math.min(w,h);
-    [smallest*.205,smallest*.32,smallest*.48].forEach((r,i)=>{c.beginPath();c.ellipse(0,0,r*1.45,r*.65,0,0,2*Math.PI);c.stroke();});
-    c.restore();
-    const halo = c.createRadialGradient(cx,cy,0,cx,cy,80);
-    halo.addColorStop(0,'rgba(192,224,198,.19)');halo.addColorStop(1,'rgba(192,224,198,0)');
-    c.fillStyle = halo;c.beginPath();c.arc(cx,cy,80,0,Math.PI*2);c.fill();
+
+    const center = this.project({ x: 0, y: 0, z: 0 }, cameraDistance, focalLength, centerX, centerY);
+    const projected = this.nodes
+      .map((node, index) => ({
+        node,
+        index,
+        point: this.project(node, cameraDistance, focalLength, centerX, centerY),
+      }))
+      .sort((a, b) => a.point.z - b.point.z);
+
+    for (const item of projected) {
+      const alpha = clamp(0.055 + item.point.scale * 0.045, 0.06, 0.13);
+      c.beginPath();
+      c.moveTo(center.x, center.y);
+      c.lineTo(item.point.x, item.point.y);
+      c.strokeStyle = 'rgba(179,210,216,' + alpha + ')';
+      c.lineWidth = 0.8;
+      c.stroke();
+    }
+
+    for (const item of projected) {
+      this.drawPlanet(item.node, item.point, item.node.id === this.selected, item.index);
+    }
+
+    this.drawCore(centerX, centerY, smallest);
+    this.lastRender = performance.now();
+  }
+
+  loop(now) {
+    cancelAnimationFrame(this.raf);
+    if (this.reducedMotion || document.hidden || !this.canvas.isConnected) {
+      this.raf = 0;
+      return;
+    }
+
+    const elapsed = this.lastFrame ? Math.min(60, now - this.lastFrame) : 16;
+    this.lastFrame = now;
+    this.t += elapsed * 0.001;
+    if (!this.drag && !this.pinch && this.pointers.size === 0) this.yaw += elapsed * 0.000022;
+    if (now - this.lastRender > 30) this.render();
+    this.raf = requestAnimationFrame((next) => this.loop(next));
+  }
+
+  coords(event) {
+    const bounds = this.canvas.getBoundingClientRect();
+    return { x: event.clientX - bounds.left, y: event.clientY - bounds.top };
+  }
+
+  onPointerDown(event) {
+    if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (this.pointers.size === 0) this.gestureMoved = false;
+    const point = this.coords(event);
+    this.pointers.set(event.pointerId, point);
+    this.canvas.setPointerCapture?.(event.pointerId);
+
+    if (this.pointers.size >= 2) {
+      const points = Array.from(this.pointers.values()).slice(0, 2);
+      const distance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+      this.pinch = { distance: Math.max(1, distance), zoom: this.zoom };
+      this.drag = null;
+      this.gestureMoved = true;
+      return;
+    }
+
+    this.drag = { start: point, last: point, moved: false };
+  }
+
+  onPointerMove(event) {
+    const point = this.coords(event);
+    if (this.pointers.has(event.pointerId)) this.pointers.set(event.pointerId, point);
+
+    if (this.pinch && this.pointers.size >= 2) {
+      const points = Array.from(this.pointers.values()).slice(0, 2);
+      const distance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
+      this.zoom = clamp(this.pinch.zoom * (distance / this.pinch.distance), 0.68, 1.85);
+      this.gestureMoved = true;
+      this.render();
+      return;
+    }
+
+    if (this.drag) {
+      const dx = point.x - this.drag.last.x;
+      const dy = point.y - this.drag.last.y;
+      if (Math.hypot(point.x - this.drag.start.x, point.y - this.drag.start.y) > 5) {
+        this.drag.moved = true;
+        this.gestureMoved = true;
+      }
+      if (this.drag.moved) {
+        this.yaw += dx * 0.006;
+        this.pitch = clamp(this.pitch + dy * 0.005, -1.18, 1.18);
+        this.render();
+      }
+      this.drag.last = point;
+      return;
+    }
+
+    const hit = this.hitTest(point);
+    this.canvas.style.cursor = hit ? 'pointer' : 'grab';
+    const nextHover = hit?.id || null;
+    if (nextHover !== this.hovered) {
+      this.hovered = nextHover;
+      if (this.reducedMotion) this.render();
+    }
+  }
+
+  onPointerUp(event) {
+    const suppressClick = this.gestureMoved || this.drag?.moved;
+    this.pointers.delete(event.pointerId);
+    this.drag = null;
+    if (this.pointers.size === 0) this.pinch = null;
+    if (suppressClick) {
+      if (this.pointers.size === 0) this.gestureMoved = false;
+      return;
+    }
+
+    this.gestureMoved = false;
+    const point = this.coords(event);
+    const found = this.hitTest(point);
+    if (found) this.onSelect?.(found.id);
+  }
+
+  onPointerCancel(event) {
+    this.pointers.delete(event.pointerId);
+    this.drag = null;
+    this.pinch = null;
+    if (this.pointers.size === 0) this.gestureMoved = false;
+  }
+
+  onWheel(event) {
+    event.preventDefault();
+    this.zoom = clamp(this.zoom * Math.exp(-event.deltaY * 0.001), 0.68, 1.85);
+    this.render();
+  }
+
+  onKeyDown(event) {
+    const step = 0.12;
+    if (event.key === 'ArrowLeft') this.yaw -= step;
+    else if (event.key === 'ArrowRight') this.yaw += step;
+    else if (event.key === 'ArrowUp') this.pitch = clamp(this.pitch - step, -1.18, 1.18);
+    else if (event.key === 'ArrowDown') this.pitch = clamp(this.pitch + step, -1.18, 1.18);
+    else if (event.key === '+' || event.key === '=') this.zoom = clamp(this.zoom * 1.12, 0.68, 1.85);
+    else if (event.key === '-') this.zoom = clamp(this.zoom / 1.12, 0.68, 1.85);
+    else if (event.key === 'Home') {
+      this.yaw = -0.48;
+      this.pitch = 0.24;
+      this.zoom = 1;
+    } else return;
+    event.preventDefault();
+    this.render();
+  }
+
+  hitTest(point) {
+    let closest = null;
+    let closestDistance = Infinity;
     for (const node of this.nodes) {
-      c.beginPath(); c.moveTo(cx,cy); c.lineTo(node.x,node.y);c.strokeStyle='rgba(179,210,216,.105)';c.lineWidth=1;c.stroke();
-    }
-    c.save(); c.shadowBlur=25;c.shadowColor='#d0e5b9';c.fillStyle='#d0e6bf';c.beginPath();c.arc(cx,cy,8.5,0,Math.PI*2);c.fill();c.restore();
-    c.strokeStyle='#e0ecd266';c.lineWidth=1;c.beginPath();c.arc(cx,cy,19+(this.reducedMotion?0:Math.sin(this.t)*1.3),0,Math.PI*2);c.stroke();
-    c.font=`600 ${this.compact?9:10}px DM Sans, sans-serif`;c.textAlign='center';c.fillStyle='#d4decf';c.fillText('YOU',cx,cy+37);
-    for(const [i,node] of this.nodes.entries()) {
-      const col=CATEGORIES[node.category]?.color || '#c6dfb2';
-      const active=node.id===this.selected;
-      c.save();c.shadowColor=col;c.shadowBlur=active?28:16;
-      c.fillStyle=col;c.globalAlpha=active?1:.91;
-      const rr=node.radius+(active?4:0)+(this.reducedMotion?0:Math.sin(this.t*1.3+i)*.55);
-      c.beginPath();c.arc(node.x,node.y,rr,0,Math.PI*2);c.fill();c.restore();
-      c.strokeStyle=active?'#fff':'rgba(255,255,255,.28)';c.lineWidth=1;
-      c.beginPath();c.arc(node.x,node.y,node.radius+7+(active?3:0),0,Math.PI*2);c.stroke();
-      if(!this.compact || w>350) {
-        c.font=`${active?700:500} ${this.compact?10:11}px DM Sans, sans-serif`;
-        c.fillStyle=active?'#fff':'#d1dae4';
-        c.textAlign='center';
-        const title=node.name.length>23?node.name.slice(0,21)+'…':node.name;
-        c.fillText(title,node.x,node.y + (node.y < cy-30 ? -25 : 33));
+      const screen = this.project(
+        node,
+        (Math.min(this.w, this.h) * 1.78) / this.zoom,
+        Math.min(this.w, this.h) * 1.78,
+        this.w / 2,
+        this.h / 2,
+      );
+      const distance = Math.hypot(screen.x - point.x, screen.y - point.y);
+      const limit = node.radius * clamp(screen.scale, 0.72, 1.5) + 13;
+      if (distance < limit && distance < closestDistance) {
+        closest = node;
+        closestDistance = distance;
       }
     }
+    return closest;
   }
-  coords(event) { const b=this.canvas.getBoundingClientRect();return {x:event.clientX-b.left,y:event.clientY-b.top}; }
-  onPointerDown(event) { if(event.button!==0)return;const p=this.coords(event);this.drag={ start:p,last:p,moved:false };this.canvas.setPointerCapture?.(event.pointerId); }
-  onPointerMove(event) {
-    const p=this.coords(event);
-    if(this.drag) {const dx=p.x-this.drag.last.x,dy=p.y-this.drag.last.y;
-      if(Math.hypot(p.x-this.drag.start.x,p.y-this.drag.start.y)>6)this.drag.moved=true;
-      if(this.drag.moved){this.offset.x=Math.max(-this.w*.23,Math.min(this.w*.23,this.offset.x+dx));this.offset.y=Math.max(-this.h*.2,Math.min(this.h*.2,this.offset.y+dy));this.layout();if(this.reducedMotion)this.render();}
-      this.drag.last=p;return;
+
+  destroy() {
+    cancelAnimationFrame(this.raf);
+    this.raf = 0;
+    this.observer.disconnect();
+    document.removeEventListener('visibilitychange', this.onVisibility);
+    if (!this.compact) {
+      this.canvas.removeEventListener('pointerdown', this.onPointerDown);
+      this.canvas.removeEventListener('pointermove', this.onPointerMove);
+      this.canvas.removeEventListener('pointerup', this.onPointerUp);
+      this.canvas.removeEventListener('pointercancel', this.onPointerCancel);
+      this.canvas.removeEventListener('wheel', this.onWheel);
+      this.canvas.removeEventListener('keydown', this.onKeyDown);
     }
-    this.canvas.style.cursor=this.nodes.some(n=>Math.hypot(n.x-p.x,n.y-p.y)<23)?'pointer':'grab';
   }
-  onPointerUp(event) { const moved=this.drag?.moved;this.drag=null;if(moved)return;
-    const p=this.coords(event), found=this.nodes.find(n=>Math.hypot(n.x-p.x,n.y-p.y)<24);
-    if(found)this.onSelect?.(found.id);
-  }
-  onLeave(){this.drag=null;}
-  destroy(){cancelAnimationFrame(this.raf);this.raf=0;this.observer.disconnect();document.removeEventListener('visibilitychange',this.onVisibility);if(!this.compact){this.canvas.removeEventListener('pointerdown',this.onPointerDown);this.canvas.removeEventListener('pointermove',this.onPointerMove);this.canvas.removeEventListener('pointerup',this.onPointerUp);this.canvas.removeEventListener('pointercancel',this.onLeave);this.canvas.removeEventListener('pointerleave',this.onLeave);}}
 }
