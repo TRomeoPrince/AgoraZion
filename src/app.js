@@ -15,7 +15,7 @@ let toolFilter = 'all';
 const main = document.querySelector('#main');
 const dialog = document.querySelector('#editor-modal');
 const modalRoot = document.querySelector('#modal-root');
-const labels = { home: 'Overview', universe: 'The universe', tools: 'Toolbox', connect: 'Echo Connect', engineering: 'Engineering memory', 'prince-os': 'Founder OS', 'little-universe': 'Little Universe', lumen: 'LUMEN · Keepsakes', timeline: 'Time machine', lab: 'Idea laboratory', vault: 'Legacy vault', settings: 'Settings & backup' };
+const labels = { home: 'Overview', universe: 'The universe', tools: 'Toolbox', connect: 'Agora Connect', engineering: 'Engineering memory', 'prince-os': 'Founder OS', 'little-universe': 'Little Universe', lumen: 'LUMEN · Keepsakes', timeline: 'Time machine', lab: 'Idea laboratory', vault: 'Legacy vault', settings: 'Settings & backup' };
 const categoryOptions = (selected = 'creative') => Object.entries(CATEGORIES).map(([id,c])=>`<option value="${id}" ${selected===id?'selected':''}>${e(c.name)}</option>`).join('');
 const statusOptions = (selected = 'Exploring') => STATUSES.map(s=>`<option ${selected===s?'selected':''}>${e(s)}</option>`).join('');
 const stageOptions = (selected = 'spark') => IDEA_STAGES.map(s=>`<option value="${s.id}" ${selected===s.id?'selected':''}>${e(s.label)}</option>`).join('');
@@ -59,8 +59,7 @@ function syncEmbeddedTheme() {
   const frame = document.querySelector('#engineering-frame');
   if (!frame) return;
   const send = () => {
-    const childTheme = state.profile.theme.endsWith('dark') ? 'dark' : 'light';
-    frame.contentWindow?.postMessage({ type: 'echo-theme', theme: childTheme }, location.origin);
+    frame.contentWindow?.postMessage({ type: 'agora:theme', theme: state.profile.theme }, location.origin);
   };
   if (frame.dataset.themeSync !== 'true') {
     frame.addEventListener('load', send);
@@ -102,7 +101,7 @@ function renderEngineering() {
   return `
     <div class="home-head">
       <div><div class="eyebrow">THE WORK BEHIND THE JOURNEY</div><h1>Your work deserves <em>continuity.</em></h1>
-      <p>Technical memory for the projects you build — connected to your Echo universe.</p></div>
+      <p>Technical memory for the projects you build — connected to your Agora Zion universe.</p></div>
       <div class="handwritten">keep building ↗</div>
     </div>
     <section class="surface-card section-card" style="padding:0;overflow:hidden">
