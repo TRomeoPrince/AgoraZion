@@ -9,6 +9,7 @@ test('default archive includes real project links and the gift letter', () => {
   assert.ok(state.projects.length >= 8);
   assert.ok(state.projects.some(p=>p.id==='taskharbor'));
   assert.ok(state.letters.find(l=>l.id==='echo-gift'));
+  assert.ok(state.tools.some(t=>t.id==='glowkeep' && t.sourceUrl.includes('/random3')));
 });
 test('HTML content is escaped for text and attributes', () => {
   assert.equal(escapeHTML(`<img src="x" onerror='1'>&`),'&lt;img src=&quot;x&quot; onerror=&#39;1&#39;&gt;&amp;');
@@ -40,6 +41,19 @@ test('accepts all Echo, CONTINUUM, and Little Universe appearance themes',()=>{
   }
   state.profile.theme='unknown';
   assert.equal(normalizeState(state).profile.theme,'light');
+});
+test('tool directory validates URLs and supplies defaults to older backups',()=>{
+  const old=fresh();delete old.tools;
+  assert.ok(normalizeState(old).tools.some(t=>t.id==='glowkeep'));
+  const hostile=fresh();hostile.tools=[
+    {id:'bad',name:'Bad tool',category:'Personal',launchUrl:'javascript:alert(1)',sourceUrl:'data:text/html,bad'},
+    {id:'good',name:'Good tool',category:'Personal',launchUrl:'https://example.com',sourceUrl:'javascript:bad'}
+  ];
+  const clean=normalizeState(hostile);
+  assert.equal(clean.tools.length,1);
+  assert.equal(clean.tools[0].name,'Good tool');
+  assert.equal(clean.tools[0].launchUrl,'https://example.com');
+  assert.equal(clean.tools[0].sourceUrl,'');
 });
 test('rejects incompatible backups',()=>{
   assert.throws(()=>normalizeState({schema:999}),/not a compatible Echo/);
