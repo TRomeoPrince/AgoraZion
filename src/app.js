@@ -4,7 +4,7 @@ import { e, shortDate, niceDate, tag, status, external, emptyState, sectionTop }
 import { UniverseCanvas, SHARED_UNIVERSE_VIEW } from './universe.js';
 import { renderConnectPage, loadConnectPage, handleConnectAction, finishConnectOAuth, updateConnectRepoSearch } from './connect.js';
 import './workspace-bridge.js';
-import { PRINCE_AI_URL, isPrinceAIReadyMessage, postPrinceAITheme } from './princeai-bridge.js';
+import { PRINCE_AI_ORIGIN, buildPrinceAIEmbedURL, isPrinceAIReadyMessage, postPrinceAITheme } from './princeai-bridge.js';
 
 let state = loadState();
 let canvas = null;
@@ -14,7 +14,6 @@ let selectedProject = null;
 let installPrompt = null;
 let toolSearch = '';
 let toolFilter = 'all';
-let princeAIWindow = null;
 const main = document.querySelector('#main');
 const dialog = document.querySelector('#editor-modal');
 const modalRoot = document.querySelector('#modal-root');
@@ -63,6 +62,17 @@ function echoThemeTokens() {
   const root = getComputedStyle(document.documentElement);
   const body = getComputedStyle(document.body);
   const value = name => root.getPropertyValue(name).trim();
+  const computed = selector => {
+    const node = document.querySelector(selector);
+    return node ? getComputedStyle(node) : null;
+  };
+  const read = (style, property, fallback = '') => {
+    const candidate = style?.[property];
+    return typeof candidate === 'string' && candidate.trim() ? candidate.trim() : fallback;
+  };
+  const cardStyle = computed('.surface-card') || computed('#agora-theme-probe .surface-card');
+  const buttonStyle = computed('.primary-btn') || computed('#agora-theme-probe .primary-btn');
+  const inputStyle = computed('.input') || computed('#agora-theme-probe .input');
   // Overview and The Universe share one dark-galaxy hero across all appearances.
   // The selected theme changes surfaces and accents, not ECHO's shared hero identity.
   const hero = {
@@ -73,6 +83,7 @@ function echoThemeTokens() {
     heroMuted: '#bac4cf',
     heroAccent: '#cde4b3',
   };
+  const radius = value('--radius') || read(cardStyle, 'borderRadius', '18px');
   return {
     canvas: value('--canvas'),
     surface: value('--surface'),
@@ -91,36 +102,52 @@ function echoThemeTokens() {
     fontBody: body.fontFamily || root.fontFamily,
     fontHeadline: value('--headline') || root.fontFamily,
     colorScheme: root.colorScheme === 'dark' ? 'dark' : 'light',
+    radius,
+    radiusCard: read(cardStyle, 'borderRadius', radius),
+    radiusControl: read(buttonStyle, 'borderRadius', '10px'),
+    radiusInput: read(inputStyle, 'borderRadius', '10px'),
+    card: {
+      background: read(cardStyle, 'backgroundColor', value('--surface')),
+      border: read(cardStyle, 'borderColor', value('--border')),
+      shadow: read(cardStyle, 'boxShadow', value('--shadow')),
+      radius: read(cardStyle, 'borderRadius', radius),
+    },
+    button: {
+      background: read(buttonStyle, 'backgroundColor', value('--dark')),
+      color: read(buttonStyle, 'color', '#ffffff'),
+      border: read(buttonStyle, 'borderColor', value('--dark')),
+      radius: read(buttonStyle, 'borderRadius', '10px'),
+    },
+    input: {
+      background: read(inputStyle, 'backgroundColor', value('--surface')),
+      color: read(inputStyle, 'color', value('--ink')),
+      border: read(inputStyle, 'borderColor', value('--border')),
+      radius: read(inputStyle, 'borderRadius', '10px'),
+    },
+    spacing: { xs: '4px', sm: '8px', md: '12px', lg: '16px', xl: '24px' },
     hero,
   };
-}
-function syncPrinceAITheme() {
-  if (princeAIWindow?.closed) princeAIWindow = null;
-  if (!princeAIWindow) return;
-  postPrinceAITheme(princeAIWindow, state.profile.theme, echoThemeTokens());
-}
-function openPrinceAI() {
-  const opened = window.open(PRINCE_AI_URL, 'agora-prince-ai');
-  if (!opened) {
-    toast('Allow pop-ups for Agora Zion, then open PrinceAI again.', 'error');
-    return;
-  }
-  princeAIWindow = opened;
-  syncPrinceAITheme();
-  toast('PrinceAI opened. Its appearance follows Agora Zion while both windows are open.');
 }
 function syncEmbeddedTheme() {
   const frames = [...document.querySelectorAll('iframe[data-module], #engineering-frame')];
   frames.forEach(frame => {
-    const send = () => frame.contentWindow?.postMessage({
-      type: 'agora:theme',
-      theme: state.profile.theme,
-      tokens: echoThemeTokens(),
-    }, location.origin);
-    if (frame.dataset.themeSync !== 'true') { frame.addEventListener('load', send); frame.dataset.themeSync = 'true'; }
+    const send = () => {
+      if (frame.dataset.module === 'prince-ai') {
+        postPrinceAITheme(frame.contentWindow, state.profile.theme, echoThemeTokens());
+      } else {
+        frame.contentWindow?.postMessage({
+          type: 'agora:theme',
+          theme: state.profile.theme,
+          tokens: echoThemeTokens(),
+        }, location.origin);
+      }
+    };
+    if (frame.dataset.themeSync !== 'true') {
+      frame.addEventListener('load', send);
+      frame.dataset.themeSync = 'true';
+    }
     send();
   });
-  syncPrinceAITheme();
 }
 function destroyCanvas() { if (canvas) { canvas.destroy(); canvas = null; } }
 function render() {
@@ -179,21 +206,17 @@ function renderEngineering() {
     </section>`;
 }
 function renderPrinceAI() {
+  const src = buildPrinceAIEmbedURL(location.origin);
   return `
     <div class="home-head">
       <div><div class="eyebrow">AGORA ZION / LOCAL AI</div><h1>Your intelligence layer, <em>within reach.</em></h1>
       <p>PrinceAI powers your local assistant experience. SENTINEL brings repository intelligence, structured project memory and controlled development workflows into that same foundation.</p></div>
       <div class="handwritten">think, build, continue ↗</div>
     </div>
-    <section class="surface-card section-card princeai-connect-card">
-      <div class="eyebrow">PRINCEAI / SENTINEL</div>
-      <h2>One appearance system. One connected workspace.</h2>
-      <p>Open the local PrinceAI service from here. It receives the appearance selected in <strong>Agora Zion → Settings → Choose your appearance</strong>, including the Overview and The Universe galaxy identity. Theme changes are applied live while both windows remain open.</p>
-      <div class="princeai-connect-actions">
-        <button type="button" class="primary-btn" data-action="open-prince-ai">Open PrinceAI ↗</button>
-        <a class="outline-btn" href="https://github.com/TRomeoPrince/PrinceAI" target="_blank" rel="noopener noreferrer">View source ↗</a>
-      </div>
-      <p class="hint">Start PrinceAI on this computer first using <code>start_princeai.cmd</code>. It runs locally at <code>127.0.0.1:8000</code>. The last received appearance is saved locally in PrinceAI for its next launch.</p>
+    <section class="princeai-workspace-shell" aria-label="PrinceAI workspace">
+      <iframe id="prince-ai-frame" data-module="prince-ai" title="PrinceAI and SENTINEL workspace"
+        src="${e(src)}" loading="eager" referrerpolicy="no-referrer"
+        class="princeai-workspace-frame"></iframe>
     </section>`;
 }
 function renderLittleUniverse() {
@@ -589,7 +612,6 @@ function handleClick(event){
    }
    return;
  }
- if(a==='open-prince-ai'){openPrinceAI();return;}
  if(a==='close-modal')closeModal();
  if(a==='universe-mode'){
    const mode=target.dataset.mode;
@@ -657,9 +679,14 @@ function init(){
   }catch{}
  });
  window.addEventListener('message',event=>{
-  if(isPrinceAIReadyMessage(event,princeAIWindow)){syncPrinceAITheme();return;}
+  const frames=[...document.querySelectorAll('iframe[data-module], #engineering-frame')];
+  const princeFrame=frames.find(item=>item.dataset.module==='prince-ai');
+  if(princeFrame && isPrinceAIReadyMessage(event,princeFrame.contentWindow)){
+   postPrinceAITheme(princeFrame.contentWindow,state.profile.theme,echoThemeTokens());
+   return;
+  }
   if(event.origin!==location.origin)return;
-  const frame=[...document.querySelectorAll('iframe[data-module], #engineering-frame')].find(item=>item.contentWindow===event.source);
+  const frame=frames.find(item=>item.contentWindow===event.source);
   if(!frame)return;
   if(event.data?.type==='echo:lumen-resize'){
    const height=Number(event.data.height);
