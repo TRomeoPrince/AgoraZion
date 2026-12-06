@@ -44,3 +44,8 @@ Canvas content has a keyboard-usable, text-based project roster, and semantic bu
 ## Deployment
 
 All paths are relative to the app root, enabling hosting from a GitHub Pages project subdirectory or any static server. The PWA caches known same-origin application files only. After updates, increment the cache version in `sw.js`.
+
+
+## Embedded keepsake workspace
+
+`little-universe/` contains the standalone Little Universe application (HTML, CSS, native JavaScript modules, manifest, icon and service worker). Echo routes to it at `#/little-universe` using a same-origin iframe. Its storage key is `little-universe.v1`, separate from Echo's `project-echo:v1` and CONTINUUM's `continuum.*` keys. The nested service worker is scoped to the subdirectory; the Echo shell cache also precaches the nested app's static files.
