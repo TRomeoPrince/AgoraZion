@@ -2,6 +2,7 @@ import { CATEGORIES, STATUSES, IDEA_STAGES, DEFAULT_STATE, TOOL_CATEGORIES } fro
 import { loadState, normalizeState, persistState, todayISO, uniqueId, isUnlocked, safeUrl } from './storage.js';
 import { e, shortDate, niceDate, tag, status, external, emptyState, sectionTop } from './ui.js';
 import { UniverseCanvas } from './universe.js';
+import { renderConnectPage, loadConnectPage, handleConnectAction, finishConnectOAuth, updateConnectRepoSearch } from './connect.js';
 
 let state = loadState();
 let canvas = null;
@@ -14,7 +15,7 @@ let toolFilter = 'all';
 const main = document.querySelector('#main');
 const dialog = document.querySelector('#editor-modal');
 const modalRoot = document.querySelector('#modal-root');
-const labels = { home: 'Overview', universe: 'The universe', tools: 'Toolbox', engineering: 'Engineering memory', 'little-universe': 'Little Universe', lumen: 'LUMEN · Keepsakes', timeline: 'Time machine', lab: 'Idea laboratory', vault: 'Legacy vault', settings: 'Settings & backup' };
+const labels = { home: 'Overview', universe: 'The universe', tools: 'Toolbox', connect: 'Echo Connect', engineering: 'Engineering memory', 'little-universe': 'Little Universe', lumen: 'LUMEN · Keepsakes', timeline: 'Time machine', lab: 'Idea laboratory', vault: 'Legacy vault', settings: 'Settings & backup' };
 const categoryOptions = (selected = 'creative') => Object.entries(CATEGORIES).map(([id,c])=>`<option value="${id}" ${selected===id?'selected':''}>${e(c.name)}</option>`).join('');
 const statusOptions = (selected = 'Exploring') => STATUSES.map(s=>`<option ${selected===s?'selected':''}>${e(s)}</option>`).join('');
 const stageOptions = (selected = 'spark') => IDEA_STAGES.map(s=>`<option value="${s.id}" ${selected===s.id?'selected':''}>${e(s.label)}</option>`).join('');
@@ -71,9 +72,10 @@ function render() {
     node.classList.toggle('active', isActive);
     if (isActive) node.setAttribute('aria-current', 'page'); else node.removeAttribute('aria-current');
   });
-  const views = { home: renderHome, universe: renderUniverse, tools: renderToolbox, engineering: renderEngineering, 'little-universe': renderLittleUniverse, lumen: renderLumen, timeline: renderTimeline, lab: renderLab, vault: renderVault, settings: renderSettings };
+  const views = { home: renderHome, universe: renderUniverse, tools: renderToolbox, connect: renderConnectPage, engineering: renderEngineering, 'little-universe': renderLittleUniverse, lumen: renderLumen, timeline: renderTimeline, lab: renderLab, vault: renderVault, settings: renderSettings };
   main.innerHTML = `<div class="view-enter">${views[route]()}</div>`;
   if (route === 'tools') updateToolDirectory();
+  if (route === 'connect') loadConnectPage(main, toast);
   syncEmbeddedTheme();
   const node = main.querySelector('canvas');
   if (node && route === 'home') canvas = new UniverseCanvas(node, state.projects.slice(0, 9), { compact: true, reducedMotion: state.profile.reducedMotion });
@@ -178,6 +180,7 @@ function renderToolbox() {
       <div><strong>${ready}</strong><span>ready inside or outside Echo</span></div>
       <div><strong>${projects.length}</strong><span>project links gathered</span></div>
     </section>
+    <section class="connect-launch-card"><div><div class="eyebrow">ACCOUNT CONNECTIONS</div><h2>Bring your services closer.</h2><p>Connect GitHub and manage the accounts that belong to you.</p></div><a class="primary-btn" href="#/connect">Open Echo Connect ↗</a></section>
     <section class="toolbox-controls" aria-label="Find a tool">
       <label class="tool-search-wrap"><span aria-hidden="true">⌕</span><input id="tool-search" type="search" placeholder="Search tools, projects and repositories…" value="${e(toolSearch)}" autocomplete="off"></label>
       <div class="tool-filter-row" role="group" aria-label="Filter tools by category">
@@ -410,6 +413,7 @@ async function githubSync(){
 function handleClick(event){
  const target=event.target.closest('[data-action]');if(!target)return;
  const a=target.dataset.action,id=target.dataset.id;
+ if(['connect-github','install-github-app','refresh-github','logout-github'].includes(a)){handleConnectAction(a,toast,main).catch(error=>toast(error.message||'Echo Connect could not complete that action.','error'));return;}
  if(a==='set-theme'){
    const next=target.dataset.theme;
    if(['light','dark','continuum-light','continuum-dark','little-universe-light','little-universe-dark'].includes(next)){
@@ -455,7 +459,7 @@ function handleChange(event){
  if(event.target.id==='motion-toggle'){state.profile.reducedMotion=event.target.checked;save();render();}
  if(event.target.id==='import-input'){importBackup(event.target.files?.[0]);event.target.value='';}
 }
-function handleInput(event) {if(event.target.id==='universe-search'){universeSearch=event.target.value;updateUniverseSearch();}if(event.target.id==='tool-search'){toolSearch=event.target.value;updateToolDirectory();}}
+function handleInput(event) {if(event.target.id==='universe-search'){universeSearch=event.target.value;updateUniverseSearch();}if(event.target.id==='tool-search'){toolSearch=event.target.value;updateToolDirectory();}if(event.target.id==='connect-repo-search'){updateConnectRepoSearch(main,event.target.value);}}
 function init(){
  window.addEventListener('message',event=>{
   const frame=document.querySelector('iframe[data-module="lumen"]');
@@ -474,6 +478,7 @@ function init(){
  document.querySelector('#editor-modal').addEventListener('click',event=>{if(event.target===dialog)closeModal();});
  window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;});
  render();
+ finishConnectOAuth().then(handled=>{if(handled)render();}).catch(error=>toast(error.message||'GitHub sign-in could not be completed.','error'));
  if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
 }
 init();
