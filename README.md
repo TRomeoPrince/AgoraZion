@@ -15,6 +15,7 @@ Agora Zion is a handmade, personal, **local-first web app with an optional secur
 | Overview | Living dashboard, featured projects, daily intention, milestones and optional GitHub pulse |
 | Toolbox | Central directory for independent workspaces, Glowkeep, external apps, bots, dashboards and project repositories; add your own links |
 | PRINCE OS / Founder OS | An embedded founder command center for projects, missions, manual finances, notes, AI Council briefs and a 2030 Time Capsule |
+| PrinceAI / SENTINEL | Local AI assistant and software-project intelligence workspace; follows Agora Zion’s active appearance when opened from Echo |
 | Echo Connect | Optional GitHub sign-in, per-user repository installations and a read-only repository directory |
 | LUMEN / Keepsakes | A dedicated memory garden for moments, ideas, victories, gratitude and future letters |
 | Universe | Interactive canvas of interconnected projects, filter and search, add/edit/remove projects and external links |
@@ -131,3 +132,8 @@ Echo Connect is the account bridge for the Toolbox. The GitHub connector lets ea
 The API runs at `https://echo-connect-api.echo-hub-romeo.workers.dev` and uses a Cloudflare D1 database. The backend source and schema are in `backend/`. The one-time GitHub App setup is documented in [Echo Connect setup](docs/CONNECT_SETUP.md). Until the GitHub App Client ID and Client Secret are added to Cloudflare, the app correctly shows the connector as awaiting setup rather than pretending it is connected.
 
 The existing independent workspaces remain independent. Echo's local archive is not uploaded to the connector backend.
+
+
+## PrinceAI appearance connection
+
+PrinceAI / SENTINEL is available from the Overview workspace cards and Workspace Directory. Start PrinceAI locally with `start_princeai.cmd`, then open it from Agora Zion. The six Agora appearances and the shared dark-galaxy brand tokens are sent through a restricted window handshake. Changes in **Settings → Choose your appearance** update an already-open PrinceAI window; PrinceAI keeps the last received appearance locally. Only appearance data is shared — chat history, project memory and other application data remain separate.
