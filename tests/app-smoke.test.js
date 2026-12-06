@@ -34,7 +34,10 @@ const princeAIOffline={hidden:false};
 embeddedFrames.push(embeddedFrame,princeAIFrame);
 const mainNode=getNode('#main');
 mainNode.querySelector=selector=>{
-  if(selector==='iframe[data-module="princeai"]' && location.hash==='#/prince-ai')return princeAIFrame;
+  if(selector==='iframe[data-module="princeai"]' && location.hash==='#/prince-ai'){
+    princeAIFrame.src='http://127.0.0.1:8000/?embed=1';
+    return princeAIFrame;
+  }
   if(selector==='[data-princeai-offline]' && location.hash==='#/prince-ai')return princeAIOffline;
   return null;
 };
