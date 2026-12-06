@@ -95,3 +95,16 @@ test('3D position and rotation survive local backup normalization', () => {
   assert.ok(Math.abs(saved.rotation - Math.PI) < 1e-10);
   assert.equal(saved.tilt, -0.6);
 });
+
+test('compact Overview galaxy restores its own saved 3D positions at compact scale', () => {
+  const layout = buildSphericalLayout([
+    { id: 'overview-world', position: { x: 0.8, y: -0.25, z: 1.1 }, rotation: 0.7, tilt: 0.2 },
+  ], 420, 335, true);
+  const base = 335 * 0.245;
+
+  assert.equal(layout[0].x, base * 0.8);
+  assert.equal(layout[0].y, base * -0.25);
+  assert.equal(layout[0].z, base * 1.1);
+  assert.equal(layout[0].rotation, 0.7);
+  assert.equal(layout[0].tilt, 0.2);
+});
