@@ -380,3 +380,10 @@ if (loadWarning) setTimeout(() => announce(loadWarning), 400);
 if ("serviceWorker" in navigator && location.protocol !== "file:") {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
+
+window.addEventListener('agora:appearance', event => {
+  const dark = /dark$/.test(event.detail.theme);
+  document.documentElement.dataset.agoraTheme = dark ? 'dark' : 'light';
+  document.body.classList.add('agora-embedded');
+  document.documentElement.dataset.theme = dark ? 'night' : 'day';
+});
