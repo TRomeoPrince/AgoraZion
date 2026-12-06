@@ -1,5 +1,5 @@
 import { CATEGORIES, STATUSES, IDEA_STAGES, DEFAULT_STATE, TOOL_CATEGORIES } from './data.js';
-import { loadState, normalizeState, persistState, todayISO, uniqueId, isUnlocked, safeUrl } from './storage.js';
+import { STORAGE_KEY, loadState, normalizeState, persistState, todayISO, uniqueId, isUnlocked, safeUrl } from './storage.js';
 import { e, shortDate, niceDate, tag, status, external, emptyState, sectionTop } from './ui.js';
 import { UniverseCanvas, SHARED_UNIVERSE_VIEW } from './universe.js';
 import { renderConnectPage, loadConnectPage, handleConnectAction, finishConnectOAuth, updateConnectRepoSearch } from './connect.js';
@@ -568,6 +568,17 @@ function handleChange(event){
 }
 function handleInput(event) {if(event.target.id==='universe-search'){universeSearch=event.target.value;updateUniverseSearch();}if(event.target.id==='tool-search'){toolSearch=event.target.value;updateToolDirectory();}if(event.target.id==='connect-repo-search'){updateConnectRepoSearch(main,event.target.value);}}
 function init(){
+ window.addEventListener('storage',event=>{
+  if(event.key!==STORAGE_KEY || !event.newValue)return;
+  try{
+   const incoming=normalizeState(JSON.parse(event.newValue));
+   if(incoming.profile.theme===state.profile.theme)return;
+   state.profile.theme=incoming.profile.theme;
+   theme();
+   syncEmbeddedTheme();
+   if(routeName()==='settings')render();
+  }catch{}
+ });
  window.addEventListener('message',event=>{
   if(event.origin!==location.origin)return;
   const frame=[...document.querySelectorAll('iframe[data-module], #engineering-frame')].find(item=>item.contentWindow===event.source);
