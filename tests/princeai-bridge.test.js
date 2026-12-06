@@ -17,7 +17,7 @@ test('only the registered PrinceAI window can complete the appearance handshake'
   const ready = {
     origin: PRINCE_AI_ORIGIN,
     source: target,
-    data: { type: 'agora:workspace-ready', module: 'prince-ai' }
+    data: { type: 'agora:workspace-ready', module: 'princeai' }
   };
   assert.equal(isPrinceAIReadyMessage(ready, target), true);
   assert.equal(isPrinceAIReadyMessage({ ...ready, origin: 'https://example.com' }, target), false);
