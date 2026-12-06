@@ -337,6 +337,9 @@ function render() {
   document.documentElement.setAttribute("data-theme", state.theme);
   el("crumb").textContent = ({ overview: "Overview", projects: "Projects", timeline: "Timeline", architecture: "Architecture", vault: "Time capsule", handover: "AI handover" })[currentView];
   el("themeButton").textContent = state.theme === "light" ? "☾" : "☀";
+  const embedded = new URLSearchParams(location.search).has("embed");
+  el("themeButton").hidden = embedded;
+  el("themeButton").setAttribute("aria-hidden", String(embedded));
   el("themeButton").setAttribute("aria-label", state.theme === "light" ? "Switch to dark mode" : "Switch to light mode");
   document.querySelectorAll("[data-view]").forEach(item => {
     if (item.classList.contains("nav-link")) {
@@ -427,7 +430,7 @@ document.addEventListener("click", event => {
   if (action === "closeModal") closeDialogs();
   if (action === "openMenu") document.body.classList.add("menu-open");
   if (action === "closeMenu") document.body.classList.remove("menu-open");
-  if (action === "theme") { state.theme = state.theme === "light" ? "dark" : "light"; persist(); render(); }
+  if (action === "theme" && !new URLSearchParams(location.search).has("embed")) { state.theme = state.theme === "light" ? "dark" : "light"; persist(); render(); }
   if (action === "openProject") { chooseProject(id); showView("architecture"); }
   if (action === "suggest") { el("repoInput").value = button.dataset.repo; el("repoInput").focus(); }
   if (action === "connect") { el("addForm").reset(); el("repoInput").value = button.dataset.repo; openModal("addDialog"); }
@@ -535,4 +538,10 @@ window.addEventListener("hashchange", () => {
   if (VIEWS.includes(view) && view !== currentView) { currentView = view; render(); }
 });
 el("todayLabel").textContent = new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }).toUpperCase();
+window.addEventListener("message", event => {
+  if (event.origin !== location.origin || event.source !== window.parent || event.data?.type !== "agora:theme") return;
+  const allowed = ["light", "dark", "continuum-light", "continuum-dark", "little-universe-light", "little-universe-dark"];
+  if (!allowed.includes(event.data.theme)) return;
+  document.documentElement.dataset.theme = "agora-" + event.data.theme;
+});
 render();
