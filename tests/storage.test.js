@@ -52,7 +52,7 @@ test('tool directory validates URLs and supplies defaults to older backups',()=>
   const clean=normalizeState(hostile);
   assert.equal(clean.tools.length,1);
   assert.equal(clean.tools[0].name,'Good tool');
-  assert.equal(clean.tools[0].launchUrl,'https://example.com');
+  assert.equal(clean.tools[0].launchUrl,'https://example.com/');
   assert.equal(clean.tools[0].sourceUrl,'');
 });
 test('rejects incompatible backups',()=>{
