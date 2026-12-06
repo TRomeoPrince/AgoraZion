@@ -46,7 +46,7 @@ function render() {
   const dialog = renderDialog(data, ui.modal);
   ui.modalContent = dialog?.content || '';
   ui.modalTitle = dialog?.title || '';
-  document.documentElement.setAttribute('data-theme', data.settings.theme);
+  document.documentElement.setAttribute('data-theme', embedded && window.__agoraTheme ? (/dark$/.test(window.__agoraTheme) ? 'dark' : 'light') : data.settings.theme);
   document.title = (NAV.find(function (p) { return p.key === ui.page; })?.label || 'Overview') + ' · PRINCE OS';
   root.innerHTML = renderShell(data, ui, currentView());
   document.body.classList.toggle('dialog-open', Boolean(ui.modal || ui.commandOpen));
@@ -343,7 +343,7 @@ render();
 registerOffline();
 
 window.addEventListener('agora:appearance', event => {
-  const dark = /dark$/.test(event.detail.theme);
-  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  window.__agoraTheme = event.detail.theme;
   document.body.classList.add('agora-embedded');
+  render();
 });
