@@ -520,3 +520,10 @@ iframe[data-module][data-workspace-ready="true"],#engineering-frame[data-workspa
 
 /* Agora Zion hosts first-party workspaces in one consistent application frame. */
 iframe[data-module],#engineering-frame{display:block;width:100%;border:0;background:var(--surface);}
+
+/* PrinceAI local workspace launch card */
+.princeai-connect-card{max-width:980px;background:linear-gradient(130deg,var(--surface),var(--surface-soft));}
+.princeai-connect-card h2{font-size:clamp(23px,3vw,34px);margin:7px 0 12px}
+.princeai-connect-card>p{max-width:760px;color:var(--muted);font-size:13px;line-height:1.8}
+.princeai-connect-actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
+.princeai-connect-card .hint{font-size:11px}
