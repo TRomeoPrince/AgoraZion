@@ -10,21 +10,49 @@ const themeValues={
     '--muted':'#858994','--soft-ink':'#5d6370','--border':'#e8e9e5','--nav':'#f2f2ee',
     '--nav-active':'#e9ebdf','--accent':'#859e6b','--dark':'#182237','--lime':'#d6e9b9',
     '--shadow':'0 13px 45px rgba(27,35,46,.055)','--headline':'"Space Grotesk","DM Sans",sans-serif',
-    '--radius':'18px',colorScheme:'light'
+    '--radius':'18px',colorScheme:'light',heroBackground:'linear-gradient(105deg,#182134 2%,#222e46 66%,#1b2944)',heroAccent:'#cde4b3'
+  },
+  dark:{
+    '--canvas':'#121a27','--surface':'#1a2534','--surface-soft':'#1e2b39','--ink':'#edf1ef',
+    '--muted':'#9ca8b4','--soft-ink':'#c3cbd0','--border':'#303d4a','--nav':'#172130',
+    '--nav-active':'#293a3b','--accent':'#bfd79e','--dark':'#d3e7b8','--lime':'#bfd79e',
+    '--shadow':'none','--headline':'"Space Grotesk","DM Sans",sans-serif',
+    '--radius':'18px',colorScheme:'dark',heroBackground:'linear-gradient(105deg,#101829,#202e4b)',heroAccent:'#cde4b3'
+  },
+  'continuum-light':{
+    '--canvas':'#f5f7f3','--surface':'#ffffff','--surface-soft':'#f8faf7','--ink':'#172b26',
+    '--muted':'#73817b','--soft-ink':'#50645b','--border':'#e4eae3','--nav':'#fbfcfa',
+    '--nav-active':'#ebf4eb','--accent':'#245444','--dark':'#245444','--lime':'#b9e6bb',
+    '--shadow':'0 8px 32px rgba(26,51,40,.035)','--headline':'"Space Grotesk","DM Sans",sans-serif',
+    '--radius':'18px',colorScheme:'light',heroBackground:'radial-gradient(circle at 75% 35%,#336c4e 0,transparent 46%),linear-gradient(120deg,#173d31 0%,#235744 55%,#234935 100%)',heroAccent:'#cde4b3'
+  },
+  'continuum-dark':{
+    '--canvas':'#0e1916','--surface':'#172520','--surface-soft':'#172921','--ink':'#e8f1e9',
+    '--muted':'#a7b8ae','--soft-ink':'#c5d1c9','--border':'#2b4035','--nav':'#121f1a',
+    '--nav-active':'#223d2c','--accent':'#a2d8b1','--dark':'#a2d8b1','--lime':'#81b994',
+    '--shadow':'0 8px 32px rgba(0,0,0,.13)','--headline':'"Space Grotesk","DM Sans",sans-serif',
+    '--radius':'18px',colorScheme:'dark',heroBackground:'radial-gradient(circle at 75% 35%,#294d3d 0,transparent 46%),linear-gradient(120deg,#0e1916 0%,#173b2d 55%,#14291f 100%)',heroAccent:'#cde4b3'
   },
   'little-universe-light':{
     '--canvas':'#faf8f3','--surface':'#ffffff','--surface-soft':'#f5f0e7','--ink':'#222c3e',
     '--muted':'#68768a','--soft-ink':'#526076','--border':'#e7ded1','--nav':'#f7f1e8',
     '--nav-active':'#eee2d1','--accent':'#ad7844','--dark':'#1c2943','--lime':'#ad7844',
     '--shadow':'0 12px 38px rgba(35,36,47,.07)','--headline':'Georgia,"Times New Roman",serif',
-    '--radius':'18px',colorScheme:'light'
+    '--radius':'18px',colorScheme:'light',heroBackground:'radial-gradient(circle at 75% 35%,#3c4a68 0,transparent 46%),linear-gradient(120deg,#10182c 0%,#253451 55%,#1b2945 100%)',heroAccent:'#e8c99a'
+  },
+  'little-universe-dark':{
+    '--canvas':'#10182c','--surface':'#19243b','--surface-soft':'#212e47','--ink':'#f6f0e5',
+    '--muted':'#adbad0','--soft-ink':'#d2dbea','--border':'rgba(241,231,216,.15)','--nav':'#141e33',
+    '--nav-active':'#293852','--accent':'#e8c99a','--dark':'#e9caa0','--lime':'#e8c99a',
+    '--shadow':'0 18px 48px rgba(0,0,0,.2)','--headline':'Georgia,"Times New Roman",serif',
+    '--radius':'18px',colorScheme:'dark',heroBackground:'radial-gradient(circle at 75% 35%,#3c4a68 0,transparent 46%),linear-gradient(120deg,#10182c 0%,#253451 55%,#1b2945 100%)',heroAccent:'#e8c99a'
   }
 };
 const mkNode=()=>({innerHTML:'',textContent:'',value:'',dataset:{},open:false,style:{},
   classList:{toggle(){},add(){},remove(){}},setAttribute(){},removeAttribute(){},addEventListener(){},
   showModal(){this.open=true;},close(){this.open=false;},append(){},remove(){},querySelector(){return null;}});
 const nodes=new Map();
-const getNode=k=>{if(!nodes.has(k))nodes.set(k,mkNode());return nodes.get(k);};
+const getNode=k=>{if(!nodes.has(k)){const node=mkNode();node.selector=k;nodes.set(k,node);}return nodes.get(k);};
 const makeFrame=module=>({dataset:{module},style:{},contentWindow:{postMessage(message,origin){frameMessages.push({module,message,origin});}},
   addEventListener(name,handler){this['on'+name]=handler;}});
 const princeFrame=makeFrame('prince-ai');
@@ -51,7 +79,11 @@ globalThis.getComputedStyle=node=>{
     color:values['--ink'],
     borderColor:values['--border'],
     borderRadius:'10px',
-    boxShadow:values['--shadow']
+    boxShadow:values['--shadow'],
+    backgroundImage:values.heroBackground || '',
+    ...(node?.selector?.includes('.hero h2 em')?{color:values.heroAccent}:{}),
+    ...(node?.selector?.includes('.hero p')?{color:values['--muted']}:{}),
+    ...(node?.selector?.includes('.hero')?{color:'#ffffff'}:{})
   };
 };
 globalThis.window={addEventListener(name,handler){listeners['window:'+name]=handler;},
@@ -93,6 +125,8 @@ test('PrinceAI / SENTINEL is embedded as a native Agora workspace',()=>{
  assert.equal(latest.message.tokens.canvas,'#f7f6f2');
  assert.equal(latest.message.tokens.radius,'18px');
  assert.equal(latest.message.tokens.button.background,'#182237');
+ assert.equal(latest.message.tokens.hero.background,themeValues.light.heroBackground);
+ assert.equal(latest.message.tokens.hero.heroAccent,themeValues.light.heroAccent);
  const onMessage=listeners['window:message'];
  onMessage({origin:'http://127.0.0.1:8000',source:princeFrame.contentWindow,data:{type:'agora:workspace-ready',module:'princeai'}});
  assert.equal(frameMessages.at(-1).message.type,'agora:theme');
