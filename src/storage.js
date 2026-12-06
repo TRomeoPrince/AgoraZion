@@ -17,6 +17,18 @@ function cleanDate(v) {
   if (/^\d{4}-\d{2}-\d{2}$/.test(v) && !Number.isNaN(Date.parse(v + 'T12:00:00'))) return v;
   return '';
 }
+function cleanPosition(value) {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+  if (!['x', 'y', 'z'].every(axis => Number.isFinite(value[axis]))) return null;
+  const coordinate = number => Math.max(-2.25, Math.min(2.25, number));
+  return { x: coordinate(value.x), y: coordinate(value.y), z: coordinate(value.z) };
+}
+function cleanRotation(value) {
+  return Number.isFinite(value) ? ((value % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) : 0;
+}
+function cleanTilt(value) {
+  return Number.isFinite(value) ? Math.max(-1.35, Math.min(1.35, value)) : 0;
+}
 export function normalizeState(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input) || input.schema !== 1) throw new Error('This is not a compatible Echo backup.');
   const defaults = clone(DEFAULT_STATE);
@@ -24,7 +36,7 @@ export function normalizeState(input) {
   const projectIds = new Set();
   const projects = (Array.isArray(input.projects) ? input.projects : defaults.projects).slice(0, 500).map(p => {
     const id = cleanId(p?.id); if (!id || projectIds.has(id)) return null; projectIds.add(id);
-    return { id, name: cleanString(p?.name, 100) || 'Untitled project', description: cleanString(p?.description, 2000), category: CATEGORIES[p?.category] ? p.category : 'creative', status: STATUSES.includes(p?.status) ? p.status : 'Exploring', url: safeUrl(p?.url), year: cleanDate(p?.year) || '2026', featured: !!p?.featured };
+    return { id, name: cleanString(p?.name, 100) || 'Untitled project', description: cleanString(p?.description, 2000), category: CATEGORIES[p?.category] ? p.category : 'creative', status: STATUSES.includes(p?.status) ? p.status : 'Exploring', url: safeUrl(p?.url), year: cleanDate(p?.year) || '2026', featured: !!p?.featured, position: cleanPosition(p?.position), rotation: cleanRotation(p?.rotation), tilt: cleanTilt(p?.tilt) };
   }).filter(Boolean);
   const toolIds = new Set();
   const tools = (Array.isArray(input.tools) ? input.tools : defaults.tools).slice(0, 200).map(t => {
