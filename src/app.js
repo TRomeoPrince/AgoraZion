@@ -4,6 +4,7 @@ import { e, shortDate, niceDate, tag, status, external, emptyState, sectionTop }
 import { UniverseCanvas, SHARED_UNIVERSE_VIEW } from './universe.js';
 import { renderConnectPage, loadConnectPage, handleConnectAction, finishConnectOAuth, updateConnectRepoSearch } from './connect.js';
 import './workspace-bridge.js';
+import { PRINCE_AI_URL, isPrinceAIReadyMessage, postPrinceAITheme } from './princeai-bridge.js';
 
 let state = loadState();
 let canvas = null;
@@ -13,10 +14,11 @@ let selectedProject = null;
 let installPrompt = null;
 let toolSearch = '';
 let toolFilter = 'all';
+let princeAIWindow = null;
 const main = document.querySelector('#main');
 const dialog = document.querySelector('#editor-modal');
 const modalRoot = document.querySelector('#modal-root');
-const labels = { home: 'Overview', universe: 'The Universe', tools: 'Workspace Directory', connect: 'Agora Connect', engineering: 'Engineering Memory', 'prince-os': 'Founder OS', 'little-universe': 'Little Universe', lumen: 'LUMEN · Keepsakes', timeline: 'Time Machine', lab: 'Idea Laboratory', vault: 'Legacy Vault', settings: 'Appearance & Settings' };
+const labels = { home: 'Overview', universe: 'The Universe', tools: 'Workspace Directory', connect: 'Agora Connect', engineering: 'Engineering Memory', 'prince-os': 'Founder OS', 'prince-ai': 'PrinceAI · SENTINEL', 'little-universe': 'Little Universe', lumen: 'LUMEN · Keepsakes', timeline: 'Time Machine', lab: 'Idea Laboratory', vault: 'Legacy Vault', settings: 'Appearance & Settings' };
 const categoryOptions = (selected = 'creative') => Object.entries(CATEGORIES).map(([id,c])=>`<option value="${id}" ${selected===id?'selected':''}>${e(c.name)}</option>`).join('');
 const statusOptions = (selected = 'Exploring') => STATUSES.map(s=>`<option ${selected===s?'selected':''}>${e(s)}</option>`).join('');
 const stageOptions = (selected = 'spark') => IDEA_STAGES.map(s=>`<option value="${s.id}" ${selected===s.id?'selected':''}>${e(s.label)}</option>`).join('');
@@ -28,6 +30,7 @@ const INTERNAL_SPACES = [
   { id: 'little-universe-space', name: 'Little Universe', category: 'Personal', icon: '✧', description: 'A separate friendship constellation for gratitude, shared memories, letters and keepsakes.', route: 'little-universe', sourceUrl: 'https://github.com/TRomeoPrince/rand0', editable: false },
   { id: 'lumen-space', name: 'LUMEN · Keepsakes', category: 'Personal', icon: '✦', description: 'A personal memory garden for moments, ideas, victories, gratitude and future letters.', route: 'lumen', sourceUrl: 'https://github.com/TRomeoPrince/random4', editable: false },
   { id: 'prince-os-space', name: 'PRINCE OS', category: 'Productivity', icon: '✦', description: 'The Founder’s Command Center for projects, missions, manual finances, notes, AI Council briefs and your 2030 Time Capsule.', route: 'prince-os', sourceUrl: 'https://github.com/TRomeoPrince/Random1', editable: false },
+  { id: 'prince-ai-space', name: 'PrinceAI / SENTINEL', category: 'AI & research', icon: '◈', description: 'Your local AI assistant and software-project intelligence workspace, sharing Agora Zion’s active appearance.', route: 'prince-ai', sourceUrl: 'https://github.com/TRomeoPrince/PrinceAI', editable: false },
 ];
 const routeName = () => { const r = location.hash.replace(/^#\/?/, '').split('?')[0]; return Object.hasOwn(labels, r) ? r : 'home'; };
 
@@ -91,6 +94,21 @@ function echoThemeTokens() {
     hero,
   };
 }
+function syncPrinceAITheme() {
+  if (princeAIWindow?.closed) princeAIWindow = null;
+  if (!princeAIWindow) return;
+  postPrinceAITheme(princeAIWindow, state.profile.theme, echoThemeTokens());
+}
+function openPrinceAI() {
+  const opened = window.open(PRINCE_AI_URL, 'agora-prince-ai');
+  if (!opened) {
+    toast('Allow pop-ups for Agora Zion, then open PrinceAI again.', 'error');
+    return;
+  }
+  princeAIWindow = opened;
+  syncPrinceAITheme();
+  toast('PrinceAI opened. Its appearance follows Agora Zion while both windows are open.');
+}
 function syncEmbeddedTheme() {
   const frames = [...document.querySelectorAll('iframe[data-module], #engineering-frame')];
   frames.forEach(frame => {
@@ -102,6 +120,7 @@ function syncEmbeddedTheme() {
     if (frame.dataset.themeSync !== 'true') { frame.addEventListener('load', send); frame.dataset.themeSync = 'true'; }
     send();
   });
+  syncPrinceAITheme();
 }
 function destroyCanvas() { if (canvas) { canvas.destroy(); canvas = null; } }
 function render() {
@@ -114,7 +133,7 @@ function render() {
     node.classList.toggle('active', isActive);
     if (isActive) node.setAttribute('aria-current', 'page'); else node.removeAttribute('aria-current');
   });
-  const views = { home: renderHome, universe: renderUniverse, tools: renderToolbox, connect: renderConnectPage, engineering: renderEngineering, 'prince-os': renderPrinceOS, 'little-universe': renderLittleUniverse, lumen: renderLumen, timeline: renderTimeline, lab: renderLab, vault: renderVault, settings: renderSettings };
+  const views = { home: renderHome, universe: renderUniverse, tools: renderToolbox, connect: renderConnectPage, engineering: renderEngineering, 'prince-os': renderPrinceOS, 'prince-ai': renderPrinceAI, 'little-universe': renderLittleUniverse, lumen: renderLumen, timeline: renderTimeline, lab: renderLab, vault: renderVault, settings: renderSettings };
   main.innerHTML = `<div class="view-enter">${views[route]()}</div>`;
   if (route === 'tools') updateToolDirectory();
   if (route === 'connect') loadConnectPage(main, toast);
@@ -157,6 +176,24 @@ function renderEngineering() {
       <iframe id="engineering-frame" title="CONTINUUM engineering memory workspace" src="continuum/index.html?embed=1&theme=${encodeURIComponent(state.profile.theme)}" loading="eager"
         style="display:block;width:100%;height:calc(100vh - 205px);min-height:720px;border:0;background:var(--surface)"
         referrerpolicy="no-referrer"></iframe>
+    </section>`;
+}
+function renderPrinceAI() {
+  return `
+    <div class="home-head">
+      <div><div class="eyebrow">AGORA ZION / LOCAL AI</div><h1>Your intelligence layer, <em>within reach.</em></h1>
+      <p>PrinceAI powers your local assistant experience. SENTINEL brings repository intelligence, structured project memory and controlled development workflows into that same foundation.</p></div>
+      <div class="handwritten">think, build, continue ↗</div>
+    </div>
+    <section class="surface-card section-card princeai-connect-card">
+      <div class="eyebrow">PRINCEAI / SENTINEL</div>
+      <h2>One appearance system. One connected workspace.</h2>
+      <p>Open the local PrinceAI service from here. It receives the appearance selected in <strong>Agora Zion → Settings → Choose your appearance</strong>, including the Overview and The Universe galaxy identity. Theme changes are applied live while both windows remain open.</p>
+      <div class="princeai-connect-actions">
+        <button type="button" class="primary-btn" data-action="open-prince-ai">Open PrinceAI ↗</button>
+        <a class="outline-btn" href="https://github.com/TRomeoPrince/PrinceAI" target="_blank" rel="noopener noreferrer">View source ↗</a>
+      </div>
+      <p class="hint">Start PrinceAI on this computer first using <code>start_princeai.cmd</code>. It runs locally at <code>127.0.0.1:8000</code>. The last received appearance is saved locally in PrinceAI for its next launch.</p>
     </section>`;
 }
 function renderLittleUniverse() {
