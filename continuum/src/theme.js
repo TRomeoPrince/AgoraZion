@@ -11,7 +11,7 @@ const safeCssValue = value =>
   typeof value === "string" &&
   value.length > 0 &&
   value.length <= 180 &&
-  !/[;{}<>]|url\\s*\\(/i.test(value);
+  !/[;{}<>]|url\s*\(/i.test(value);
 
 export function isEchoTheme(theme) {
   return ECHO_THEMES.has(theme);
