@@ -11,13 +11,14 @@ Echo is the single entry point and navigation shell for the personal universe. I
 | `#/little-universe` | Little Universe | Friendship, gratitude and shared keepsakes |
 | `#/lumen` | LUMEN | Personal memories, ideas, victories and letters to tomorrow |
 | `#/prince-os` | PRINCE OS / Founder OS | Projects, missions, manual finances, notes, AI Council briefs and 2030 Time Capsule |
+| `#/prince-ai` | PrinceAI / SENTINEL | Local assistant, chat memory, repository intelligence and controlled development workflows |
 
 ## Integration boundary
 
 - Echo owns the primary navigation, personal universe, milestones, ideas, profile, preferences and the external tool directory.
 - Glowkeep stays in `TRomeoPrince/random3`; the Toolbox stores its source link and Pages setup link, then can launch its published URL once configured.
 - CONTINUUM, Little Universe, LUMEN and PRINCE OS retain their own UI and data models inside their respective folders.
-- Each workspace is loaded from a same-origin iframe. Internal navigation, dialogs and styles remain isolated from Echo's routes.
+- Most first-party workspaces are loaded from same-origin iframes. PrinceAI is the deliberate exception: it runs from the local loopback service and uses the dedicated exact-origin bridge in `src/princeai-bridge.js`. Internal navigation, dialogs and styles remain isolated from Echo's routes.
 - The modules use separate local-storage namespaces. This protects existing data and avoids silently merging incompatible schemas.
 - External tools open as separate sites in a new tab. Echo stores only their names, descriptions, categories and validated URLs; it does not proxy APIs, credentials or private account data.
 - LUMEN keeps its original `lumen.universe.v1` and `lumen.theme.v1` keys so existing browser data can continue to be read when the origin is the same.
@@ -57,3 +58,12 @@ This does not change the existing backup boundaries. Echo's personal archive and
 ## PRINCE OS
 
 PRINCE OS is embedded from `prince-os/` and opens at `#/prince-os` or from the Toolbox. Its canonical standalone source remains [`TRomeoPrince/Random1`](https://github.com/TRomeoPrince/Random1). It is a same-origin iframe workspace with its own `prince-os:v1` local-storage namespace and its own JSON backup. Echo's main archive and backup do not merge its data. The embedded service worker is scoped to the module directory and must use its own cache prefix so it cannot remove Echo or sibling workspace caches.
+
+
+## PrinceAI / SENTINEL
+
+PrinceAI is hosted at `http://127.0.0.1:8000/?embed=1&parentOrigin=...` inside the existing `iframe[data-module="prince-ai"]` workspace surface. The local PrinceAI service must be running on the same device. If it is unavailable, Echo shows a retry/start instruction rather than a broken iframe page.
+
+The parent sends the existing `agora:theme` message to the fixed PrinceAI loopback origin. PrinceAI validates the parent origin, the sending window, the message type and one of the six canonical themes before applying Agora's computed palette, typography, hero treatment, card, button, input, radius, shadow and spacing tokens. It then dispatches `agora:appearance` with the selected theme and token payload. Appearance is the only shared data; chat history, credentials, local settings and SENTINEL project memory remain in PrinceAI's own storage.
+
+Opening PrinceAI directly at `http://127.0.0.1:8000/` preserves its standalone branding and full functionality. Embedded mode removes duplicate branding and the standalone status footer while retaining chat navigation, quick tools, memory, settings, exports and SENTINEL.
