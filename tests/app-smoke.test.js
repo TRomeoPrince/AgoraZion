@@ -3,16 +3,40 @@ import assert from 'node:assert/strict';
 
 // Minimal DOM harness to exercise all view templates and form handlers without npm dependencies.
 const listeners={};
+const embeddedFrames=[];
+const frameMessages=[];
+const themeValues={
+  light:{
+    '--canvas':'#f7f6f2','--surface':'#ffffff','--surface-soft':'#fafaf7','--ink':'#202534',
+    '--muted':'#858994','--soft-ink':'#5d6370','--border':'#e8e9e5','--nav':'#f2f2ee',
+    '--nav-active':'#e9ebdf','--accent':'#859e6b','--lime':'#d6e9b9',
+    '--shadow':'0 13px 45px rgba(27,35,46,.055)','--headline':'"Space Grotesk","DM Sans",sans-serif',
+    colorScheme:'light'
+  },
+  'little-universe-light':{
+    '--canvas':'#faf8f3','--surface':'#ffffff','--surface-soft':'#f5f0e7','--ink':'#222c3e',
+    '--muted':'#68768a','--soft-ink':'#526076','--border':'#e7ded1','--nav':'#f7f1e8',
+    '--nav-active':'#eee2d1','--accent':'#ad7844','--lime':'#ad7844',
+    '--shadow':'0 12px 38px rgba(35,36,47,.07)','--headline':'Georgia,"Times New Roman",serif',
+    colorScheme:'light'
+  }
+};
 const mkNode=()=>({innerHTML:'',textContent:'',value:'',dataset:{},open:false,
   classList:{toggle(){}},setAttribute(){},removeAttribute(){},addEventListener(){},
   showModal(){this.open=true;},close(){this.open=false;},append(){},remove(){},querySelector(){return null;}});
 const nodes=new Map();
 const getNode=k=>{if(!nodes.has(k))nodes.set(k,mkNode());return nodes.get(k);};
-globalThis.document={documentElement:{dataset:{}},querySelector:getNode,querySelectorAll:()=>[],createElement:()=>mkNode(),
-  addEventListener(name,handler){listeners[name]=handler;}};
+const embeddedFrame={dataset:{},contentWindow:{postMessage(message,origin){frameMessages.push({message,origin});}},
+  addEventListener(name,handler){this['on'+name]=handler;}};
+embeddedFrames.push(embeddedFrame);
+globalThis.document={documentElement:{dataset:{}},body:{},querySelector:getNode,
+  querySelectorAll:selector=>selector==='iframe[data-module], #engineering-frame'?embeddedFrames:[],
+  createElement:()=>mkNode(),addEventListener(name,handler){listeners[name]=handler;}};
+globalThis.getComputedStyle=()=>{const values=themeValues[document.documentElement.dataset.theme]||themeValues.light;
+  return {getPropertyValue:name=>values[name]||'',colorScheme:values.colorScheme,fontFamily:'"DM Sans",system-ui,sans-serif'};};
 globalThis.window={addEventListener(name,handler){listeners['window:'+name]=handler;},
   matchMedia:()=>({matches:false}),scrollTo(){},confirm:()=>true};
-globalThis.location={hash:'#/home',hostname:'127.0.0.1',protocol:'http:'};
+globalThis.location={hash:'#/home',search:'',hostname:'127.0.0.1',protocol:'http:',origin:'http://127.0.0.1'};
 globalThis.history={replaceState(){}};
 Object.defineProperty(globalThis,"navigator",{value:{},configurable:true});
 globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
@@ -61,6 +85,18 @@ test('letters can be added and appear in the vault',()=>{
  submit('letter-form',{id:'',title:'Tomorrow',text:'You did it!',unlockAt:'2099-01-01'});
  assert.match(page(),/Tomorrow/);
  assert.match(page(),/SEALED UNTIL/);
+});
+test('CONTINUUM receives the selected Echo theme and shared design tokens',()=>{
+ nav('settings');
+ click('set-theme',null,{theme:'little-universe-light'});
+ nav('engineering');
+ const latest=frameMessages.at(-1);
+ assert.equal(latest.message.type,'agora:theme');
+ assert.equal(latest.message.theme,'little-universe-light');
+ assert.equal(latest.message.tokens.canvas,'#faf8f3');
+ assert.equal(latest.message.tokens.accent,'#ad7844');
+ assert.equal(latest.message.tokens.fontHeadline,'Georgia,"Times New Roman",serif');
+ assert.match(page(),/continuum\/index\.html\?embed=1&theme=little-universe-light/);
 });
 test('Little Universe Daylight and Midnight are independent selectable Echo themes',()=>{
  nav('settings');
