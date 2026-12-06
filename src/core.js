@@ -160,6 +160,18 @@ export function createCapsule(project, title, message) {
       observedFiles: project.files?.length || 0,
       continuityScore: evaluation.score
     },
+    snapshot: {
+      syncedAt: text(project.syncedAt || "", 40),
+      branch: text(project.branch || "", 100),
+      language: text(project.language || "", 50),
+      stars: Math.max(0, Number(project.stars) || 0),
+      forks: Math.max(0, Number(project.forks) || 0),
+      openIssues: Math.max(0, Number(project.openIssues) || 0),
+      archived: !!project.archived,
+      trackedCommits: project.commits?.length || 0,
+      observedFiles: project.files?.length || 0,
+      continuityScore: evaluation.score
+    },
     notes: { ...project.notes }
   };
 }
@@ -242,7 +254,20 @@ function safeProject(item) {
       trackedCommits: Number(c.metrics.trackedCommits) || 0,
       observedFiles: Number(c.metrics.observedFiles) || 0,
       continuityScore: Number.isFinite(c.metrics.continuityScore) ? c.metrics.continuityScore : null
-    } : {}, notes: cleanNotes(c.notes)
+    } : {},
+    snapshot: c.snapshot && typeof c.snapshot === "object" ? {
+      syncedAt: text(c.snapshot.syncedAt, 40),
+      branch: text(c.snapshot.branch, 100),
+      language: text(c.snapshot.language, 50),
+      stars: Math.max(0, Number(c.snapshot.stars) || 0),
+      forks: Math.max(0, Number(c.snapshot.forks) || 0),
+      openIssues: Math.max(0, Number(c.snapshot.openIssues) || 0),
+      archived: !!c.snapshot.archived,
+      trackedCommits: Math.max(0, Number(c.snapshot.trackedCommits) || 0),
+      observedFiles: Math.max(0, Number(c.snapshot.observedFiles) || 0),
+      continuityScore: Number.isFinite(c.snapshot.continuityScore) ? c.snapshot.continuityScore : null
+    } : null,
+    notes: cleanNotes(c.notes)
   })) : [];
   const languages = item.languages && typeof item.languages === "object" && !Array.isArray(item.languages)
     ? Object.fromEntries(Object.entries(item.languages).slice(0, 30).map(([k, v]) => [text(k, 60), Math.max(0, Number(v) || 0)]))

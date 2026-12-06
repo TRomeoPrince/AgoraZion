@@ -1,6 +1,6 @@
 # CONTINUUM / Architecture and engineering handover
 
-Updated: **2026-12-01** · Product version: **1.0.0**
+Updated: **2026-12-06** · Product version: **1.2.0**
 
 ## System boundary
 
@@ -22,6 +22,12 @@ The default server binds to **127.0.0.1:4173**. A static host (including GitHub 
 ## Project Intelligence (version 1.1)
 
 `intelligence.html` is a separate static workspace linked from the main navigation. `src/intelligence.js` validates repository input and reads public repository metadata, up to 100 branches, up to 8 open pull requests and up to 8 open issues. The panels handle secondary endpoint failures independently. A user-triggered comparison calls GitHub's compare endpoint for branch names, tags or commit SHAs. Returned per-file additions/deletions and status are displayed with a link to the provider comparison when available. API strings are escaped and outbound links are restricted to github.com. No authorization header is sent. Results are not persisted into the project-memory archive.
+
+## Advanced time capsules (version 1.2)
+
+`createCapsule` now freezes an additional bounded `snapshot` object containing the observed branch, language, stars, forks, open issue count, archive flag, fetched commit/file counts, continuity heuristic and last GitHub sync. Existing `metrics` and `notes` remain intact. `safeProject` accepts the optional snapshot field while continuing to import version-1 archives and legacy capsules that do not contain it.
+
+`src/capsule-evolution.js` mounts a read-only comparison view in the Time capsule workspace. It compares two saved capsule records and reports differences in their stored metrics plus which personal-note sections changed. It never calls GitHub to invent historical counts. Restoring an earlier capsule replaces only the four local note sections. Before that write, the current notes are copied into a new safety capsule. The feature does not touch repository code, refs, branches or commits.
 
 ## Data flow
 

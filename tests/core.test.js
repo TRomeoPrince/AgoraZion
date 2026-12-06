@@ -45,6 +45,9 @@ test("capsules freeze project metrics and notes", () => {
   const capsule = createCapsule(project, "Launch", "A milestone");
   assert.equal(capsule.title, "Launch");
   assert.equal(capsule.metrics.observedFiles, project.files.length);
+  assert.equal(capsule.snapshot.branch, project.branch);
+  assert.equal(capsule.snapshot.observedFiles, project.files.length);
+  assert.equal(capsule.snapshot.stars, project.stars);
   project.notes.vision = "Edited afterward";
   assert.notEqual(capsule.notes.vision, project.notes.vision);
 });
@@ -60,6 +63,13 @@ test("workspace archive round-trip preserves capsule content", () => {
   assert.equal(projects.length, 1);
   assert.equal(projects[0].capsules[0].title, "The first promise");
   assert.equal(projects[0].notes.vision.includes("portable"), true);
+});
+test("legacy capsules without expanded snapshots remain importable", () => {
+  const archive = JSON.parse(createArchive({ projects: [demoProject()] }));
+  delete archive.projects[0].capsules[0].snapshot;
+  const restored = importArchive(JSON.stringify(archive));
+  assert.equal(restored[0].capsules[0].snapshot, null);
+  assert.equal(restored[0].capsules[0].title, "The first promise");
 });
 test("archive validation rejects unknown formats and duplicate project ids", () => {
   assert.throws(() => importArchive("{}"));

@@ -46,6 +46,13 @@ Project source code alone does not explain which ideas were abandoned, why a ris
 - Branch discovery, recent open PRs and issues.
 - User-triggered revision comparisons with per-file change statistics.
 
+## Version 1.2 additions
+
+- Richer immutable time-capsule snapshots of observed repository metadata.
+- Compare two milestones to inspect recorded metric and personal-note changes.
+- Restore an earlier set of personal notes with an automatic safety capsule.
+- Explicitly keep restoration separate from GitHub source-control operations.
+
 ## Intentional non-goals
 
 - Private GitHub access, PAT storage or OAuth.

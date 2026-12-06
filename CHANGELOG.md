@@ -1,5 +1,14 @@
 # CONTINUUM change history
 
+## 2026-12-06 — Version 1.2.0: Advanced Time Capsules
+
+- Added richer point-in-time capsule snapshots for repository and continuity metrics.
+- Added side-by-side milestone comparison, including observed metric deltas and personal-note section changes.
+- Added safe personal-note restoration with an automatic pre-restore safety capsule.
+- Kept restoration strictly local to project notes; no GitHub code or refs are changed.
+- Preserved compatibility with existing version-1 workspace archives and older capsules.
+
+
 ## 2026-12-06 — Version 1.1.0: Project Intelligence
 
 - Added a dedicated public GitHub intelligence workspace.

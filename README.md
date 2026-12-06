@@ -41,6 +41,17 @@ On the first launch, a **clearly labeled demo workspace** demonstrates the exper
 
 **These are working local features**, not mock controls. The built-in demo is illustrative and never labeled as live GitHub data.
 
+## Advanced Time Capsules (version 1.2)
+
+Open **Time capsule** for the selected project. Every new capsule now preserves a richer point-in-time record: the observed branch, language, repository counts, fetched commit/file counts, continuity heuristic and last GitHub sync, alongside the four personal-note sections.
+
+- **Compare milestones:** choose two saved capsules and inspect the recorded metric changes and which personal-note sections changed.
+- **Restore personal notes:** restore the four note sections from an earlier capsule. CONTINUUM first creates a safety capsule containing the current notes.
+- **No code rollback:** restoration changes only local project notes. It never checks out a branch, rewrites commits, restores repository files or changes GitHub.
+- **Historical honesty:** older capsules remain readable; fields they never captured are shown as incomplete rather than guessed. GitHub metrics are values observed when the capsule was created, not independently reconstructed historical API data.
+
+Capsules remain in the existing version-1 JSON workspace archive. Existing exports continue to import without a format migration.
+
 ## Project Intelligence
 
 Open `intelligence.html` from the main navigation. Inspect public repository branches, recent open pull requests and issues, then compare branch names, tags or commit SHAs. GitHub supplies the comparison status and per-file additions/deletions. The page is read-only, makes unauthenticated public API calls and does not modify your local project notes or time capsules. GitHub rate limits and truncated large comparisons apply.
