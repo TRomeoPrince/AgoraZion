@@ -501,13 +501,13 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
   .head-actions .select-wrap { flex: 1 1 100%; }
 }
 
-/* Embedded CONTINUUM inherits the active Agora Zion appearance. */
-:root[data-theme="agora-light"] { color-scheme:light; --bg:#f7f6f2; --surface:#fff; --sidebar:#f2f2ee; --ink:#202534; --muted:#858994; --subtle:#9a9e9c; --line:#e8e9e5; --accent:#859e6b; --accent-hover:#657e57; --accent-soft:#e9ebdf; --mint:#d6e9b9; --mint-deep:#a2bb86; --panel:#fafaf7; --shadow:0 13px 45px rgba(27,35,46,.055); --focus:#86a684; }
-:root[data-theme="agora-dark"] { color-scheme:dark; --bg:#121a27; --surface:#1b2637; --sidebar:#172235; --ink:#edf1f5; --muted:#aab4c2; --subtle:#8592a3; --line:#303d50; --accent:#cde4b3; --accent-hover:#dce9cb; --accent-soft:#29384a; --mint:#cde4b3; --mint-deep:#8baa9a; --panel:#202e40; --shadow:0 13px 45px rgba(0,0,0,.2); --focus:#a2c59a; }
-:root[data-theme="agora-continuum-light"] { color-scheme:light; --bg:#f5f7f3; --surface:#fff; --sidebar:#fbfcfa; --ink:#172b26; --muted:#73817b; --subtle:#9ba8a1; --line:#e4eae3; --accent:#245444; --accent-hover:#173f32; --accent-soft:#ebf4eb; --mint:#b9e6bb; --mint-deep:#81b994; --panel:#f8faf7; --shadow:0 8px 32px rgba(26,51,40,.035); --focus:#70b795; }
-:root[data-theme="agora-continuum-dark"] { color-scheme:dark; --bg:#0e1916; --surface:#172520; --sidebar:#121f1a; --ink:#e8f1e9; --muted:#a7b8ae; --subtle:#778e80; --line:#2b4035; --accent:#a2d8b1; --accent-hover:#c0ebc9; --accent-soft:#223d2c; --mint:#a2d8b1; --mint-deep:#81b994; --panel:#172921; --shadow:0 8px 32px rgba(0,0,0,.13); --focus:#70b795; }
-:root[data-theme="agora-little-universe-light"] { color-scheme:light; --bg:#faf8f3; --surface:#fffdf9; --sidebar:#f4f0e8; --ink:#293044; --muted:#89899a; --subtle:#aaa4a0; --line:#ebe4dc; --accent:#b18cba; --accent-hover:#9370a0; --accent-soft:#f1e9f3; --mint:#e7c5d8; --mint-deep:#c6a5ce; --panel:#f8f3f4; --shadow:0 13px 45px rgba(50,39,65,.06); --focus:#c6a5ce; }
-:root[data-theme="agora-little-universe-dark"] { color-scheme:dark; --bg:#10182c; --surface:#19233c; --sidebar:#141d33; --ink:#f0edf8; --muted:#b5b0c7; --subtle:#8585a3; --line:#303a58; --accent:#d7b5e4; --accent-hover:#e8c9ef; --accent-soft:#2b3150; --mint:#d7b5e4; --mint-deep:#9b8ebc; --panel:#202b46; --shadow:0 13px 45px rgba(0,0,0,.22); --focus:#c6a5ce; }
+/* Embedded CONTINUUM inherits the exact active Agora Zion palette. */
+:root[data-theme="agora-light"] { color-scheme:light; --bg:#f7f6f2; --surface:#fff; --sidebar:#f2f2ee; --ink:#202534; --muted:#858994; --subtle:#5d6370; --line:#e8e9e5; --accent:#859e6b; --accent-hover:#657e57; --accent-soft:#e9ebdf; --mint:#d6e9b9; --mint-deep:#a2bb86; --panel:#fafaf7; --shadow:0 13px 45px rgba(27,35,46,.055); --focus:#86a684; }
+:root[data-theme="agora-dark"] { color-scheme:dark; --bg:#121a27; --surface:#1a2534; --sidebar:#172130; --ink:#edf1ef; --muted:#9ca8b4; --subtle:#c3cbd0; --line:#303d4a; --accent:#bfd79e; --accent-hover:#d3e7b8; --accent-soft:#293a3b; --mint:#d6e9b9; --mint-deep:#bfd79e; --panel:#1e2b39; --shadow:none; --focus:#bfd79e; }
+:root[data-theme="agora-continuum-light"] { color-scheme:light; --bg:#f5f7f3; --surface:#fff; --sidebar:#fbfcfa; --ink:#172b26; --muted:#73817b; --subtle:#50645b; --line:#e4eae3; --accent:#245444; --accent-hover:#173f32; --accent-soft:#ebf4eb; --mint:#d6e9b9; --mint-deep:#81b994; --panel:#f8faf7; --shadow:0 8px 32px rgba(26,51,40,.035); --focus:#70b795; }
+:root[data-theme="agora-continuum-dark"] { color-scheme:dark; --bg:#0e1916; --surface:#172520; --sidebar:#121f1a; --ink:#e8f1e9; --muted:#a7b8ae; --subtle:#c5d1c9; --line:#2b4035; --accent:#a2d8b1; --accent-hover:#c0ebc9; --accent-soft:#223d2c; --mint:#d6e9b9; --mint-deep:#81b994; --panel:#172921; --shadow:0 8px 32px rgba(0,0,0,.13); --focus:#70b795; }
+:root[data-theme="agora-little-universe-light"] { color-scheme:light; --bg:#faf8f3; --surface:#fff; --sidebar:#f7f1e8; --ink:#222c3e; --muted:#68768a; --subtle:#526076; --line:#e7ded1; --accent:#ad7844; --accent-hover:#8c6136; --accent-soft:#f3e7d8; --mint:#ad7844; --mint-deep:#ad7844; --panel:#f5f0e7; --shadow:0 12px 38px rgba(35,36,47,.07); --focus:#ad7844; }
+:root[data-theme="agora-little-universe-dark"] { color-scheme:dark; --bg:#10182c; --surface:#19243b; --sidebar:#141e33; --ink:#f6f0e5; --muted:#adbad0; --subtle:#d2dbea; --line:rgba(241,231,216,.15); --accent:#e8c99a; --accent-hover:#f1d7ae; --accent-soft:#283752; --mint:#e8c99a; --mint-deep:#e8c99a; --panel:#212e47; --shadow:0 18px 48px rgba(0,0,0,.2); --focus:#e8c99a; }
 
 /* Agora Zion owns the global application frame; CONTINUUM keeps its project-level tools. */
 :root[data-theme^="agora-"] body{background:var(--bg);}
@@ -517,12 +517,12 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
 
 /* Embedded workspace visual contract: keep CONTINUUM's tools, inherit Agora Zion's selected appearance. */
 :root[data-theme^="agora-"] { --sans:"DM Sans",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; --headline:"Space Grotesk","DM Sans",system-ui,sans-serif; }
-:root[data-theme="agora-light"] { --brand-deep:#182237; --brand-mid:#28354a; --brand-glow:#a2bb86; --hero-copy:#fff; --hero-muted:#c3cbd0; --hero-accent:#d6e9b9; }
-:root[data-theme="agora-dark"] { --brand-deep:#111b2a; --brand-mid:#202e40; --brand-glow:#8baa9a; --hero-copy:#fff; --hero-muted:#c3cbd0; --hero-accent:#cde4b3; }
-:root[data-theme="agora-continuum-light"] { --brand-deep:#173b2d; --brand-mid:#245444; --brand-glow:#81b994; --hero-copy:#fff; --hero-muted:#d1e4d6; --hero-accent:#d2efcd; }
-:root[data-theme="agora-continuum-dark"] { --brand-deep:#0e1916; --brand-mid:#1b3b2e; --brand-glow:#81b994; --hero-copy:#fff; --hero-muted:#b8cbbf; --hero-accent:#c0ebc9; }
-:root[data-theme="agora-little-universe-light"] { --brand-deep:#1c2943; --brand-mid:#342d4c; --brand-glow:#c6a5ce; --hero-copy:#fff; --hero-muted:#d4ccdf; --hero-accent:#ead8ef; }
-:root[data-theme="agora-little-universe-dark"] { --brand-deep:#10182c; --brand-mid:#252541; --brand-glow:#9b8ebc; --hero-copy:#fff; --hero-muted:#c3bdd6; --hero-accent:#e8c9ef; }
+:root[data-theme="agora-light"] { --brand-deep:#182134; --brand-mid:#222e46; --brand-glow:#859e6b; --hero-copy:#fff; --hero-muted:#c3cbd0; --hero-accent:#d6e9b9; }
+:root[data-theme="agora-dark"] { --brand-deep:#101829; --brand-mid:#202e4b; --brand-glow:#bfd79e; --hero-copy:#fff; --hero-muted:#c3cbd0; --hero-accent:#d6e9b9; }
+:root[data-theme="agora-continuum-light"] { --brand-deep:#173b2d; --brand-mid:#245444; --brand-glow:#245444; --hero-copy:#fff; --hero-muted:#d1e4d6; --hero-accent:#d6e9b9; }
+:root[data-theme="agora-continuum-dark"] { --brand-deep:#0e1916; --brand-mid:#1b3b2e; --brand-glow:#a2d8b1; --hero-copy:#fff; --hero-muted:#b8cbbf; --hero-accent:#d6e9b9; }
+:root[data-theme="agora-little-universe-light"] { --brand-deep:#1c2943; --brand-mid:#28354a; --brand-glow:#ad7844; --hero-copy:#fff; --hero-muted:#e4d4bf; --hero-accent:#ad7844; }
+:root[data-theme="agora-little-universe-dark"] { --brand-deep:#10182c; --brand-mid:#252541; --brand-glow:#e8c99a; --hero-copy:#fff; --hero-muted:#c8c2b8; --hero-accent:#e8c99a; }
 :root[data-theme^="agora-"] body { font-family:var(--sans); background:var(--bg); color:var(--ink); }
 :root[data-theme^="agora-"] h1,:root[data-theme^="agora-"] h2,:root[data-theme^="agora-"] h3 { font-family:var(--headline); }
 :root[data-theme^="agora-"] .hero { background:radial-gradient(circle at 76% 34%,color-mix(in srgb,var(--brand-glow) 24%,transparent) 0,transparent 48%),linear-gradient(118deg,var(--brand-deep) 0%,var(--brand-mid) 58%,var(--brand-deep) 100%); border:1px solid color-mix(in srgb,var(--brand-glow) 28%,transparent); }
