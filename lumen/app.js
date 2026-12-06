@@ -1,3 +1,4 @@
+import '../src/workspace-bridge.js';
 import { addDays, CATEGORIES, dailySpark, daysUntil, escapeHtml, exportBackup, filterRecords, isUnlocked, localDate, makeRecord, mergeImport, normalizeRecord, SPARKS, stats } from './src/core.mjs';
 
 const STORAGE_KEY = 'lumen.universe.v1';
@@ -316,3 +317,10 @@ if (new URLSearchParams(location.search).get('embed') === '1' && window.parent !
   window.addEventListener('resize', reportEmbeddedHeight);
   requestAnimationFrame(reportEmbeddedHeight);
 }
+
+window.addEventListener('agora:appearance', event => {
+  const dark = /dark$/.test(event.detail.theme);
+  document.documentElement.dataset.agoraTheme = dark ? 'dark' : 'light';
+  document.body.classList.add('agora-embedded');
+  document.body.dataset.theme = dark ? 'dusk' : 'dawn';
+});
