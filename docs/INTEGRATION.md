@@ -6,6 +6,7 @@ Echo is the single entry point and navigation shell for the personal universe. I
 |---|---|---|
 | `#/home` | Echo overview | Personal dashboard and project constellation |
 | `#/tools` | Toolbox | Directory and launcher for independent apps, external tools and project links |
+| `#/connect` | Echo Connect | Per-user GitHub sign-in, selected repository installations and read-only repository directory |
 | `#/engineering` | CONTINUUM | Engineering memory, repositories, decisions and handovers |
 | `#/little-universe` | Little Universe | Friendship, gratitude and shared keepsakes |
 | `#/lumen` | LUMEN | Personal memories, ideas, victories and letters to tomorrow |
@@ -40,3 +41,12 @@ Glowkeep is not copied into Echo. Enable GitHub Pages in `TRomeoPrince/random3` 
 ## Development
 
 The embedded application files are preserved under their own folders. When changing a standalone source project, update the corresponding embedded copy deliberately and keep storage schemas separate unless a tested migration is designed. The original LUMEN source remains available at [TRomeoPrince/random4](https://github.com/TRomeoPrince/random4).
+
+
+## Echo Connect
+
+Echo Connect is the optional account-integration service. Each person authorizes their own GitHub account; the backend stores that person's encrypted GitHub App tokens and returns only the repositories available through their own app installation. The GitHub connector does not use the Echo owner's personal token.
+
+The service is deployed as a Cloudflare Worker with a D1 database. Its setup, GitHub App permissions and callback URL are documented in [CONNECT_SETUP.md](CONNECT_SETUP.md). GitHub repository access is read-only. Other integrations can be added through the same adapter boundary without merging their applications into Echo.
+
+This does not change the existing backup boundaries. Echo's personal archive and each embedded workspace remain local to the browser. Echo Connect stores connection credentials and repository metadata access only; it does not sync personal notes or letters.
