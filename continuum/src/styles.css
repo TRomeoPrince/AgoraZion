@@ -514,3 +514,32 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
 
 /* Agora Zion owns the global application frame; CONTINUUM keeps its project-level tools. */
 :root[data-theme^="agora-"] body{background:var(--bg);}
+
+/* Embedded workspace visual contract: keep CONTINUUM's tools, inherit Agora Zion's selected appearance. */
+:root[data-theme^="agora-"] { --sans:"DM Sans",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; --headline:"Space Grotesk","DM Sans",system-ui,sans-serif; }
+:root[data-theme="agora-light"] { --brand-deep:#182237; --brand-mid:#28354a; --brand-glow:#a2bb86; --hero-copy:#fff; --hero-muted:#c3cbd0; --hero-accent:#d6e9b9; }
+:root[data-theme="agora-dark"] { --brand-deep:#111b2a; --brand-mid:#202e40; --brand-glow:#8baa9a; --hero-copy:#fff; --hero-muted:#c3cbd0; --hero-accent:#cde4b3; }
+:root[data-theme="agora-continuum-light"] { --brand-deep:#173b2d; --brand-mid:#245444; --brand-glow:#81b994; --hero-copy:#fff; --hero-muted:#d1e4d6; --hero-accent:#d2efcd; }
+:root[data-theme="agora-continuum-dark"] { --brand-deep:#0e1916; --brand-mid:#1b3b2e; --brand-glow:#81b994; --hero-copy:#fff; --hero-muted:#b8cbbf; --hero-accent:#c0ebc9; }
+:root[data-theme="agora-little-universe-light"] { --brand-deep:#1c2943; --brand-mid:#342d4c; --brand-glow:#c6a5ce; --hero-copy:#fff; --hero-muted:#d4ccdf; --hero-accent:#ead8ef; }
+:root[data-theme="agora-little-universe-dark"] { --brand-deep:#10182c; --brand-mid:#252541; --brand-glow:#9b8ebc; --hero-copy:#fff; --hero-muted:#c3bdd6; --hero-accent:#e8c9ef; }
+:root[data-theme^="agora-"] body { font-family:var(--sans); background:var(--bg); color:var(--ink); }
+:root[data-theme^="agora-"] h1,:root[data-theme^="agora-"] h2,:root[data-theme^="agora-"] h3 { font-family:var(--headline); }
+:root[data-theme^="agora-"] .hero { background:radial-gradient(circle at 76% 34%,color-mix(in srgb,var(--brand-glow) 24%,transparent) 0,transparent 48%),linear-gradient(118deg,var(--brand-deep) 0%,var(--brand-mid) 58%,var(--brand-deep) 100%); border:1px solid color-mix(in srgb,var(--brand-glow) 28%,transparent); }
+:root[data-theme^="agora-"] .hero-eyebrow,:root[data-theme^="agora-"] .hero-infinity { color:var(--hero-accent); }
+:root[data-theme^="agora-"] .hero-copy > p { color:var(--hero-muted); }
+:root[data-theme^="agora-"] .hero-link { color:var(--hero-copy); }
+:root[data-theme^="agora-"] .hero-orbit { border-color:color-mix(in srgb,var(--brand-glow) 35%,transparent); }
+:root[data-theme^="agora-"] .hero-orbit:before,:root[data-theme^="agora-"] .hero-orbit:after { background:var(--brand-glow); }
+:root[data-theme^="agora-"] .hero-core { background:radial-gradient(circle at 37% 25%,color-mix(in srgb,var(--brand-glow) 70%,white),var(--brand-mid) 62%,var(--brand-deep)); border-color:color-mix(in srgb,var(--brand-glow) 48%,transparent); box-shadow:0 0 0 23px color-mix(in srgb,var(--brand-glow) 8%,transparent),inset 0 1px 20px color-mix(in srgb,var(--brand-glow) 12%,transparent),0 40px 90px rgba(0,0,0,.16); }
+:root[data-theme^="agora-"] .hero-art-caption { color:var(--hero-muted); }
+:root[data-theme^="agora-"] .btn-primary { background:var(--brand-deep); border-color:var(--brand-deep); color:#fff; box-shadow:0 5px 14px color-mix(in srgb,var(--brand-deep) 15%,transparent); }
+:root[data-theme^="agora-"] .btn-primary:hover { background:var(--brand-mid); border-color:var(--brand-mid); }
+:root[data-theme^="agora-"] .btn-outline:hover,:root[data-theme^="agora-"] .btn-quiet:hover,:root[data-theme^="agora-"] .pill-tabs button.active { background:var(--accent-soft); color:var(--accent); }
+:root[data-theme^="agora-"] .stat-icon,:root[data-theme^="agora-"] .panel-icon,:root[data-theme^="agora-"] .project-glyph,:root[data-theme^="agora-"] .event-icon,:root[data-theme^="agora-"] .check-icon { background:var(--accent-soft); color:var(--accent); }
+:root[data-theme^="agora-"] .text-cta,:root[data-theme^="agora-"] .link-button,:root[data-theme^="agora-"] .event-link,:root[data-theme^="agora-"] .status-pill { color:var(--accent); }
+:root[data-theme^="agora-"] .project-card:hover { border-color:var(--accent); }
+:root[data-theme^="agora-"] .timeline-node { background:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+:root[data-theme^="agora-"] .signal-ring { background:conic-gradient(var(--accent) calc(var(--signal) * 1%),var(--accent-soft) 0); }
+:root[data-theme^="agora-"] .privacy-indicator { background:var(--accent); }
+:root[data-theme^="agora-"] .demo-notice,:root[data-theme^="agora-"] .quote-band,:root[data-theme^="agora-"] .handover-intro,:root[data-theme^="agora-"] .aside-action,:root[data-theme^="agora-"] .new-project-card { border-color:var(--line); }
