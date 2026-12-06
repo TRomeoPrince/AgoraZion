@@ -126,6 +126,9 @@ $("compareForm").addEventListener("submit", async event => {
 const storedTheme = (() => { try { return localStorage.getItem("continuum.theme.v1"); } catch { return null; } })();
 document.documentElement.dataset.theme = storedTheme === "dark" ? "dark" : "light";
 $("themeButton").textContent = document.documentElement.dataset.theme === "light" ? "☾" : "☀";
+$("intelMenuButton").addEventListener("click", () => document.body.classList.add("menu-open"));
+$("intelSidebarBackdrop").addEventListener("click", () => document.body.classList.remove("menu-open"));
+document.addEventListener("keydown", event => { if (event.key === "Escape") document.body.classList.remove("menu-open"); });
 $("themeButton").addEventListener("click", () => {
   const theme = document.documentElement.dataset.theme === "light" ? "dark" : "light";
   document.documentElement.dataset.theme = theme;
