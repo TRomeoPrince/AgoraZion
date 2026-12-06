@@ -413,3 +413,69 @@
 .command-github{margin-top:28px}
 @media(max-width:1050px){.command-actions{align-items:flex-start;flex-direction:column}.command-workspace-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.command-actions{padding:19px;margin-bottom:23px}.command-action-list{display:grid;grid-template-columns:1fr 1fr;width:100%}.command-action{white-space:normal;justify-content:flex-start;padding:11px 9px;font-size:10px}.command-workspaces .heading-inline{align-items:flex-start}.command-workspace-grid{grid-template-columns:1fr 1fr;gap:8px}.command-workspace-card{padding:12px 10px;gap:8px}.command-workspace-icon{width:30px;height:30px;font-size:16px}.command-workspace-copy strong{font-size:10px}.command-workspace-copy>span{font-size:9px}.command-workspace-arrow{display:none}.command-focus-grid{grid-template-columns:1fr;gap:11px}.command-focus-card{padding:19px}.command-workspaces .heading-inline h2{font-size:20px}}
+
+
+/* Mobile Overview: reduce vertical congestion without removing core destinations. */
+@media(max-width:650px){
+  main{padding-top:17px;padding-left:13px;padding-right:13px}
+  .home-head{margin-bottom:14px}
+  .home-head h1{font-size:27px;line-height:1.12}
+  .home-head p{margin-top:7px;line-height:1.45}
+  .hero{min-height:0;grid-template-columns:1fr;overflow:hidden}
+  .hero-copy{padding:20px 20px 0}
+  .hero-overline{font-size:8px}
+  .hero h2{font-size:30px;line-height:1.08;margin:9px 0}
+  .hero-copy p{font-size:11px;line-height:1.45;margin:8px 0}
+  .hero-link{font-size:10px}
+  .hero-art{min-height:205px;height:205px}
+  .hero-art-label{font-size:7px;bottom:8px}
+  .metric-grid{gap:7px;margin:12px 0 17px}
+  .metric{min-height:75px;padding:11px}
+  .metric-number{font-size:25px}
+  .metric-label{font-size:9px}
+  .metric p,.metric small{display:none}
+  .command-actions{padding:14px;margin-bottom:18px;gap:11px}
+  .command-actions h2{font-size:16px;line-height:1.2}
+  .command-actions .eyebrow{font-size:8px}
+  .command-action-list{gap:6px}
+  .command-action{min-height:38px;padding:8px 7px;font-size:9px;border-radius:9px}
+  .command-workspaces{margin-bottom:18px}
+  .command-workspaces .heading-inline{margin-bottom:9px}
+  .command-workspaces .heading-inline h2{font-size:18px}
+  .command-workspace-grid{gap:7px}
+  .command-workspace-card{min-height:76px;padding:9px 8px;gap:7px}
+  .command-workspace-copy{gap:2px}
+  .command-workspace-copy strong{font-size:9px}
+  .command-workspace-copy small{font-size:7px}
+  .command-workspace-copy>span{font-size:8px;line-height:1.3;-webkit-line-clamp:2}
+  .command-workspace-icon{width:25px;height:25px;font-size:13px;border-radius:8px}
+  .command-focus-grid{grid-template-columns:1fr 1fr;gap:7px;margin-bottom:17px}
+  .command-focus-card{padding:12px;border-radius:12px}
+  .command-focus-card h2{font-size:14px;line-height:1.2}
+  .command-focus-card .eyebrow{font-size:7px}
+  .command-current-project{gap:7px;padding:8px;margin:10px 0}
+  .command-current-project strong{font-size:9px}
+  .command-current-project small{font-size:8px;-webkit-line-clamp:2}
+  .command-project-links{display:none}
+  .command-activity-list{gap:8px;margin:10px 0}
+  .command-activity-list article{gap:6px}
+  .command-activity-list strong{font-size:9px}
+  .command-activity-list p{display:none}
+  .command-activity-list time{font-size:8px}
+  .command-focus-card>.text-link{font-size:9px}
+  .home-two-col{gap:8px;margin-bottom:17px}
+  .intent-card,.quote-card{padding:14px}
+  .intent-card h2{font-size:15px;line-height:1.3}
+  .intent-card>p{font-size:9px}
+  .intent-form{gap:6px}
+  .intent-form .primary-btn{padding:9px;font-size:9px}
+  .quote-card{display:none}
+  .heading-inline{margin:17px 0 9px}
+  .heading-inline h2{font-size:18px}
+  .project-cards{grid-template-columns:1fr 1fr;gap:7px}
+  .project-card{padding:12px;min-width:0}
+  .project-card h3{font-size:13px;line-height:1.2}
+  .project-card p{font-size:9px;line-height:1.4}
+  .project-card .project-card-actions{gap:5px}
+  .command-github{display:none}
+}
