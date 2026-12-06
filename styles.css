@@ -634,3 +634,52 @@ main.princeai-immersive .view-enter {
   .princeai-offline-card { padding: 20px; }
   .princeai-offline-card p { font-size: 12px; }
 }
+
+
+/* LUMEN intro: retain the shared dark, celestial workspace surface. */
+.lumen-shell {
+  background:#111827!important;
+  border:1px solid rgba(255,255,255,.08)!important;
+  color:#F8FAFC;
+}
+.lumen-intro {
+  background:#111827!important;
+  border-bottom:1px solid rgba(255,255,255,.08)!important;
+  color:#F8FAFC;
+}
+.lumen-intro .eyebrow {
+  color:#EAB308!important;
+}
+.lumen-intro .eyebrow::before {
+  background:#EAB308!important;
+}
+.lumen-intro h2 {
+  color:#F8FAFC!important;
+}
+.lumen-intro p {
+  color:#94A3B8!important;
+}
+.lumen-intro .text-link {
+  color:#EAB308!important;
+}
+.lumen-intro .text-link:hover {
+  color:#FDE68A!important;
+}
+
+/* Sidebar footer aligns with the navigation inset; no public version label. */
+.sidebar-footer {
+  box-sizing:border-box;
+  width:100%;
+  min-height:42px;
+  padding:10px 14px;
+  margin-top:10px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:9px;
+  color:#64748B;
+  opacity:.85;
+}
+.sidebar-footer-label {
+  margin-right:auto;
+}
