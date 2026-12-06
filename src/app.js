@@ -56,10 +56,48 @@ function theme() {
   const colors = { light: '#f7f6f2', dark: '#121a27', 'continuum-light': '#f5f7f3', 'continuum-dark': '#0e1916', 'little-universe-light': '#faf8f3', 'little-universe-dark': '#10182c' };
   document.querySelector('meta[name="theme-color"]').content = colors[selected] || colors.light;
 }
+function echoThemeTokens() {
+  const root = getComputedStyle(document.documentElement);
+  const body = getComputedStyle(document.body);
+  const value = name => root.getPropertyValue(name).trim();
+  const theme = state.profile.theme;
+  const hero = {
+    light: { brandDeep: '#182134', brandMid: '#222e46', heroMuted: '#c3cbd0' },
+    dark: { brandDeep: '#101829', brandMid: '#202e4b', heroMuted: '#c3cbd0' },
+    'continuum-light': { brandDeep: '#173b2d', brandMid: '#245444', heroMuted: '#d1e4d6' },
+    'continuum-dark': { brandDeep: '#0e1916', brandMid: '#1b3b2e', heroMuted: '#b8cbbf' },
+    'little-universe-light': { brandDeep: '#1c2943', brandMid: '#28354a', heroMuted: '#e4d4bf' },
+    'little-universe-dark': { brandDeep: '#10182c', brandMid: '#252541', heroMuted: '#c8c2b8' },
+  }[theme] || {};
+  return {
+    canvas: value('--canvas'),
+    surface: value('--surface'),
+    surfaceSoft: value('--surface-soft'),
+    ink: value('--ink'),
+    muted: value('--muted'),
+    softInk: value('--soft-ink'),
+    border: value('--border'),
+    nav: value('--nav'),
+    navActive: value('--nav-active'),
+    accent: value('--accent'),
+    accentHover: value('--accent-hover') || value('--accent'),
+    accentSoft: value('--accent-soft') || value('--nav-active') || value('--surface-soft'),
+    lime: value('--lime') || value('--accent'),
+    shadow: value('--shadow'),
+    fontBody: body.fontFamily || root.fontFamily,
+    fontHeadline: value('--headline') || root.fontFamily,
+    colorScheme: root.colorScheme === 'dark' ? 'dark' : 'light',
+    hero,
+  };
+}
 function syncEmbeddedTheme() {
   const frames = [...document.querySelectorAll('iframe[data-module], #engineering-frame')];
   frames.forEach(frame => {
-    const send = () => frame.contentWindow?.postMessage({ type: 'agora:theme', theme: state.profile.theme }, location.origin);
+    const send = () => frame.contentWindow?.postMessage({
+      type: 'agora:theme',
+      theme: state.profile.theme,
+      tokens: echoThemeTokens(),
+    }, location.origin);
     if (frame.dataset.themeSync !== 'true') { frame.addEventListener('load', send); frame.dataset.themeSync = 'true'; }
     send();
   });
@@ -115,7 +153,7 @@ function renderEngineering() {
         <p style="margin:0;color:var(--muted)">Repository activity, architecture, decisions, time capsules and portable AI handovers.</p></div>
         <a class="text-link" href="https://github.com/TRomeoPrince/CONTINUUM" target="_blank" rel="noopener noreferrer">Original project ↗</a>
       </div>
-      <iframe id="engineering-frame" title="CONTINUUM engineering memory workspace" src="continuum/index.html?embed=1" loading="eager"
+      <iframe id="engineering-frame" title="CONTINUUM engineering memory workspace" src="continuum/index.html?embed=1&theme=${encodeURIComponent(state.profile.theme)}" loading="eager"
         style="display:block;width:100%;height:calc(100vh - 205px);min-height:720px;border:0;background:var(--surface)"
         referrerpolicy="no-referrer"></iframe>
     </section>`;
