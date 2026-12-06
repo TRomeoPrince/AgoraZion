@@ -500,3 +500,6 @@
 /* Embedded first-party workspaces share the Agora Zion host frame. */
 iframe[data-module],#engineering-frame{display:block;width:100%;border:0;background:var(--surface);}
 iframe[data-module][data-workspace-ready="true"],#engineering-frame[data-workspace-ready="true"]{outline:0;}
+
+/* Agora Zion hosts first-party workspaces in one consistent application frame. */
+iframe[data-module],#engineering-frame{display:block;width:100%;border:0;background:var(--surface);}
