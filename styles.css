@@ -479,3 +479,20 @@
   .project-card .project-card-actions{gap:5px}
   .command-github{display:none}
 }
+
+
+/* Give the homepage galaxy the room to feel like the centrepiece. */
+.hero{grid-template-columns:minmax(280px,.72fr) minmax(0,1.28fr);min-height:490px}
+.hero-copy{padding:clamp(30px,3.8vw,54px);display:flex;flex-direction:column;justify-content:center}
+.hero-art{min-height:490px;height:100%;}
+.hero-art canvas{width:100%;height:100%;}
+@media(max-width:910px) and (min-width:651px){.hero{grid-template-columns:minmax(240px,.78fr) minmax(0,1.22fr);min-height:420px}.hero-art{min-height:420px}.hero-copy{padding:27px}.hero h2{font-size:32px}}
+@media(max-width:650px){
+ .hero{grid-template-columns:1fr;min-height:0}
+ .hero-copy{padding:23px 21px 8px}
+ .hero-overline{margin-bottom:12px}
+ .hero h2{max-width:100%;font-size:29px;margin:7px 0 10px}
+ .hero-copy p{max-width:100%;margin:5px 0 12px;font-size:11px;line-height:1.5}
+ .hero-art{height:360px;min-height:360px;margin-top:0}
+ .hero-art-label{right:12px;bottom:11px;font-size:7px}
+}
