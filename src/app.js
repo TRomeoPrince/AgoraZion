@@ -12,7 +12,7 @@ let installPrompt = null;
 const main = document.querySelector('#main');
 const dialog = document.querySelector('#editor-modal');
 const modalRoot = document.querySelector('#modal-root');
-const labels = { home: 'Overview', universe: 'The universe', timeline: 'Time machine', lab: 'Idea laboratory', vault: 'Legacy vault', settings: 'Settings & backup' };
+const labels = { home: 'Overview', universe: 'The universe', engineering: 'Engineering memory', timeline: 'Time machine', lab: 'Idea laboratory', vault: 'Legacy vault', settings: 'Settings & backup' };
 const categoryOptions = (selected = 'creative') => Object.entries(CATEGORIES).map(([id,c])=>`<option value="${id}" ${selected===id?'selected':''}>${e(c.name)}</option>`).join('');
 const statusOptions = (selected = 'Exploring') => STATUSES.map(s=>`<option ${selected===s?'selected':''}>${e(s)}</option>`).join('');
 const stageOptions = (selected = 'spark') => IDEA_STAGES.map(s=>`<option value="${s.id}" ${selected===s.id?'selected':''}>${e(s.label)}</option>`).join('');
@@ -48,11 +48,29 @@ function render() {
     node.classList.toggle('active', isActive);
     if (isActive) node.setAttribute('aria-current', 'page'); else node.removeAttribute('aria-current');
   });
-  const views = { home: renderHome, universe: renderUniverse, timeline: renderTimeline, lab: renderLab, vault: renderVault, settings: renderSettings };
+  const views = { home: renderHome, universe: renderUniverse, engineering: renderEngineering, timeline: renderTimeline, lab: renderLab, vault: renderVault, settings: renderSettings };
   main.innerHTML = `<div class="view-enter">${views[route]()}</div>`;
   const node = main.querySelector('canvas');
   if (node && route === 'home') canvas = new UniverseCanvas(node, state.projects.slice(0, 9), { compact: true, reducedMotion: state.profile.reducedMotion });
   if (node && route === 'universe') canvas = new UniverseCanvas(node, filteredProjects(), { onSelect: openProject, reducedMotion: state.profile.reducedMotion });
+}
+function renderEngineering() {
+  return `
+    <div class="home-head">
+      <div><div class="eyebrow">THE WORK BEHIND THE JOURNEY</div><h1>Your work deserves <em>continuity.</em></h1>
+      <p>Technical memory for the projects you build — connected to your Echo universe.</p></div>
+      <div class="handwritten">keep building ↗</div>
+    </div>
+    <section class="surface-card section-card" style="padding:0;overflow:hidden">
+      <div style="padding:22px 24px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div><div class="eyebrow">ENGINEERING MEMORY / CONTINUUM</div><h2 style="margin:7px 0 4px">Your projects, their history, and the why.</h2>
+        <p style="margin:0;color:var(--muted)">Repository activity, architecture, decisions, time capsules and portable AI handovers.</p></div>
+        <a class="text-link" href="https://github.com/TRomeoPrince/CONTINUUM" target="_blank" rel="noopener noreferrer">Original project ↗</a>
+      </div>
+      <iframe title="CONTINUUM engineering memory workspace" src="continuum/index.html?embed=1" loading="lazy"
+        style="display:block;width:100%;height:calc(100vh - 205px);min-height:720px;border:0;background:#f6f7f5"
+        referrerpolicy="no-referrer"></iframe>
+    </section>`;
 }
 function renderHome() {
   const featured = state.projects.filter(p=>p.featured && p.id !== 'echo').slice(0,3);
