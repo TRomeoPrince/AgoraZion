@@ -5,16 +5,19 @@ Echo is the single entry point and navigation shell for the personal universe. I
 | Route | Workspace | Purpose |
 |---|---|---|
 | `#/home` | Echo overview | Personal dashboard and project constellation |
+| `#/tools` | Toolbox | Directory and launcher for independent apps, external tools and project links |
 | `#/engineering` | CONTINUUM | Engineering memory, repositories, decisions and handovers |
 | `#/little-universe` | Little Universe | Friendship, gratitude and shared keepsakes |
 | `#/lumen` | LUMEN | Personal memories, ideas, victories and letters to tomorrow |
 
 ## Integration boundary
 
-- Echo owns the primary navigation, personal universe, milestones, ideas, profile and preferences.
+- Echo owns the primary navigation, personal universe, milestones, ideas, profile, preferences and the external tool directory.
+- Glowkeep stays in `TRomeoPrince/random3`; the Toolbox stores its source link and Pages setup link, then can launch its published URL once configured.
 - CONTINUUM, Little Universe and LUMEN retain their own UI and data models inside their respective folders.
 - Each workspace is loaded from a same-origin iframe. Internal navigation, dialogs and styles remain isolated from Echo's routes.
 - The modules use separate local-storage namespaces. This protects existing data and avoids silently merging incompatible schemas.
+- External tools open as separate sites in a new tab. Echo stores only their names, descriptions, categories and validated URLs; it does not proxy APIs, credentials or private account data.
 - LUMEN keeps its original `lumen.universe.v1` and `lumen.theme.v1` keys so existing browser data can continue to be read when the origin is the same.
 - Echo's service worker pre-caches the LUMEN application shell. LUMEN also retains its own scoped service worker for its nested route.
 - CONTINUUM reads public GitHub repositories only. No private repository credentials or server-side proxy are introduced.
@@ -23,12 +26,16 @@ Echo is the single entry point and navigation shell for the personal universe. I
 
 Each workspace currently has its own backup boundary:
 
-- Use **Echo → Settings & backup** for Echo's profile, projects, milestones, ideas and letters.
+- Use **Echo → Settings & backup** for Echo's profile, projects, milestones, ideas, letters and Toolbox links.
 - Use **CONTINUUM → Export workspace** for engineering notes, repository snapshots and time capsules.
 - Use **Little Universe → its own backup controls** for friendship keepsakes.
 - Use **LUMEN → Backup / Restore** for memories, ideas, victories and future letters.
 
-Echo's main JSON backup does not yet combine the embedded modules' data. Export each workspace before clearing browser storage or changing devices.
+Echo's main JSON backup does not combine the embedded modules' personal data. It does include the Toolbox directory and its links. Export each workspace before clearing browser storage or changing devices.
+
+## Glowkeep publishing
+
+Glowkeep is not copied into Echo. Enable GitHub Pages in `TRomeoPrince/random3` from `main` / repository root. Its expected address is `https://tromeoprince.github.io/random3/`; add that address to the Glowkeep entry in the Toolbox after GitHub confirms the site is live.
 
 ## Development
 
