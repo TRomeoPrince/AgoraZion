@@ -12,6 +12,7 @@ import { renderVault } from './pages/vault.js';
 import { buildPrompt, renderCouncil } from './pages/council.js';
 import { renderCapsule } from './pages/capsule.js';
 import { renderSettings } from './pages/settings.js';
+import '../../src/workspace-bridge.js';
 
 const root = document.getElementById('app');
 let data = loadData();
@@ -40,6 +41,8 @@ function currentView() {
   }
 }
 function render() {
+  const embedded = new URLSearchParams(location.search).get('embed') === '1';
+  document.body.classList.toggle('agora-embedded', embedded);
   const dialog = renderDialog(data, ui.modal);
   ui.modalContent = dialog?.content || '';
   ui.modalTitle = dialog?.title || '';
@@ -338,3 +341,9 @@ window.addEventListener('hashchange', function () {
 });
 render();
 registerOffline();
+
+window.addEventListener('agora:appearance', event => {
+  const dark = /dark$/.test(event.detail.theme);
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  document.body.classList.add('agora-embedded');
+});
