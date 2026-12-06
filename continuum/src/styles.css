@@ -511,3 +511,6 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
 
 /* Agora Zion owns the global application frame; CONTINUUM keeps its project-level tools. */
 :root[data-theme^="agora-"] body{background:var(--bg);}
+
+/* Agora Zion owns the global application frame; CONTINUUM keeps its project-level tools. */
+:root[data-theme^="agora-"] body{background:var(--bg);}
