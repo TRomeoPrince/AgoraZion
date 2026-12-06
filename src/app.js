@@ -4,7 +4,7 @@ import { e, shortDate, niceDate, tag, status, external, emptyState, sectionTop }
 import { UniverseCanvas, SHARED_UNIVERSE_VIEW } from './universe.js';
 import { renderConnectPage, loadConnectPage, handleConnectAction, finishConnectOAuth, updateConnectRepoSearch } from './connect.js';
 import './workspace-bridge.js';
-import { PRINCE_AI_URL, isPrinceAIReadyMessage, postPrinceAITheme } from './princeai-bridge.js';
+import { PRINCE_AI_ORIGIN, PRINCE_AI_URL, isPrinceAIReadyMessage, postPrinceAITheme } from './princeai-bridge.js';
 
 let state = loadState();
 let canvas = null;
