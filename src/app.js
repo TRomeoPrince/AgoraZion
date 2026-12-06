@@ -243,7 +243,7 @@ function renderHome() {
   const git = state.github;
   return `
     <div class="home-head"><div><div class="eyebrow">YOUR STORY IS STILL UNFOLDING</div><h1>Good to have you here, <em>${e(state.profile.name)}.</em></h1><p>Every meaningful thing begins with showing up.</p></div><div class="handwritten">keep becoming ↗</div></div>
-    <section class="hero" aria-label="Welcome to Echo"><div class="hero-copy"><div class="hero-overline">✧ &nbsp; A LIVING ARCHIVE OF YOU</div><h2>Make space for <em>everything you’ll become.</em></h2><p>One home for your projects, brilliant ideas, little victories, and the moments worth remembering.</p><a class="hero-link" href="#/universe">Enter your universe <span aria-hidden="true">↗</span></a></div><div class="hero-art"><canvas aria-label="Animated constellation of your projects" role="img"></canvas><span class="hero-art-label">✳ &nbsp; YOUR IDEAS, CONNECTED</span></div></section>
+    <section class="hero" aria-label="Welcome to Echo"><div class="hero-copy"><div class="hero-overline">✧ &nbsp; A LIVING ARCHIVE OF YOU</div><h2>Make space for <em>everything you’ll become.</em></h2><p>One home for your projects, brilliant ideas, little victories, and the moments worth remembering.</p><a class="hero-link" href="#/universe">Enter your universe <span aria-hidden="true">↗</span></a></div><div class="hero-art"><canvas aria-label="Animated 3D constellation of your projects" role="img"></canvas><span class="hero-art-label">✳ &nbsp; YOUR IDEAS, CONNECTED</span></div></section>
     <section class="metric-grid" aria-label="Your progress at a glance">
       ${metric('Projects in orbit',state.projects.length,'the worlds you are making','✧')}
       ${metric('Milestones held',state.milestones.length,'moments that matter','◷')}
@@ -263,7 +263,25 @@ function filteredProjects() { return state.projects.filter(p=>(universeFilter===
 function rosterItem(p) {return `<button type="button" class="roster-item ${selectedProject===p.id?'is-selected':''}" data-action="project-detail" data-id="${e(p.id)}"><span class="roster-orb" style="--orb:${orbitColor(p.category)}">${CATEGORIES[p.category]?.icon||'✧'}</span><span><strong>${e(p.name)}</strong><small>${e(CATEGORIES[p.category]?.name||'Project')} · ${e(p.status)}</small></span><span class="roster-arrow" aria-hidden="true">↗</span></button>`;}
 function renderUniverse() {
   const list = filteredProjects();
-  return `<div class="universe-top">${sectionTop('THE UNIVERSE','Your ideas have <em style="font-style:normal;color:var(--accent)">gravity.</em>','Every project is a world. Together, they make a constellation that is completely yours.',`<button class="primary-btn" data-action="new-project">＋ &nbsp; Add a project</button>`)}</div><div class="universe-controls"><div class="filter-row">${[['all','All worlds'],...Object.entries(CATEGORIES).map(([id,c])=>[id,c.name])].map(([id,text])=>`<button class="pill-filter ${universeFilter===id?'active':''}" data-action="filter-universe" data-filter="${id}" aria-pressed="${universeFilter===id}">${e(text)}</button>`).join('')}</div><div class="search-box"><input class="input" id="universe-search" type="search" placeholder="Find a world..." value="${e(universeSearch)}" aria-label="Search projects"/></div></div><section class="universe-layout"><div class="star-field"><span class="field-top-label">ECHO / THE BIG PICTURE</span><span class="field-count" id="universe-count">${list.length} WORLDS</span><canvas aria-label="Interactive project constellation. Choose a project using the list to the right or below." role="img"></canvas><span class="field-foot">✧ &nbsp; Tap a star to discover its story · drag to explore</span></div><div class="project-roster"><div class="roster-head"><h2>Your constellation</h2><p>Open any world to see its story.</p></div><div class="roster-scroll" id="roster-scroll">${list.length ? list.map(rosterItem).join('') : emptyState('✧','No matches','Try a different search or category.')}</div><div class="roster-footer">${list.length} of ${state.projects.length} worlds &nbsp; · &nbsp; Yours to shape</div></div></section><p class="universe-hint">✦ &nbsp; Your seed constellation includes selected projects from your journey. Add, edit or remove anything.</p>`;
+  const filters = [['all','All worlds'], ...Object.entries(CATEGORIES).map(([id,c]) => [id,c.name])]
+    .map(([id,text]) => '<button class="pill-filter ' + (universeFilter===id?'active':'') + '" data-action="filter-universe" data-filter="' + id + '" aria-pressed="' + (universeFilter===id) + '">' + e(text) + '</button>')
+    .join('');
+  const roster = list.length ? list.map(rosterItem).join('') : emptyState('✧','No matches','Try a different search or category.');
+  return '<div class="universe-top">' +
+    sectionTop('THE UNIVERSE','Your ideas have <em style="font-style:normal;color:var(--accent)">gravity.</em>','Every project is a world. Together, they make a constellation that is completely yours.','<button class="primary-btn" data-action="new-project">＋ &nbsp; Add a project</button>') +
+    '</div>' +
+    '<div class="universe-controls"><div class="filter-row">' + filters + '</div>' +
+    '<div class="search-box"><input class="input" id="universe-search" type="search" placeholder="Find a world..." value="' + e(universeSearch) + '" aria-label="Search projects"/></div></div>' +
+    '<section class="universe-layout"><div class="star-field">' +
+    '<span class="field-top-label">ECHO / 3D SPACE</span>' +
+    '<span class="field-count" id="universe-count">' + list.length + ' WORLDS</span>' +
+    '<span class="field-mode">✧ &nbsp; INTERACTIVE 3D</span>' +
+    '<canvas aria-label="Interactive 3D project constellation. Drag to rotate, pinch or scroll to zoom, and select a planet to open its project." role="application" tabindex="0"></canvas>' +
+    '<span class="field-foot">✧ &nbsp; Drag to rotate · pinch or scroll to zoom · tap a planet</span>' +
+    '</div><div class="project-roster"><div class="roster-head"><h2>Your constellation</h2><p>Open any world to see its story.</p></div>' +
+    '<div class="roster-scroll" id="roster-scroll">' + roster + '</div>' +
+    '<div class="roster-footer">' + list.length + ' of ' + state.projects.length + ' worlds &nbsp; · &nbsp; Yours to shape</div></div></section>' +
+    '<p class="universe-hint">✦ &nbsp; Your seed constellation includes selected projects from your journey. Add, edit or remove anything.</p>';
 }
 function updateUniverseSearch() {
   const list = filteredProjects();
