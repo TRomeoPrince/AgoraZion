@@ -589,6 +589,7 @@ function handleClick(event){
    }
    return;
  }
+ if(a==='open-prince-ai'){openPrinceAI();return;}
  if(a==='close-modal')closeModal();
  if(a==='universe-mode'){
    const mode=target.dataset.mode;
