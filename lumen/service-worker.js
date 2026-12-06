@@ -1,5 +1,5 @@
 /* App-shell caching only. User content lives locally in the browser, never on a server. */
-const CACHE = 'lumen-shell-v1';
+const CACHE = 'lumen-shell-v2';
 const ASSETS = ['./', './index.html', './style.css', './app.js', './src/core.mjs', './icons/lumen.svg', './manifest.webmanifest'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
