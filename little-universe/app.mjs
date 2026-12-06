@@ -61,7 +61,7 @@ function categoryLabel(category) {
 }
 
 function render() {
-  document.documentElement.dataset.theme = archive.theme;
+  document.documentElement.dataset.theme = (new URLSearchParams(location.search).get('embed') === '1' && window.__agoraTheme) ? (/dark$/.test(window.__agoraTheme) ? 'night' : 'day') : archive.theme;
   $("themeButton").textContent = archive.theme === "night" ? "☼" : "☾";
   $("themeButton").setAttribute("aria-label", "Switch to " + (archive.theme === "night" ? "day" : "night") + " mode");
   $("toName").textContent = archive.to;
@@ -382,8 +382,8 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
 }
 
 window.addEventListener('agora:appearance', event => {
-  const dark = /dark$/.test(event.detail.theme);
-  document.documentElement.dataset.agoraTheme = dark ? 'dark' : 'light';
+  window.__agoraTheme = event.detail.theme;
   document.body.classList.add('agora-embedded');
-  document.documentElement.dataset.theme = dark ? 'night' : 'day';
+  document.documentElement.dataset.theme = /dark$/.test(event.detail.theme) ? 'night' : 'day';
+  render();
 });
