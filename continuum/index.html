@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f5">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://api.github.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="description" content="CONTINUUM — a living memory for the projects you build. Explore, remember, preserve and hand off.">
+  <meta property="og:title" content="CONTINUUM — Give your work a future">
+  <meta property="og:description" content="A local-first project memory, timeline, architecture explorer, time capsule and portable AI handover studio.">
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./src/styles.css">
+  <title>CONTINUUM — The memory your projects deserve</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar" aria-label="Main navigation">
+      <a class="brand" href="#overview" aria-label="CONTINUUM overview">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 48 48" fill="none"><path d="M10 24c5-11 12-11 19 0s13 11 19 0" transform="translate(-5 0)" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="M10 24c5 11 12 11 19 0s13-11 19 0" transform="translate(-5 0)" stroke="currentColor" stroke-width="5" stroke-linecap="round" opacity=".55"/></svg>
+        </span>
+        <span class="brand-name">CONTINUUM <small>PROJECT MEMORY</small></span>
+      </a>
+      <div class="nav-caption">WORKSPACE</div>
+      <nav id="mainNav" class="main-nav">
+        <button class="nav-link active" data-view="overview" type="button"><span class="nav-icon">⌂</span> Overview</button>
+        <button class="nav-link" data-view="projects" type="button"><span class="nav-icon">▦</span> Projects</button>
+        <button class="nav-link" data-view="timeline" type="button"><span class="nav-icon">◷</span> Timeline</button>
+        <button class="nav-link" data-view="architecture" type="button"><span class="nav-icon">⌘</span> Architecture</button>
+      </nav>
+      <div class="nav-caption nav-caption-second">PRESERVE</div>
+      <nav class="main-nav">
+        <button class="nav-link" data-view="vault" type="button"><span class="nav-icon">◇</span> Time capsule</button>
+        <button class="nav-link" data-view="handover" type="button"><span class="nav-icon">⇄</span> AI handover</button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-panel">
+          <span class="privacy-indicator"></span>
+          <div><strong>Local-first by design</strong><span>Your notes stay in this browser.</span></div>
+        </div>
+        <div class="sidebar-footer"><span>EST. 2026</span><span>V 1.0</span></div>
+      </div>
+    </aside>
+    <button class="sidebar-backdrop" id="sidebarBackdrop" data-action="closeMenu" aria-label="Close navigation" type="button"></button>
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button type="button" class="icon-button menu-button" data-action="openMenu" aria-label="Open navigation">☰</button>
+          <span class="crumb-root">YOUR SPACE</span><span class="crumb-divider">/</span>
+          <span class="crumb-current" id="crumb">Overview</span>
+        </div>
+        <div class="topbar-right">
+          <span class="topbar-date" id="todayLabel"></span>
+          <button class="icon-button" type="button" data-action="theme" id="themeButton" aria-label="Toggle appearance" title="Toggle light/dark appearance">◐</button>
+          <button class="btn btn-quiet export-top" type="button" data-action="archive">Export workspace</button>
+          <button class="btn btn-primary top-add" type="button" data-action="add">＋ <span>Add repository</span></button>
+        </div>
+      </header>
+      <main class="content" id="main" tabindex="-1" aria-live="polite"></main>
+      <footer class="global-footer"><span>CONTINUUM / A GIFT THAT KEEPS GIVING</span><span>The tools may change. The work remains.</span></footer>
+    </div>
+  </div>
+
+  <dialog id="addDialog" class="modal" aria-labelledby="addTitle">
+    <form id="addForm" class="modal-inner">
+      <button class="modal-x" type="button" data-action="closeModal" aria-label="Close">×</button>
+      <span class="modal-kicker">CONNECT THE STORY</span>
+      <h2 id="addTitle">Bring a project home.</h2>
+      <p>Add any public GitHub repository. CONTINUUM reads its recent commits, file structure and language breakdown without asking for credentials.</p>
+      <label class="field-label" for="repoInput">GitHub repository</label>
+      <input id="repoInput" name="repository" type="text" placeholder="owner/repository or GitHub URL" maxlength="220" autocomplete="off" required>
+      <div class="modal-suggestions"><span>Try one of yours</span>
+        <button type="button" data-action="suggest" data-repo="TRomeoPrince/CONTINUUM">CONTINUUM</button>
+        <button type="button" data-action="suggest" data-repo="TRomeoPrince/TaskHarbor">TaskHarbor</button>
+        <button type="button" data-action="suggest" data-repo="TRomeoPrince/GOLD_AI">GOLD_AI</button>
+      </div>
+      <div class="modal-foot"><span>Public repos · No token required</span><button class="btn btn-primary" id="addSubmit" type="submit">Connect repository →</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="capsuleDialog" class="modal" aria-labelledby="capsuleTitle">
+    <form id="capsuleForm" class="modal-inner">
+      <button class="modal-x" type="button" data-action="closeModal" aria-label="Close">×</button>
+      <span class="modal-kicker">FREEZE THIS MOMENT</span>
+      <h2 id="capsuleTitle">Leave a note for future you.</h2>
+      <p>Capture the current project state, latest observed commit and the context that a commit message could never hold.</p>
+      <label class="field-label" for="capsuleName">Milestone name</label>
+      <input id="capsuleName" name="title" type="text" placeholder="The day it finally worked" maxlength="100" required>
+      <label class="field-label" for="capsuleMessage">What should you remember?</label>
+      <textarea id="capsuleMessage" name="message" rows="5" maxlength="4000" placeholder="What happened, why it matters, and what you want to remember..."></textarea>
+      <div class="modal-foot"><span>Saved privately in this browser</span><button class="btn btn-primary" type="submit">Preserve this moment →</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="importDialog" class="modal" aria-labelledby="importTitle">
+    <form id="importForm" class="modal-inner">
+      <button class="modal-x" type="button" data-action="closeModal" aria-label="Close">×</button>
+      <span class="modal-kicker">RESTORE YOUR WORK</span>
+      <h2 id="importTitle">Continue where you left off.</h2>
+      <p>Import a CONTINUUM workspace JSON archive. This replaces the current projects and local notes on this browser. Export a backup first if needed.</p>
+      <label class="field-label" for="importFile">Select archive</label>
+      <input id="importFile" name="archive" type="file" accept=".json,application/json" required>
+      <div class="modal-foot"><span>Maximum 5 MB</span><button class="btn btn-primary" type="submit">Restore workspace →</button></div>
+    </form>
+  </dialog>
+
+  <div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>
