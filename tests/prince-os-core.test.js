@@ -4,14 +4,14 @@ import {
   starterData, normalizeData, escapeHtml, safeUrl, formatMoney, sumTransactions,
   monthSeries, getStats, relativeDays, daysTo2030, mergePublicRepos, addActivity
 } from '../prince-os/src/core.js';
-import { buildPrompt } from '../src/pages/council.js';
-import { renderOverview } from '../src/pages/overview.js';
-import { renderProjects } from '../src/pages/projects.js';
-import { renderMissions } from '../src/pages/missions.js';
-import { renderFinance } from '../src/pages/finance.js';
-import { renderVault } from '../src/pages/vault.js';
-import { renderCouncil } from '../src/pages/council.js';
-import { renderCapsule } from '../src/pages/capsule.js';
+import { buildPrompt } from '../prince-os/src/pages/council.js';
+import { renderOverview } from '../prince-os/src/pages/overview.js';
+import { renderProjects } from '../prince-os/src/pages/projects.js';
+import { renderMissions } from '../prince-os/src/pages/missions.js';
+import { renderFinance } from '../prince-os/src/pages/finance.js';
+import { renderVault } from '../prince-os/src/pages/vault.js';
+import { renderCouncil } from '../prince-os/src/pages/council.js';
+import { renderCapsule } from '../prince-os/src/pages/capsule.js';
 
 test('starts with curated project examples but no fictitious financial activity', () => {
   const d = starterData();
