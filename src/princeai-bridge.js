@@ -1,11 +1,16 @@
 export const PRINCE_AI_ORIGIN = "http://127.0.0.1:8000";
-export const PRINCE_AI_URL = PRINCE_AI_ORIGIN + "/?agora=1";
 
 const ALLOWED_THEMES = new Set([
   "light", "dark",
   "continuum-light", "continuum-dark",
   "little-universe-light", "little-universe-dark"
 ]);
+
+export function buildPrinceAIEmbedURL(parentOrigin) {
+  const origin = typeof parentOrigin === "string" ? parentOrigin : "";
+  const params = new URLSearchParams({ embed: "1", parentOrigin: origin });
+  return `${PRINCE_AI_ORIGIN}/?${params.toString()}`;
+}
 
 export function isPrinceAIReadyMessage(event, targetWindow) {
   return Boolean(
@@ -18,7 +23,7 @@ export function isPrinceAIReadyMessage(event, targetWindow) {
 }
 
 export function postPrinceAITheme(targetWindow, theme, tokens) {
-  if (!targetWindow || targetWindow.closed || !ALLOWED_THEMES.has(theme)) return false;
+  if (!targetWindow || !ALLOWED_THEMES.has(theme)) return false;
   try {
     targetWindow.postMessage({
       type: "agora:theme",
