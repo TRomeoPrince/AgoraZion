@@ -36,7 +36,7 @@ function theme() {
   document.documentElement.dataset.theme = selected;
   document.documentElement.dataset.reducedMotion = String(state.profile.reducedMotion);
   document.querySelector('#avatar-button').textContent = state.profile.name.slice(0, 1).toUpperCase() || 'E';
-  const colors = { light: '#f7f6f2', dark: '#121a27', 'continuum-light': '#f5f7f3', 'continuum-dark': '#0e1916' };
+  const colors = { light: '#f7f6f2', dark: '#121a27', 'continuum-light': '#f5f7f3', 'continuum-dark': '#0e1916', 'little-universe-light': '#faf8f3', 'little-universe-dark': '#10182c' };
   document.querySelector('meta[name="theme-color"]').content = colors[selected] || colors.light;
 }
 function syncEmbeddedTheme() {
@@ -175,12 +175,14 @@ function renderSettings() {
  const git = state.github;
  return `${sectionTop('MAKE IT YOURS','A home on your terms.','Everything here is designed to be carried forward. Change the details, keep the memories.')}
  <div class="settings-grid"><section class="surface-card settings-card"><h2>Your identity</h2><p>This is your space. Name it the way you want it to feel.</p><form id="profile-form" class="form-stack"><label class="field-label">What should Echo call you?<input class="input" name="name" maxlength="60" value="${e(state.profile.name)}" required></label><label class="field-label">Public GitHub username<input class="input" name="github" maxlength="39" pattern="[A-Za-z0-9-]+" value="${e(state.profile.github)}" required></label><button class="primary-btn" type="submit">Save preferences ↗</button></form></section>
- <section class="surface-card settings-card theme-settings-card"><h2>Choose your appearance</h2><p>Four ways to see your universe. Keep Echo’s original looks, or switch to the original CONTINUUM colour palette.</p>
+ <section class="surface-card settings-card theme-settings-card"><h2>Choose your appearance</h2><p>Six ways to see your universe. Keep Echo’s original looks, choose CONTINUUM’s editorial palette, or bring Little Universe’s starry warmth into Echo.</p>
  <div class="theme-grid">
   <button type="button" class="theme-choice ${state.profile.theme==='light'?'is-selected':''}" data-action="set-theme" data-theme="light" aria-pressed="${state.profile.theme==='light'}"><span class="theme-preview theme-preview-echo-light"><i></i><i></i><i></i></span><span class="theme-choice-copy"><strong>Echo Light</strong><small>Original Echo appearance</small></span>${state.profile.theme==='light'?'<span class="theme-choice-check">✓</span>':''}</button>
   <button type="button" class="theme-choice ${state.profile.theme==='dark'?'is-selected':''}" data-action="set-theme" data-theme="dark" aria-pressed="${state.profile.theme==='dark'}"><span class="theme-preview theme-preview-echo-dark"><i></i><i></i><i></i></span><span class="theme-choice-copy"><strong>Echo Night</strong><small>Original dark appearance</small></span>${state.profile.theme==='dark'?'<span class="theme-choice-check">✓</span>':''}</button>
   <button type="button" class="theme-choice ${state.profile.theme==='continuum-light'?'is-selected':''}" data-action="set-theme" data-theme="continuum-light" aria-pressed="${state.profile.theme==='continuum-light'}"><span class="theme-preview theme-preview-continuum-light"><i></i><i></i><i></i></span><span class="theme-choice-copy"><strong>CONTINUUM Light</strong><small>Soft green editorial palette</small></span>${state.profile.theme==='continuum-light'?'<span class="theme-choice-check">✓</span>':''}</button>
   <button type="button" class="theme-choice ${state.profile.theme==='continuum-dark'?'is-selected':''}" data-action="set-theme" data-theme="continuum-dark" aria-pressed="${state.profile.theme==='continuum-dark'}"><span class="theme-preview theme-preview-continuum-dark"><i></i><i></i><i></i></span><span class="theme-choice-copy"><strong>CONTINUUM Dark</strong><small>Deep forest appearance</small></span>${state.profile.theme==='continuum-dark'?'<span class="theme-choice-check">✓</span>':''}</button>
+  <button type="button" class="theme-choice ${state.profile.theme==='little-universe-light'?'is-selected':''}" data-action="set-theme" data-theme="little-universe-light" aria-pressed="${state.profile.theme==='little-universe-light'}"><span class="theme-preview theme-preview-little-universe-light"><i></i><i></i><i></i></span><span class="theme-choice-copy"><strong>Little Universe Daylight</strong><small>Warm cream, navy ink and antique gold</small></span>${state.profile.theme==='little-universe-light'?'<span class="theme-choice-check">✓</span>':''}</button>
+  <button type="button" class="theme-choice ${state.profile.theme==='little-universe-dark'?'is-selected':''}" data-action="set-theme" data-theme="little-universe-dark" aria-pressed="${state.profile.theme==='little-universe-dark'}"><span class="theme-preview theme-preview-little-universe-dark"><i></i><i></i><i></i></span><span class="theme-choice-copy"><strong>Little Universe Midnight</strong><small>Deep navy, soft parchment and starlight gold</small></span>${state.profile.theme==='little-universe-dark'?'<span class="theme-choice-check">✓</span>':''}</button>
  </div>
  <div class="setting-option"><span><strong>Reduce motion</strong><small>Quieter transitions and a still constellation</small></span><input id="motion-toggle" class="toggle" type="checkbox" role="switch" aria-label="Reduce motion" ${state.profile.reducedMotion?'checked':''}></div>
  <div class="setting-option"><span><strong>Install this app</strong><small>Works offline after your first visit</small></span><button class="outline-btn" data-action="install-app" id="install-btn">Install ↗</button></div>
@@ -290,7 +292,7 @@ function handleClick(event){
  const a=target.dataset.action,id=target.dataset.id;
  if(a==='set-theme'){
    const next=target.dataset.theme;
-   if(['light','dark','continuum-light','continuum-dark'].includes(next)){
+   if(['light','dark','continuum-light','continuum-dark','little-universe-light','little-universe-dark'].includes(next)){
      state.profile.theme=next;save();render();
      toast('Appearance updated.');
    }
