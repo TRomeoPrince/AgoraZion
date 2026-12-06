@@ -373,3 +373,43 @@
  .sidebar-navigation .side-nav{width:100%}
  .sidebar-navigation .side-nav a{width:100%;justify-content:center}
 }
+
+/* Agora Zion command centre */
+.command-actions{display:flex;align-items:center;justify-content:space-between;gap:22px;padding:22px 25px;margin:0 0 30px}
+.command-actions h2,.command-focus-card h2{font-size:20px;margin:5px 0 0}
+.command-action-list{display:flex;flex-wrap:wrap;gap:8px}
+.command-action{display:inline-flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid var(--border);border-radius:11px;background:var(--surface-soft);color:var(--ink);font-size:11px;font-weight:700;white-space:nowrap}
+.command-action>span:first-child{font-size:16px;color:var(--accent)}
+.command-action.primary{background:var(--nav-active);border-color:var(--nav-active)}
+.command-action:hover,.command-workspace-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.command-workspaces{margin:0 0 30px}
+.command-workspaces .heading-inline{align-items:flex-end;margin-bottom:14px}
+.command-workspaces .heading-inline h2{font-size:23px;margin:5px 0 0}
+.command-workspace-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.command-workspace-card{min-width:0;display:flex;align-items:flex-start;gap:11px;padding:17px 14px;background:var(--surface);border:1px solid var(--border);border-radius:14px;color:var(--ink);transition:transform .18s,border-color .18s}
+.command-workspace-icon{width:35px;height:35px;flex:none;border-radius:11px;background:var(--surface-soft);display:grid;place-items:center;color:var(--accent);font-size:19px}
+.command-workspace-copy{min-width:0;display:grid;gap:4px}
+.command-workspace-copy strong{font-size:12px;line-height:1.3}
+.command-workspace-copy small{font-size:9px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+.command-workspace-copy>span{font-size:10px;color:var(--muted);line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.command-workspace-arrow{margin-left:auto;color:var(--muted);font-size:15px}
+.command-focus-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:0 0 30px}
+.command-focus-card{padding:22px;min-width:0}
+.command-current-project{width:100%;display:flex;align-items:center;gap:12px;text-align:left;border:1px solid var(--border);background:var(--surface-soft);color:var(--ink);padding:13px;border-radius:12px;margin:16px 0 12px}
+.command-current-project>span:nth-child(2){min-width:0;display:grid;gap:4px;flex:1}
+.command-current-project strong{font-size:12px}
+.command-current-project small{font-size:10px;line-height:1.5;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.command-current-project>span:last-child{color:var(--accent)}
+.command-project-links{display:grid;gap:0;margin:0 0 13px}
+.command-project-links button{display:flex;justify-content:space-between;gap:10px;text-align:left;background:none;border:0;border-top:1px solid var(--border);padding:10px 2px;color:var(--soft-ink);font-size:11px}
+.command-project-links button span{color:var(--muted)}
+.command-activity-list{display:grid;gap:13px;margin:17px 0 14px}
+.command-activity-list article{display:flex;gap:11px;align-items:flex-start}
+.command-activity-list article>div{min-width:0}
+.command-activity-list strong{font-size:11px}
+.command-activity-list p{font-size:10px;line-height:1.5;color:var(--muted);margin:3px 0}
+.command-activity-list time{font-size:9px;color:var(--muted)}
+.command-focus-card>.text-link{margin-top:8px}
+.command-github{margin-top:28px}
+@media(max-width:1050px){.command-actions{align-items:flex-start;flex-direction:column}.command-workspace-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.command-actions{padding:19px;margin-bottom:23px}.command-action-list{display:grid;grid-template-columns:1fr 1fr;width:100%}.command-action{white-space:normal;justify-content:flex-start;padding:11px 9px;font-size:10px}.command-workspaces .heading-inline{align-items:flex-start}.command-workspace-grid{grid-template-columns:1fr 1fr;gap:8px}.command-workspace-card{padding:12px 10px;gap:8px}.command-workspace-icon{width:30px;height:30px;font-size:16px}.command-workspace-copy strong{font-size:10px}.command-workspace-copy>span{font-size:9px}.command-workspace-arrow{display:none}.command-focus-grid{grid-template-columns:1fr;gap:11px}.command-focus-card{padding:19px}.command-workspaces .heading-inline h2{font-size:20px}}
