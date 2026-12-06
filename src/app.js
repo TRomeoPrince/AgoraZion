@@ -4,7 +4,7 @@ import { e, shortDate, niceDate, tag, status, external, emptyState, sectionTop }
 import { UniverseCanvas, SHARED_UNIVERSE_VIEW } from './universe.js';
 import { renderConnectPage, loadConnectPage, handleConnectAction, finishConnectOAuth, updateConnectRepoSearch } from './connect.js';
 import './workspace-bridge.js';
-import { PRINCE_AI_ORIGIN, buildPrinceAIEmbedURL, isPrinceAIReadyMessage, postPrinceAITheme } from './princeai-bridge.js';
+import { buildPrinceAIEmbedURL, isPrinceAIReadyMessage, postPrinceAITheme } from './princeai-bridge.js';
 
 let state = loadState();
 let canvas = null;
@@ -73,15 +73,17 @@ function echoThemeTokens() {
   const cardStyle = computed('.surface-card') || computed('#agora-theme-probe .surface-card');
   const buttonStyle = computed('.primary-btn') || computed('#agora-theme-probe .primary-btn');
   const inputStyle = computed('.input') || computed('#agora-theme-probe .input');
-  // Overview and The Universe share one dark-galaxy hero across all appearances.
-  // The selected theme changes surfaces and accents, not ECHO's shared hero identity.
+  const heroStyle = computed('.hero') || computed('#agora-theme-probe .hero');
+  const heroAccentStyle = computed('.hero h2 em') || computed('#agora-theme-probe .hero h2 em');
+  const heroMutedStyle = computed('.hero p') || computed('#agora-theme-probe .hero p');
+  // Read the active Overview hero itself so CONTINUUM and Little Universe retain
+  // their own selected hero treatment instead of inheriting a fixed palette.
   const hero = {
-    brandDeep: '#182134',
-    brandMid: '#222e46',
-    brandEnd: '#1b2944',
-    brandGlow: '#8baa9a',
-    heroMuted: '#bac4cf',
-    heroAccent: '#cde4b3',
+    background: read(heroStyle, 'backgroundImage', 'linear-gradient(120deg,#182134,#222e46 55%,#1b2944)'),
+    text: read(heroStyle, 'color', '#ffffff'),
+    brandGlow: value('--lime') || value('--accent'),
+    heroMuted: read(heroMutedStyle, 'color', value('--muted')),
+    heroAccent: read(heroAccentStyle, 'color', value('--lime') || value('--accent')),
   };
   const radius = value('--radius') || read(cardStyle, 'borderRadius', '18px');
   return {
@@ -210,7 +212,7 @@ function renderPrinceAI() {
   return `
     <div class="home-head">
       <div><div class="eyebrow">AGORA ZION / LOCAL AI</div><h1>Your intelligence layer, <em>within reach.</em></h1>
-      <p>PrinceAI powers your local assistant experience. SENTINEL brings repository intelligence, structured project memory and controlled development workflows into that same foundation.</p></div>
+      <p>PrinceAI powers your local assistant experience. SENTINEL brings repository intelligence, structured project memory and controlled development workflows into that same foundation. Start the local service with <code>start_princeai.cmd</code> to open it here.</p></div>
       <div class="handwritten">think, build, continue ↗</div>
     </div>
     <section class="princeai-workspace-shell" aria-label="PrinceAI workspace">
