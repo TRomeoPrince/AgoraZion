@@ -129,6 +129,7 @@ export class UniverseCanvas {
     this.onPointerMove = this.onPointerMove.bind(this);
     this.onPointerUp = this.onPointerUp.bind(this);
     this.onPointerCancel = this.onPointerCancel.bind(this);
+    this.onLostPointerCapture = this.onLostPointerCapture.bind(this);
     this.onWheel = this.onWheel.bind(this);
     this.onKeyDown = this.onKeyDown.bind(this);
     this.onVisibility = this.onVisibility.bind(this);
@@ -138,11 +139,16 @@ export class UniverseCanvas {
     canvas.setAttribute('aria-label', compact
       ? 'Project galaxy. Drag a world to move it, choose Rotate to spin it, or drag empty space to orbit. Select a world to open its details.'
       : 'Project constellation. Choose Move or Rotate, drag a planet to manipulate it, drag empty space to orbit, and scroll or pinch to zoom.');
+    // Prevent mobile browsers from taking scene gestures for page scrolling or navigation.
     canvas.style.touchAction = 'none';
-    canvas.addEventListener('pointerdown', this.onPointerDown);
-    canvas.addEventListener('pointermove', this.onPointerMove);
+    canvas.style.userSelect = 'none';
+    canvas.style.webkitUserSelect = 'none';
+    canvas.style.webkitTouchCallout = 'none';
+    canvas.addEventListener('pointerdown', this.onPointerDown, { passive: false });
+    canvas.addEventListener('pointermove', this.onPointerMove, { passive: false });
     canvas.addEventListener('pointerup', this.onPointerUp);
     canvas.addEventListener('pointercancel', this.onPointerCancel);
+    canvas.addEventListener('lostpointercapture', this.onLostPointerCapture);
     canvas.addEventListener('wheel', this.onWheel, { passive: false });
     canvas.addEventListener('keydown', this.onKeyDown);
 
@@ -468,10 +474,15 @@ export class UniverseCanvas {
 
   onPointerDown(event) {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
+    if (event.cancelable) event.preventDefault();
     if (this.pointers.size === 0) this.gestureMoved = false;
     const point = this.coords(event);
     this.pointers.set(event.pointerId, point);
-    this.canvas.setPointerCapture?.(event.pointerId);
+    try {
+      if (this.canvas.setPointerCapture && this.canvas.isConnected) this.canvas.setPointerCapture(event.pointerId);
+    } catch {
+      // Continue handling the gesture if a mobile webview rejects pointer capture.
+    }
 
     if (this.pointers.size >= 2) {
       const points = Array.from(this.pointers.values()).slice(0, 2);
@@ -488,6 +499,7 @@ export class UniverseCanvas {
   }
 
   onPointerMove(event) {
+    if (this.pointers.has(event.pointerId) && event.cancelable) event.preventDefault();
     const point = this.coords(event);
     if (this.pointers.has(event.pointerId)) this.pointers.set(event.pointerId, point);
 
@@ -564,6 +576,10 @@ export class UniverseCanvas {
     const point = this.coords(event);
     const found = this.hitTest(point);
     if (found) this.onSelect?.(found.id);
+  }
+
+  onLostPointerCapture(event) {
+    if (this.pointers.has(event.pointerId)) this.onPointerCancel(event);
   }
 
   onPointerCancel(event) {
@@ -651,6 +667,7 @@ export class UniverseCanvas {
     this.canvas.removeEventListener('pointermove', this.onPointerMove);
     this.canvas.removeEventListener('pointerup', this.onPointerUp);
     this.canvas.removeEventListener('pointercancel', this.onPointerCancel);
+    this.canvas.removeEventListener('lostpointercapture', this.onLostPointerCapture);
     this.canvas.removeEventListener('wheel', this.onWheel);
     this.canvas.removeEventListener('keydown', this.onKeyDown);
   }
