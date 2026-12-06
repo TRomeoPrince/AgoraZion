@@ -6,8 +6,12 @@ import {
 } from "./core.js";
 import { fetchPublicRepository } from "./github.js";
 import { loadWorkspace, saveWorkspace } from "./storage.js";
+import { applyEchoTheme, isEchoTheme } from "./theme.js";
 
 const state = loadWorkspace();
+const embedParams = new URLSearchParams(location.search);
+const initialEmbeddedTheme = embedParams.get("theme");
+if (embedParams.has("embed") && isEchoTheme(initialEmbeddedTheme)) window.__agoraTheme = initialEmbeddedTheme;
 const VIEWS = ["overview", "projects", "timeline", "architecture", "vault", "handover"];
 let currentView = VIEWS.includes(location.hash.slice(1)) ? location.hash.slice(1) : "overview";
 let busy = false;
@@ -335,8 +339,10 @@ function render() {
   if (focused && ["text", "search"].includes(focused.type)) {
     try { focusStart = focused.selectionStart; } catch { /* irrelevant */ }
   }
-  const embeddedTheme = new URLSearchParams(location.search).has("embed") ? window.__agoraTheme : null;
-  document.documentElement.setAttribute("data-theme", embeddedTheme ? "agora-" + embeddedTheme : state.theme);
+  const embedded = new URLSearchParams(location.search).has("embed");
+  const embeddedTheme = embedded ? (window.__agoraTheme || "light") : null;
+  if (embedded) applyEchoTheme(document.documentElement, embeddedTheme, window.__agoraThemeTokens);
+  else document.documentElement.setAttribute("data-theme", state.theme);
   el("crumb").textContent = ({ overview: "Overview", projects: "Projects", timeline: "Timeline", architecture: "Architecture", vault: "Time capsule", handover: "AI handover" })[currentView];
   el("themeButton").textContent = state.theme === "light" ? "☾" : "☀";
   const embedded = new URLSearchParams(location.search).has("embed");
@@ -542,9 +548,9 @@ window.addEventListener("hashchange", () => {
 el("todayLabel").textContent = new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }).toUpperCase();
 window.addEventListener("message", event => {
   if (event.origin !== location.origin || event.source !== window.parent || event.data?.type !== "agora:theme") return;
-  const allowed = ["light", "dark", "continuum-light", "continuum-dark", "little-universe-light", "little-universe-dark"];
-  if (!allowed.includes(event.data.theme)) return;
+  if (!isEchoTheme(event.data.theme)) return;
   window.__agoraTheme = event.data.theme;
+  window.__agoraThemeTokens = event.data.tokens && typeof event.data.tokens === "object" ? event.data.tokens : null;
   render();
 });
 render();
