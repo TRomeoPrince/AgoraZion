@@ -527,3 +527,85 @@ iframe[data-module],#engineering-frame{display:block;width:100%;border:0;backgro
 .princeai-connect-card>p{max-width:760px;color:var(--muted);font-size:13px;line-height:1.8}
 .princeai-connect-actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 10px}
 .princeai-connect-card .hint{font-size:11px}
+
+
+/* PrinceAI is a first-party Agora workspace, not a separate website launch card. */
+main.princeai-immersive {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  min-height: calc(100dvh - 82px);
+  overflow: hidden;
+}
+main.princeai-immersive .view-enter {
+  display: flex;
+  width: 100%;
+  height: calc(100dvh - 82px);
+  min-height: 620px;
+  animation: none;
+}
+.princeai-workspace {
+  position: relative;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--canvas);
+}
+.princeai-frame {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 620px;
+  border: 0;
+  background: var(--canvas);
+}
+.princeai-offline {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: var(--canvas);
+}
+.princeai-offline[hidden] { display: none; }
+.princeai-offline-card {
+  width: min(540px, 100%);
+  padding: clamp(22px, 4vw, 38px);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: linear-gradient(135deg, var(--surface), var(--surface-soft));
+  box-shadow: var(--shadow);
+}
+.princeai-offline-card h1 {
+  margin: 8px 0 12px;
+  color: var(--ink);
+  font: 600 clamp(25px, 3vw, 36px)/1.12 var(--headline);
+}
+.princeai-offline-card p {
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.75;
+}
+.princeai-offline-card small { color: var(--muted); font-size: 10px; }
+.princeai-offline-actions { display: flex; gap: 9px; flex-wrap: wrap; margin: 18px 0 12px; }
+.princeai-offline-card code {
+  padding: 2px 5px;
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  background: var(--surface-soft);
+  color: var(--ink);
+}
+@media (max-width: 650px) {
+  main.princeai-immersive { min-height: calc(100dvh - 65px - 64px); }
+  main.princeai-immersive .view-enter {
+    height: calc(100dvh - 65px - 64px);
+    min-height: 460px;
+  }
+  .princeai-frame { min-height: 460px; }
+  .princeai-offline { padding: 14px; }
+  .princeai-offline-card { padding: 20px; }
+  .princeai-offline-card p { font-size: 12px; }
+}
