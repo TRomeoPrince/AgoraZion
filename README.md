@@ -59,7 +59,7 @@ This deployment step depends on repository Pages settings. Committing the files 
 - Echo Connect is a separate optional service. It stores GitHub account identifiers and encrypted GitHub App access/refresh tokens in Cloudflare D1. The browser holds only a short-lived Echo session token in `sessionStorage`; it never receives the GitHub token.
 - Each person's GitHub App installation controls which repositories are visible to that person. The connector is designed for read-only repository permissions. No user's repository list or token is shared with another user.
 - Echo Connect does not sync personal notes, letters, milestones or embedded workspace archives. Cross-device cloud sync is not part of this release.
-- No external data is sent by Echo itself except optional public GitHub requests and optional Google Fonts requests when online. Local fallback fonts work offline.
+- Echo sends external requests only when a feature is used: the public GitHub pulse calls GitHub after a click; Echo Connect uses its Cloudflare API and GitHub OAuth/API after a person chooses to sign in; Google Fonts may load when online. Local fallback fonts work offline.
 - The offline service worker caches same-origin static application assets only; it does not cache API data.
 - Project links are external and open in a new tab.
 
