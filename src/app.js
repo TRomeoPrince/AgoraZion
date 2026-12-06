@@ -1,4 +1,4 @@
-import { CATEGORIES, STATUSES, IDEA_STAGES, DEFAULT_STATE } from './data.js';
+import { CATEGORIES, STATUSES, IDEA_STAGES, DEFAULT_STATE, TOOL_CATEGORIES } from './data.js';
 import { loadState, normalizeState, persistState, todayISO, uniqueId, isUnlocked, safeUrl } from './storage.js';
 import { e, shortDate, niceDate, tag, status, external, emptyState, sectionTop } from './ui.js';
 import { UniverseCanvas } from './universe.js';
@@ -9,15 +9,23 @@ let universeFilter = 'all';
 let universeSearch = '';
 let selectedProject = null;
 let installPrompt = null;
+let toolSearch = '';
+let toolFilter = 'all';
 const main = document.querySelector('#main');
 const dialog = document.querySelector('#editor-modal');
 const modalRoot = document.querySelector('#modal-root');
-const labels = { home: 'Overview', universe: 'The universe', engineering: 'Engineering memory', 'little-universe': 'Little Universe', lumen: 'LUMEN · Keepsakes', timeline: 'Time machine', lab: 'Idea laboratory', vault: 'Legacy vault', settings: 'Settings & backup' };
+const labels = { home: 'Overview', universe: 'The universe', tools: 'Toolbox', engineering: 'Engineering memory', 'little-universe': 'Little Universe', lumen: 'LUMEN · Keepsakes', timeline: 'Time machine', lab: 'Idea laboratory', vault: 'Legacy vault', settings: 'Settings & backup' };
 const categoryOptions = (selected = 'creative') => Object.entries(CATEGORIES).map(([id,c])=>`<option value="${id}" ${selected===id?'selected':''}>${e(c.name)}</option>`).join('');
 const statusOptions = (selected = 'Exploring') => STATUSES.map(s=>`<option ${selected===s?'selected':''}>${e(s)}</option>`).join('');
 const stageOptions = (selected = 'spark') => IDEA_STAGES.map(s=>`<option value="${s.id}" ${selected===s.id?'selected':''}>${e(s.label)}</option>`).join('');
+const toolCategoryOptions = (selected = 'Other') => TOOL_CATEGORIES.map(c=>`<option value="${e(c)}" ${selected===c?'selected':''}>${e(c)}</option>`).join('');
 const dateNow = () => new Date();
 const orbitColor = category => CATEGORIES[category]?.color || CATEGORIES.creative.color;
+const INTERNAL_SPACES = [
+  { id: 'continuum-space', name: 'CONTINUUM', category: 'Engineering', icon: '⌘', description: 'Engineering memory: repository history, architecture, decisions, time capsules and AI handovers.', route: 'engineering', sourceUrl: 'https://github.com/TRomeoPrince/CONTINUUM', editable: false },
+  { id: 'little-universe-space', name: 'Little Universe', category: 'Personal', icon: '✧', description: 'A separate friendship constellation for gratitude, shared memories, letters and keepsakes.', route: 'little-universe', sourceUrl: 'https://github.com/TRomeoPrince/rand0', editable: false },
+  { id: 'lumen-space', name: 'LUMEN · Keepsakes', category: 'Personal', icon: '✦', description: 'A personal memory garden for moments, ideas, victories, gratitude and future letters.', route: 'lumen', sourceUrl: 'https://github.com/TRomeoPrince/random4', editable: false },
+];
 const routeName = () => { const r = location.hash.replace(/^#\/?/, '').split('?')[0]; return Object.hasOwn(labels, r) ? r : 'home'; };
 
 function save() {
@@ -63,8 +71,9 @@ function render() {
     node.classList.toggle('active', isActive);
     if (isActive) node.setAttribute('aria-current', 'page'); else node.removeAttribute('aria-current');
   });
-  const views = { home: renderHome, universe: renderUniverse, engineering: renderEngineering, 'little-universe': renderLittleUniverse, lumen: renderLumen, timeline: renderTimeline, lab: renderLab, vault: renderVault, settings: renderSettings };
+  const views = { home: renderHome, universe: renderUniverse, tools: renderToolbox, engineering: renderEngineering, 'little-universe': renderLittleUniverse, lumen: renderLumen, timeline: renderTimeline, lab: renderLab, vault: renderVault, settings: renderSettings };
   main.innerHTML = `<div class="view-enter">${views[route]()}</div>`;
+  if (route === 'tools') updateToolDirectory();
   syncEmbeddedTheme();
   const node = main.querySelector('canvas');
   if (node && route === 'home') canvas = new UniverseCanvas(node, state.projects.slice(0, 9), { compact: true, reducedMotion: state.profile.reducedMotion });
@@ -120,6 +129,89 @@ function renderLumen() {
       <iframe class="lumen-frame" data-module="lumen" title="LUMEN memory and keepsake workspace" src="lumen/index.html?embed=1" loading="lazy" referrerpolicy="no-referrer"></iframe>
     </section>`;
 }
+
+function toolCard(tool) {
+  const statusText = tool.route ? 'INSIDE ECHO' : tool.launchUrl ? 'READY TO LAUNCH' : tool.publishUrl ? 'PUBLISH TO LAUNCH' : 'SOURCE LINK';
+  const primary = tool.route
+    ? `<a class="tool-action primary" href="#/${e(tool.route)}">Open workspace ↗</a>`
+    : tool.launchUrl
+      ? `<a class="tool-action primary" href="${e(tool.launchUrl)}" target="_blank" rel="noopener noreferrer">Launch ↗</a>`
+      : tool.publishUrl
+        ? `<a class="tool-action primary" href="${e(tool.publishUrl)}" target="_blank" rel="noopener noreferrer">Enable hosting ↗</a>`
+        : `<a class="tool-action primary" href="${e(tool.sourceUrl)}" target="_blank" rel="noopener noreferrer">Open source ↗</a>`;
+  const source = tool.sourceUrl && (tool.route || tool.launchUrl || tool.publishUrl)
+    ? `<a class="tool-action" href="${e(tool.sourceUrl)}" target="_blank" rel="noopener noreferrer">Source ↗</a>` : '';
+  const edit = tool.editable !== false
+    ? `<button class="tool-action" type="button" data-action="edit-tool" data-id="${e(tool.id)}">Configure</button>` : '';
+  const remove = !tool.builtIn && tool.editable !== false
+    ? `<button class="tool-action subtle-danger" type="button" data-action="delete-tool" data-id="${e(tool.id)}">Remove</button>` : '';
+  const search = `${tool.name} ${tool.category} ${tool.description}`.toLowerCase();
+  return `<article class="tool-card" data-tool-card data-category="${e(tool.category)}" data-search="${e(search)}">
+    <div class="tool-card-top"><span class="tool-icon" aria-hidden="true">${e(tool.icon || '✧')}</span><span class="tool-status">${statusText}</span></div>
+    <div class="tool-card-copy"><span class="tool-category">${e(tool.category)}</span><h3>${e(tool.name)}</h3><p>${e(tool.description || 'A connected part of your digital workspace.')}</p></div>
+    <div class="tool-card-actions">${primary}${source}${edit}${remove}</div>
+    ${!tool.route && !tool.launchUrl && tool.publishUrl ? '<p class="tool-card-note">Glowkeep is linked here, but its standalone site still needs GitHub Pages enabled. After publishing, use Configure to add its app address.</p>' : ''}
+  </article>`;
+}
+function projectToolCard(project) {
+  const category = ({ platform: 'Productivity', ai: 'AI & research', tools: 'Productivity', learning: 'Learning', creative: 'Creative' })[project.category] || 'Other';
+  const search = `${project.name} ${project.description} ${category} ${project.status}`.toLowerCase();
+  return `<article class="tool-card project-tool-card" data-tool-card data-category="${e(category)}" data-search="${e(search)}">
+    <div class="tool-card-top"><span class="tool-icon project-tool-icon" aria-hidden="true">${CATEGORIES[project.category]?.icon || '✧'}</span><span class="tool-status">${e(project.status)}</span></div>
+    <div class="tool-card-copy"><span class="tool-category">${e(category)} · PROJECT</span><h3>${e(project.name)}</h3><p>${e(project.description || 'A project in your universe.')}</p></div>
+    <div class="tool-card-actions"><a class="tool-action primary" href="${e(project.url)}" target="_blank" rel="noopener noreferrer">Open project link ↗</a></div>
+  </article>`;
+}
+function renderToolbox() {
+  const tools = [...INTERNAL_SPACES, ...state.tools];
+  const projects = state.projects.filter(p => p.id !== 'echo' && p.url);
+  const ready = tools.filter(t => t.route || t.launchUrl).length;
+  const categories = ['all', ...TOOL_CATEGORIES];
+  return `
+    <section class="toolbox-hero">
+      <div><div class="eyebrow">YOUR DIGITAL WORKSPACE</div><h1>Everything, <em>within reach.</em></h1>
+        <p>One front door for your independent apps, tools, project links and the things you build next. Each workspace keeps its own identity and data.</p></div>
+      <button class="primary-btn" type="button" data-action="new-tool">＋ &nbsp; Connect a tool</button>
+    </section>
+    <section class="toolbox-stats" aria-label="Workspace summary">
+      <div><strong>${tools.length}</strong><span>connected spaces &amp; tools</span></div>
+      <div><strong>${ready}</strong><span>ready inside or outside Echo</span></div>
+      <div><strong>${projects.length}</strong><span>project links gathered</span></div>
+    </section>
+    <section class="toolbox-controls" aria-label="Find a tool">
+      <label class="tool-search-wrap"><span aria-hidden="true">⌕</span><input id="tool-search" type="search" placeholder="Search tools, projects and repositories…" value="${e(toolSearch)}" autocomplete="off"></label>
+      <div class="tool-filter-row" role="group" aria-label="Filter tools by category">
+        ${categories.map(c => `<button type="button" class="pill-filter ${toolFilter===c?'active':''}" data-action="filter-tools" data-filter="${e(c)}" aria-pressed="${toolFilter===c?'true':'false'}">${c==='all'?'Everything':e(c)}</button>`).join('')}
+      </div>
+    </section>
+    <section class="toolbox-section">
+      <div class="heading-inline"><div><h2>Connected spaces</h2><small>Independent workspaces that open from Echo.</small></div></div>
+      <div class="tool-grid">${INTERNAL_SPACES.map(toolCard).join('')}</div>
+    </section>
+    <section class="toolbox-section">
+      <div class="heading-inline"><div><h2>Your tools</h2><small>External apps and services you have connected to this directory.</small></div></div>
+      <div class="tool-grid">${state.tools.map(toolCard).join('') || emptyState('▦','No external tools yet','Connect an app, website, bot dashboard or repository to start your directory.')}</div>
+    </section>
+    <section class="toolbox-section">
+      <div class="heading-inline"><div><h2>Projects &amp; repositories</h2><small>Your existing Echo projects, gathered here for quick access.</small></div><a class="text-link" href="#/universe">Edit your universe ↗</a></div>
+      <div class="tool-grid">${projects.map(projectToolCard).join('') || emptyState('✧','No project links yet','Add a link to one of your projects in The universe.')}</div>
+    </section>
+    <p class="toolbox-footnote">Echo is the directory and launchpad. External apps still run independently; private account access and live data connections require their own secure integrations.</p>`;
+}
+function updateToolDirectory() {
+  const query = toolSearch.trim().toLowerCase();
+  document.querySelectorAll('[data-tool-card]').forEach(card => {
+    const matchesText = !query || (card.dataset.search || '').includes(query);
+    const matchesCategory = toolFilter === 'all' || card.dataset.category === toolFilter;
+    card.hidden = !(matchesText && matchesCategory);
+  });
+  document.querySelectorAll('[data-action="filter-tools"]').forEach(button => {
+    const active = button.dataset.filter === toolFilter;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
+}
+
 function renderHome() {
   const featured = state.projects.filter(p=>p.featured && p.id !== 'echo').slice(0,3);
   const chosen = featured.length ? featured : state.projects.filter(p=>p.id!=='echo').slice(0,3);
@@ -135,6 +227,7 @@ function renderHome() {
       ${metric('Ideas in motion',state.ideas.filter(i=>i.stage!=='shipped').length,'possibilities still growing','✳')}
       ${metric('Letters kept',state.letters.length,'words for another day','▤')}
     </section>
+    <section class="toolbox-home-link"><div><div class="eyebrow">ONE FRONT DOOR</div><h2>Your tools, gathered in one place.</h2><p>Open your independent workspaces, apps and project links from the Echo Toolbox.</p></div><a class="primary-btn" href="#/tools">Open the toolbox ↗</a></section>
     <div class="home-two-col"><section class="surface-card section-card intent-card"><div class="eyebrow">A SMALL PRACTICE</div><h2>What's one good thing you want to move forward today?</h2><p>Not a whole mountain. Just the next step.</p><form class="intent-form" id="intention-form"><input class="input" id="intention-input" name="intention" maxlength="320" placeholder="Today, I’m going to..." value="${e(current)}" aria-label="Today's intention" required/><button class="primary-btn" type="submit">${current?'Update':'Save'} ↗</button></form></section><section class="surface-card quote-card"><div class="quote-mark">“</div><blockquote>The future is built in a thousand ordinary moments of courage.</blockquote><footer>— A NOTE FROM ECHO</footer></section></div>
     <div class="heading-inline"><h2>Currently in your orbit</h2><a href="#/universe" class="text-link">All projects ↗</a></div>
     <section class="project-cards" aria-label="Featured projects">${chosen.map(projectCard).join('') || emptyState('✧','No projects yet','Add your first project to begin mapping your universe.')}</section>
@@ -196,6 +289,21 @@ function openModal(title, subtitle, inner, footer = '') {
  modalRoot.innerHTML = `<div class="modal-inner"><div class="modal-head"><div><h2 id="modal-title">${e(title)}</h2>${subtitle?`<p>${e(subtitle)}</p>`:''}</div><button class="close-button" type="button" data-action="close-modal" aria-label="Close dialog">×</button></div>${inner}${footer}</div>`;
  if(!dialog.open)dialog.showModal();
 }
+function toolEditor(id = null) {
+  const item = state.tools.find(t => t.id === id);
+  const inner = `<form id="tool-form" class="form-stack">
+    <input type="hidden" name="id" value="${e(item?.id || '')}">
+    <label class="field-label">Tool or app name<input class="input" name="name" maxlength="100" value="${e(item?.name || '')}" placeholder="e.g. Glowkeep, Notion, TradingView" required></label>
+    <label class="field-label">Category<select class="input" name="category">${toolCategoryOptions(item?.category || 'Other')}</select></label>
+    <label class="field-label">Small icon or symbol<input class="input" name="icon" maxlength="8" value="${e(item?.icon || '✧')}" placeholder="✧"></label>
+    <label class="field-label">What is it for?<textarea class="input" name="description" maxlength="1200" rows="3" placeholder="A short description of what this tool helps you do.">${e(item?.description || '')}</textarea></label>
+    <label class="field-label">Launch URL <input class="input" type="url" name="launchUrl" value="${e(item?.launchUrl || '')}" placeholder="https://your-app.example"></label>
+    <p class="hint">The launch address should be a full http:// or https:// URL. For Glowkeep, publish the random3 repository with GitHub Pages first, then enter https://tromeoprince.github.io/random3/ here.</p>
+    <label class="field-label">Source / repository URL <input class="input" type="url" name="sourceUrl" value="${e(item?.sourceUrl || '')}" placeholder="https://github.com/you/project"></label>
+    <div class="tool-form-actions"><button class="outline-btn" type="button" data-action="close-modal">Cancel</button><button class="primary-btn" type="submit">Save tool ↗</button></div>
+  </form>`;
+  openModal(item ? 'Configure this tool' : 'Connect a tool', 'Add an app, website, bot, dashboard or repository to your personal directory.', inner);
+}
 function closeModal(){ if(dialog.open)dialog.close(); modalRoot.innerHTML=''; }
 function openProject(id) {
  const p=state.projects.find(x=>x.id===id);if(!p)return;selectedProject=id;canvas?.setSelected(id);
@@ -228,6 +336,17 @@ function handleSubmit(event) {
  const form=event.target;if(!form.id)return;event.preventDefault();const d=formData(form);
  if(form.id==='intention-form'){const text=(d.intention||'').trim();if(!text)return;state.intentions[todayISO()]=text;save();render();toast('Your next step is saved. You’ve got this.');return;}
  if(form.id==='profile-form'){state.profile.name=d.name.trim();state.profile.github=d.github.trim();save();render();toast('This space feels a little more like you.');return;}
+ if(form.id==='tool-form'){
+   const name=d.name?.trim(), launchRaw=d.launchUrl?.trim()||'', sourceRaw=d.sourceUrl?.trim()||'';
+   const launchUrl=safeUrl(launchRaw), sourceUrl=safeUrl(sourceRaw);
+   if(!name){toast('Give this tool a name first.','error');return;}
+   if((launchRaw&&!launchUrl)||(sourceRaw&&!sourceUrl)){toast('Use full http:// or https:// addresses for links.','error');return;}
+   if(!launchUrl&&!sourceUrl){toast('Add a launch URL or a source/repository URL.','error');return;}
+   const current=state.tools.find(t=>t.id===d.id);
+   const item={id:d.id||uniqueId(),name,description:d.description||'',category:TOOL_CATEGORIES.includes(d.category)?d.category:'Other',icon:(d.icon||'✧').trim().slice(0,8)||'✧',launchUrl,sourceUrl,publishUrl:current?.publishUrl||'',builtIn:!!current?.builtIn};
+   state.tools=current?state.tools.map(t=>t.id===current.id?item:t):[...state.tools,item];
+   save();closeModal();render();toast(current?'Tool connection updated.':'Your tool has been added to Echo.');return;
+ }
  if(form.id==='project-form'){
    const name=d.name?.trim(), year=d.year;if(!name||!/^[0-9]{4}$/.test(year))return;
    const url=d.url?.trim()||'';if(url && !safeUrl(url)){toast('Please use a full http:// or https:// link.','error');return;}
@@ -249,9 +368,10 @@ function handleSubmit(event) {
  }
 }
 function deletion(kind,id){
- const labels={project:'project',milestone:'milestone',idea:'idea',letter:'letter'};
+ const labels={project:'project',tool:'tool',milestone:'milestone',idea:'idea',letter:'letter'};
  if(!window.confirm(`Delete this ${labels[kind]} from this device? This cannot be undone unless you have an exported backup.`))return;
  if(kind==='project'){state.projects=state.projects.filter(p=>p.id!==id);state.milestones=state.milestones.map(m=>m.projectId===id?{...m,projectId:''}:m);}
+ if(kind==='tool'){const tool=state.tools.find(t=>t.id===id);if(tool?.builtIn){toast('This built-in connection can be configured, but not removed.');return;}state.tools=state.tools.filter(t=>t.id!==id);}
  if(kind==='milestone')state.milestones=state.milestones.filter(m=>m.id!==id);
  if(kind==='idea')state.ideas=state.ideas.filter(i=>i.id!==id);
  if(kind==='letter')state.letters=state.letters.filter(l=>l.id!==id);
@@ -299,6 +419,10 @@ function handleClick(event){
    return;
  }
  if(a==='close-modal')closeModal();
+ if(a==='new-tool')toolEditor();
+ if(a==='edit-tool')toolEditor(id);
+ if(a==='delete-tool')deletion('tool',id);
+ if(a==='filter-tools'){toolFilter=target.dataset.filter||'all';render();}
  if(a==='new-project')projectEditor();
  if(a==='project-detail')openProject(id);
  if(a==='edit-project')projectEditor(id);
@@ -331,7 +455,7 @@ function handleChange(event){
  if(event.target.id==='motion-toggle'){state.profile.reducedMotion=event.target.checked;save();render();}
  if(event.target.id==='import-input'){importBackup(event.target.files?.[0]);event.target.value='';}
 }
-function handleInput(event) {if(event.target.id==='universe-search'){universeSearch=event.target.value;updateUniverseSearch();}}
+function handleInput(event) {if(event.target.id==='universe-search'){universeSearch=event.target.value;updateUniverseSearch();}if(event.target.id==='tool-search'){toolSearch=event.target.value;updateToolDirectory();}}
 function init(){
  window.addEventListener('message',event=>{
   const frame=document.querySelector('iframe[data-module="lumen"]');
