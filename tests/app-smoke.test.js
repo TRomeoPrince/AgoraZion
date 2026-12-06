@@ -29,7 +29,7 @@ test('initial landing contains the full dashboard and personal hero',()=>{
   assert.match(page(),/Projects in orbit/);
 });
 test('renders every app view without runtime errors',()=>{
- for(const [route,text] of [['universe','Your constellation'],['lumen','Your memories, among the stars.'],['timeline','The story so far'],['lab','Where “what if” lives'],['vault','Words that outlast today'],['settings','Take your world with you']]){
+ for(const [route,text] of [['universe','Your constellation'],['little-universe','Your friendship, among the stars.'],['lumen','Your memories, among the stars.'],['timeline','The story so far'],['lab','Where “what if” lives'],['vault','Words that outlast today'],['settings','Take your world with you']]){
    nav(route);assert.ok(page().includes(text),`Missing ${route} content`);
  }
 });
@@ -55,4 +55,16 @@ test('letters can be added and appear in the vault',()=>{
  submit('letter-form',{id:'',title:'Tomorrow',text:'You did it!',unlockAt:'2099-01-01'});
  assert.match(page(),/Tomorrow/);
  assert.match(page(),/SEALED UNTIL/);
+});
+test('Little Universe Daylight and Midnight are independent selectable Echo themes',()=>{
+ nav('settings');
+ assert.match(page(),/Little Universe Daylight/);
+ assert.match(page(),/Little Universe Midnight/);
+ assert.match(page(),/CONTINUUM Light/);
+ assert.match(page(),/CONTINUUM Dark/);
+ click('set-theme',null,{theme:'little-universe-dark'});
+ assert.equal(document.documentElement.dataset.theme,'little-universe-dark');
+ assert.match(page(),/Little Universe Midnight/);
+ click('set-theme',null,{theme:'little-universe-light'});
+ assert.equal(document.documentElement.dataset.theme,'little-universe-light');
 });
