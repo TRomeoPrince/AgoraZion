@@ -1,7 +1,7 @@
 import { CATEGORIES, STATUSES, IDEA_STAGES, DEFAULT_STATE, TOOL_CATEGORIES } from './data.js';
 import { loadState, normalizeState, persistState, todayISO, uniqueId, isUnlocked, safeUrl } from './storage.js';
 import { e, shortDate, niceDate, tag, status, external, emptyState, sectionTop } from './ui.js';
-import { UniverseCanvas } from './universe.js';
+import { UniverseCanvas, SHARED_UNIVERSE_VIEW } from './universe.js';
 import { renderConnectPage, loadConnectPage, handleConnectAction, finishConnectOAuth, updateConnectRepoSearch } from './connect.js';
 
 let state = loadState();
@@ -99,6 +99,11 @@ function render() {
     canvas = new UniverseCanvas(node, filteredProjects(), { onSelect: openProject, onTransform: saveProjectTransform, reducedMotion: state.profile.reducedMotion });
     if (selectedProject && filteredProjects().some(project => project.id === selectedProject)) canvas.setSelected(selectedProject);
   }
+  if (canvas) document.querySelectorAll('[data-action="universe-mode"]').forEach(button => {
+    const active = button.dataset.mode === SHARED_UNIVERSE_VIEW.mode;
+    button.classList.toggle('active', active);
+    button.setAttribute('aria-pressed', String(active));
+  });
 }
 function renderEngineering() {
   return `
@@ -265,9 +270,9 @@ function renderHome() {
     <div class="home-head"><div><div class="eyebrow">YOUR STORY IS STILL UNFOLDING</div><h1>Good to have you here, <em>${e(state.profile.name)}.</em></h1><p>Every meaningful thing begins with showing up.</p></div><div class="handwritten">keep becoming ↗</div></div>
     <section class="hero" aria-label="Welcome to Agora Zion"><div class="hero-copy"><div class="hero-overline">✧ &nbsp; A LIVING ARCHIVE OF YOU</div><h2>Make space for <em>everything you’ll become.</em></h2><p>One home for your projects, brilliant ideas, little victories, and the moments worth remembering.</p><a class="hero-link" href="#/universe">Enter your universe <span aria-hidden="true">↗</span></a></div><div class="hero-art">
       <div class="hero-galaxy-controls" role="group" aria-label="Galaxy controls">
-        <button type="button" class="transform-mode galaxy-mode active" data-action="universe-mode" data-mode="move" aria-label="Move worlds" title="Move worlds" aria-pressed="true">↗</button>
-        <button type="button" class="transform-mode galaxy-mode" data-action="universe-mode" data-mode="rotate" aria-label="Rotate worlds" title="Rotate worlds" aria-pressed="false">⤾</button>
-        <button type="button" class="transform-mode galaxy-mode" data-action="universe-mode" data-mode="orbit" aria-label="Orbit the galaxy" title="Orbit the galaxy" aria-pressed="false">◎</button>
+        <button type="button" class="transform-mode galaxy-mode ${SHARED_UNIVERSE_VIEW.mode==='move'?'active':''}" data-action="universe-mode" data-mode="move" aria-label="Move worlds" title="Move worlds" aria-pressed="true">↗</button>
+        <button type="button" class="transform-mode galaxy-mode ${SHARED_UNIVERSE_VIEW.mode==='rotate'?'active':''}" data-action="universe-mode" data-mode="rotate" aria-label="Rotate worlds" title="Rotate worlds" aria-pressed="false">⤾</button>
+        <button type="button" class="transform-mode galaxy-mode ${SHARED_UNIVERSE_VIEW.mode==='orbit'?'active':''}" data-action="universe-mode" data-mode="orbit" aria-label="Orbit the galaxy" title="Orbit the galaxy" aria-pressed="false">◎</button>
         <span class="galaxy-control-divider" aria-hidden="true"></span>
         <button type="button" class="transform-depth-btn galaxy-depth-btn" data-action="universe-depth" data-delta="1" aria-label="Bring selected world forward" title="Bring selected world forward" ${selectedHomeWorld ? '' : 'disabled'}>↑</button>
         <button type="button" class="transform-depth-btn galaxy-depth-btn" data-action="universe-depth" data-delta="-1" aria-label="Send selected world back" title="Send selected world back" ${selectedHomeWorld ? '' : 'disabled'}>↓</button>
