@@ -131,7 +131,7 @@ body.agora-embedded .collection-end,
 body.agora-embedded .card-date,
 body.agora-embedded .card-bottom span {color:var(--muted)}
 body.agora-embedded .dashboard-icon,
-body.agora-embedded .signature-mark {background:var(--accentSoft,var(--cream));color:var(--accent)}
+body.agora-embedded .signature-mark {background:var(--accent-soft,var(--cream));color:var(--accent)}
 body.agora-embedded .app-dialog,
 body.agora-embedded .app-dialog::backdrop {color-scheme:inherit}
 body.agora-embedded .dialog-header,
