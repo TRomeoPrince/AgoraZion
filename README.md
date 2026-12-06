@@ -13,6 +13,7 @@ Project Echo is a handmade, personal, **local-first web app**: part project cons
 | Space | What it does |
 |---|---|
 | Overview | Living dashboard, featured projects, daily intention, milestones and optional GitHub pulse |
+| Toolbox | Central directory for independent workspaces, Glowkeep, external apps, bots, dashboards and project repositories; add your own links |
 | LUMEN / Keepsakes | A dedicated memory garden for moments, ideas, victories, gratitude and future letters |
 | Universe | Interactive canvas of interconnected projects, filter and search, add/edit/remove projects and external links |
 | Time machine | Personal history and milestones with dates, categories and project links |
@@ -101,3 +102,12 @@ Echo includes **Little Universe** as a dedicated friendship and memory space at 
 The embedded module remains intentionally independent. Its browser data uses the `little-universe.v1` local-storage key; Echo's archive continues to use `project-echo:v1`, and CONTINUUM retains its own `continuum.*` keys. The three workspaces share the same browser origin but do not merge their data models. Use each workspace's own backup controls.
 
 The original standalone project remains at [TRomeoPrince/rand0](https://github.com/TRomeoPrince/rand0). Echo carries a copy under `little-universe/` so the experience opens as part of the main application.
+
+
+## Toolbox and Glowkeep
+
+The Toolbox at `#/tools` is Echo's central launchpad. It brings CONTINUUM, Little Universe and LUMEN together as independent workspaces, adds Glowkeep as a separate app in `TRomeoPrince/random3`, gathers the projects already listed in Echo, and lets you add more apps, websites, bots, dashboards and repositories. The directory is stored in Echo's `project-echo:v1` archive and included in its JSON backup.
+
+Glowkeep's source is connected now. Its standalone launch address is not active until GitHub Pages is enabled for `TRomeoPrince/random3`. Open [Glowkeep Pages settings](https://github.com/TRomeoPrince/random3/settings/pages), publish from `main` / root, then edit the Glowkeep entry in Echo's Toolbox and set its launch URL to `https://tromeoprince.github.io/random3/`. Glowkeep remains independent from LUMEN and keeps its own local archive.
+
+The Toolbox is a launcher and directory, not a universal account connector. Adding a URL does not grant Echo access to private data or APIs; those connections need their own authentication and security design.
