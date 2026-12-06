@@ -341,6 +341,8 @@ function applyAgoraAppearance(theme, tokens = {}) {
   set('--lilac', tokens.accentSoft);
   set('--peach', tokens.accentSoft);
   set('--accent', tokens.accent);
+  set('--accent-soft', tokens.accentSoft);
+  set('--agora-primary-text', button.color);
   set('--primary', button.background || tokens.nav);
   set('--shadow', card.shadow || tokens.shadow);
   set('--agora-font-body', tokens.fontBody);
