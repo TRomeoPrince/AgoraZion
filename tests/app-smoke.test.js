@@ -72,7 +72,7 @@ test('PrinceAI / SENTINEL appears in Overview and opens its local workspace laun
  assert.equal(opened.target.messages.at(-1).message.type,'agora:theme');
  assert.equal(opened.target.messages.at(-1).message.theme,'light');
  const onMessage=listeners['window:message'];
- onMessage({origin:'http://127.0.0.1:8000',source:opened.target,data:{type:'agora:workspace-ready',module:'prince-ai'}});
+ onMessage({origin:'http://127.0.0.1:8000',source:opened.target,data:{type:'agora:workspace-ready',module:'princeai'}});
  assert.equal(opened.target.messages.at(-1).message.type,'agora:theme');
  nav('settings');
  click('set-theme',null,{theme:'little-universe-dark'});
