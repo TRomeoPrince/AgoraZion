@@ -273,15 +273,7 @@ function renderHome() {
   return `
     <div class="home-head"><div><div class="eyebrow">AGORA ZION / COMMAND CENTRE</div><h1>Good to have you here, <em>${e(state.profile.name)}.</em></h1><p>Your work, ideas and next steps — gathered in one place.</p></div><div class="handwritten">keep becoming ↗</div></div>
     <section class="hero" aria-label="Welcome to Agora Zion"><div class="hero-copy"><div class="hero-overline">✧ &nbsp; WHERE BUILDERS GATHER</div><h2>Make space for <em>everything you’ll become.</em></h2><p>A connected home for the things you are building, learning and keeping.</p><a class="hero-link" href="#/universe">Enter your universe <span aria-hidden="true">↗</span></a></div><div class="hero-art">
-      <div class="hero-galaxy-controls" role="group" aria-label="Galaxy controls">
-        <button type="button" class="transform-mode galaxy-mode ${SHARED_UNIVERSE_VIEW.mode==='move'?'active':''}" data-action="universe-mode" data-mode="move" aria-label="Move worlds" title="Move worlds" aria-pressed="${SHARED_UNIVERSE_VIEW.mode==='move'}">↗</button>
-        <button type="button" class="transform-mode galaxy-mode ${SHARED_UNIVERSE_VIEW.mode==='rotate'?'active':''}" data-action="universe-mode" data-mode="rotate" aria-label="Rotate worlds" title="Rotate worlds" aria-pressed="${SHARED_UNIVERSE_VIEW.mode==='rotate'}">⤾</button>
-        <button type="button" class="transform-mode galaxy-mode ${SHARED_UNIVERSE_VIEW.mode==='orbit'?'active':''}" data-action="universe-mode" data-mode="orbit" aria-label="Orbit the galaxy" title="Orbit the galaxy" aria-pressed="${SHARED_UNIVERSE_VIEW.mode==='orbit'}">◎</button>
-        <span class="galaxy-control-divider" aria-hidden="true"></span>
-        <button type="button" class="transform-depth-btn galaxy-depth-btn" data-action="universe-depth" data-delta="1" aria-label="Bring selected world forward" title="Bring selected world forward" ${selectedHomeWorld ? '' : 'disabled'}>↑</button>
-        <button type="button" class="transform-depth-btn galaxy-depth-btn" data-action="universe-depth" data-delta="-1" aria-label="Send selected world back" title="Send selected world back" ${selectedHomeWorld ? '' : 'disabled'}>↓</button>
-      </div>
-      <canvas aria-label="Project galaxy. Drag a world to move it, choose Rotate to spin it, or drag empty space to orbit. Select a world to open its details." role="application" tabindex="0"></canvas>
+      <canvas aria-label="A living 3D galaxy of your projects. Drag a planet to move it, drag empty space to turn the galaxy, and tap a planet to open it." role="application" tabindex="0"></canvas>
       <span class="hero-art-label">✳ &nbsp; YOUR IDEAS, CONNECTED</span>
     </div></section>
     <section class="metric-grid" aria-label="Your progress at a glance">
@@ -331,22 +323,14 @@ function renderUniverse() {
     .map(([id,text]) => '<button class="pill-filter ' + (universeFilter===id?'active':'') + '" data-action="filter-universe" data-filter="' + id + '" aria-pressed="' + (universeFilter===id) + '">' + e(text) + '</button>')
     .join('');
   const roster = list.length ? list.map(rosterItem).join('') : emptyState('✧','No matches','Try a different search or category.');
-  const selected = state.projects.some(project => project.id === selectedProject);
-  const modes = [['move','↗ Move'],['rotate','⤾ Rotate'],['orbit','◎ Orbit']]
-    .map(([mode,label]) => '<button type="button" class="transform-mode ' + (mode===SHARED_UNIVERSE_VIEW.mode?'active':'') + '" data-action="universe-mode" data-mode="' + mode + '" aria-pressed="' + (mode===SHARED_UNIVERSE_VIEW.mode) + '">' + label + '</button>')
-    .join('');
   return '<div class="universe-top">' +
     sectionTop('THE UNIVERSE','Your ideas have <em style="font-style:normal;color:var(--accent)">gravity.</em>','Every project is a world. Together, they make a constellation that is completely yours.','<button class="primary-btn" data-action="new-project">＋ &nbsp; Add a project</button>') +
     '</div>' +
     '<div class="universe-controls"><div class="filter-row">' + filters + '</div>' +
     '<div class="search-box"><input class="input" id="universe-search" type="search" placeholder="Find a world..." value="' + e(universeSearch) + '" aria-label="Search projects"/></div></div>' +
-    '<div class="universe-transform-bar"><div class="transform-mode-group" role="group" aria-label="3D manipulation mode">' + modes + '</div>' +
-    '<div class="transform-depth-group"><button type="button" class="transform-depth-btn" data-action="universe-depth" data-delta="1" ' + (selected?'':'disabled') + ' title="Move the selected planet closer">Bring forward</button>' +
-    '<button type="button" class="transform-depth-btn" data-action="universe-depth" data-delta="-1" ' + (selected?'':'disabled') + ' title="Move the selected planet further away">Send back</button></div>' +
-    '<p class="transform-help">Move: drag a planet · Rotate: drag to spin and tilt · Orbit: drag the galaxy. Shift + drag moves a planet in depth.</p></div>' +
     '<section class="universe-layout"><div class="star-field">' +
     '<span class="field-count" id="universe-count">' + list.length + ' WORLDS</span>' +
-    '<canvas aria-label="Interactive 3D project constellation. Choose Move or Rotate, drag a planet to manipulate it, drag empty space to orbit, and select a planet to open its project." role="application" tabindex="0"></canvas>' +
+    '<canvas aria-label="Interactive 3D project galaxy. Drag planets to move them, drag empty space to turn the galaxy, and tap a planet to open its project." role="application" tabindex="0"></canvas>' +
     '</div><div class="project-roster"><div class="roster-head"><h2>Your constellation</h2><p>Open any world to see its story.</p></div>' +
     '<div class="roster-scroll" id="roster-scroll">' + roster + '</div>' +
     '<div class="roster-footer">' + list.length + ' of ' + state.projects.length + ' worlds &nbsp; · &nbsp; Yours to shape</div></div></section>' +
