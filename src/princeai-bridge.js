@@ -13,7 +13,7 @@ export function isPrinceAIReadyMessage(event, targetWindow) {
     event?.origin === PRINCE_AI_ORIGIN &&
     event?.source === targetWindow &&
     event?.data?.type === "agora:workspace-ready" &&
-    event?.data?.module === "prince-ai"
+    event?.data?.module === "princeai"
   );
 }
 
