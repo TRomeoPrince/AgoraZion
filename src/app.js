@@ -14,7 +14,6 @@ let selectedProject = null;
 let installPrompt = null;
 let toolSearch = '';
 let toolFilter = 'all';
-let princeAIWindow = null;
 const main = document.querySelector('#main');
 const dialog = document.querySelector('#editor-modal');
 const modalRoot = document.querySelector('#modal-root');
@@ -87,31 +86,40 @@ function echoThemeTokens() {
     accentHover: value('--accent-hover') || value('--accent'),
     accentSoft: value('--accent-soft') || value('--nav-active') || value('--surface-soft'),
     lime: value('--lime') || value('--accent'),
+    dark: value('--dark') || value('--accent'),
     shadow: value('--shadow'),
+    radius: value('--radius') || '18px',
     fontBody: body.fontFamily || root.fontFamily,
     fontHeadline: value('--headline') || root.fontFamily,
     colorScheme: root.colorScheme === 'dark' ? 'dark' : 'light',
     hero,
   };
 }
-function syncPrinceAITheme() {
-  if (princeAIWindow?.closed) princeAIWindow = null;
-  if (!princeAIWindow) return;
-  postPrinceAITheme(princeAIWindow, state.profile.theme, echoThemeTokens());
+function princeAIWorkspaceFrame() {
+  return main.querySelector('iframe[data-module="princeai"]');
 }
-function openPrinceAI() {
-  const opened = window.open(PRINCE_AI_URL, 'agora-prince-ai');
-  if (!opened) {
-    toast('Allow pop-ups for Agora Zion, then open PrinceAI again.', 'error');
-    return;
+function syncPrinceAITheme() {
+  const frame = princeAIWorkspaceFrame();
+  if (!frame?.contentWindow) return;
+  const send = () => postPrinceAITheme(frame.contentWindow, state.profile.theme, echoThemeTokens());
+  if (frame.dataset.themeSync !== 'true') {
+    frame.addEventListener('load', send);
+    frame.dataset.themeSync = 'true';
   }
-  princeAIWindow = opened;
-  syncPrinceAITheme();
-  toast('PrinceAI opened. Its appearance follows Agora Zion while both windows are open.');
+  send();
+}
+function retryPrinceAI() {
+  const frame = princeAIWorkspaceFrame();
+  if (!frame) return;
+  const fallback = main.querySelector('[data-princeai-offline]');
+  if (fallback) fallback.hidden = false;
+  frame.dataset.workspaceReady = 'false';
+  frame.src = PRINCE_AI_URL;
 }
 function syncEmbeddedTheme() {
   const frames = [...document.querySelectorAll('iframe[data-module], #engineering-frame')];
   frames.forEach(frame => {
+    if (frame.dataset.module === 'princeai') return;
     const send = () => frame.contentWindow?.postMessage({
       type: 'agora:theme',
       theme: state.profile.theme,
@@ -126,6 +134,7 @@ function destroyCanvas() { if (canvas) { canvas.destroy(); canvas = null; } }
 function render() {
   destroyCanvas(); theme();
   const route = routeName();
+  main.classList.toggle('princeai-immersive', route === 'prince-ai');
   document.querySelector('#page-label').textContent = labels[route];
   document.querySelector('#today-date').textContent = niceDate();
   document.querySelectorAll('[data-nav]').forEach(node => {
@@ -180,20 +189,22 @@ function renderEngineering() {
 }
 function renderPrinceAI() {
   return `
-    <div class="home-head">
-      <div><div class="eyebrow">AGORA ZION / LOCAL AI</div><h1>Your intelligence layer, <em>within reach.</em></h1>
-      <p>PrinceAI powers your local assistant experience. SENTINEL brings repository intelligence, structured project memory and controlled development workflows into that same foundation.</p></div>
-      <div class="handwritten">think, build, continue ↗</div>
-    </div>
-    <section class="surface-card section-card princeai-connect-card">
-      <div class="eyebrow">PRINCEAI / SENTINEL</div>
-      <h2>One appearance system. One connected workspace.</h2>
-      <p>Open the local PrinceAI service from here. It receives the appearance selected in <strong>Agora Zion → Settings → Choose your appearance</strong>, including the Overview and The Universe galaxy identity. Theme changes are applied live while both windows remain open.</p>
-      <div class="princeai-connect-actions">
-        <button type="button" class="primary-btn" data-action="open-prince-ai">Open PrinceAI ↗</button>
-        <a class="outline-btn" href="https://github.com/TRomeoPrince/PrinceAI" target="_blank" rel="noopener noreferrer">View source ↗</a>
+    <section class="princeai-workspace" aria-label="PrinceAI and SENTINEL workspace">
+      <div class="princeai-offline" data-princeai-offline role="status" aria-live="polite">
+        <div class="princeai-offline-card">
+          <div class="eyebrow">LOCAL WORKSPACE</div>
+          <h1>PrinceAI is waiting on this device.</h1>
+          <p>Start PrinceAI on this computer with <code>start_princeai.cmd</code>. Once the local service is ready, this workspace will connect here and inherit the active Agora Zion appearance.</p>
+          <div class="princeai-offline-actions">
+            <button class="primary-btn" type="button" data-action="retry-prince-ai">Retry connection</button>
+            <a class="outline-btn" href="${PRINCE_AI_ORIGIN}/" target="_blank" rel="noopener noreferrer">Open standalone ↗</a>
+          </div>
+          <small>Your chats, settings and project memory remain on this device.</small>
+        </div>
       </div>
-      <p class="hint">Start PrinceAI on this computer first using <code>start_princeai.cmd</code>. It runs locally at <code>127.0.0.1:8000</code>. The last received appearance is saved locally in PrinceAI for its next launch.</p>
+      <iframe class="princeai-frame" data-module="princeai" title="PrinceAI and SENTINEL workspace"
+        src="${e(PRINCE_AI_URL)}" loading="eager" referrerpolicy="strict-origin-when-cross-origin"
+        allow="clipboard-read; clipboard-write"></iframe>
     </section>`;
 }
 function renderLittleUniverse() {
@@ -589,7 +600,7 @@ function handleClick(event){
    }
    return;
  }
- if(a==='open-prince-ai'){openPrinceAI();return;}
+ if(a==='retry-prince-ai'){retryPrinceAI();return;}
  if(a==='close-modal')closeModal();
  if(a==='universe-mode'){
    const mode=target.dataset.mode;
@@ -657,7 +668,14 @@ function init(){
   }catch{}
  });
  window.addEventListener('message',event=>{
-  if(isPrinceAIReadyMessage(event,princeAIWindow)){syncPrinceAITheme();return;}
+  const princeFrame=princeAIWorkspaceFrame();
+  if(princeFrame && isPrinceAIReadyMessage(event,princeFrame.contentWindow)){
+   princeFrame.dataset.workspaceReady='true';
+   const fallback=main.querySelector('[data-princeai-offline]');
+   if(fallback)fallback.hidden=true;
+   syncPrinceAITheme();
+   return;
+  }
   if(event.origin!==location.origin)return;
   const frame=[...document.querySelectorAll('iframe[data-module], #engineering-frame')].find(item=>item.contentWindow===event.source);
   if(!frame)return;
