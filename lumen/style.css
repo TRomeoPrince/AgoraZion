@@ -42,7 +42,6 @@ body.agora-embedded {
   color:var(--ink)!important;
   font-family:var(--agora-font-body),var(--sans)!important;
 }
-body.agora-embedded .site-header,
 body.agora-embedded .site-footer {display:none!important}
 body.agora-embedded main {padding-top:0!important}
 body.agora-embedded .site-wrap,
@@ -142,3 +141,35 @@ body.agora-embedded .toast {background:var(--primary);color:#fff}
   body.agora-embedded main {padding-top:0!important}
   body.agora-embedded .hero {padding-top:8px}
 }
+
+
+/* Keep LUMEN's navigation visible in Agora, but remove its independent
+   white header treatment. The header is a transparent part of the host shell. */
+body.agora-embedded .site-header {
+  background:transparent!important;
+  background-color:transparent!important;
+  color:var(--ink)!important;
+  border:0!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+}
+body.agora-embedded .site-header .brand,
+body.agora-embedded .site-header .main-nav a,
+body.agora-embedded .site-header .header-actions {color:var(--ink)!important}
+body.agora-embedded .site-header .main-nav a {opacity:.72}
+body.agora-embedded .site-header .main-nav a:hover,
+body.agora-embedded .site-header .main-nav a.active {color:var(--accent)!important;opacity:1}
+body.agora-embedded .site-header .brand-icon {
+  background:var(--primary)!important;
+  color:var(--agora-primary-text,#fff)!important;
+}
+body.agora-embedded .site-header .icon-button,
+body.agora-embedded .site-header .quiet-button {
+  background:var(--paper)!important;
+  color:var(--ink)!important;
+  border:1px solid var(--line)!important;
+  box-shadow:none!important;
+}
+body.agora-embedded .site-header .quiet-button:hover,
+body.agora-embedded .site-header .icon-button:hover {background:var(--cream)!important}
+body.agora-embedded .site-header .brand-dot {color:var(--accent)!important}
