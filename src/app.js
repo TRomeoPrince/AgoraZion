@@ -590,6 +590,14 @@ function init(){
  window.addEventListener('beforeinstallprompt',event=>{event.preventDefault();installPrompt=event;});
  render();
  finishConnectOAuth().then(handled=>{if(handled)render();}).catch(error=>toast(error.message||'GitHub sign-in could not be completed.','error'));
- if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+   const hadController = Boolean(navigator.serviceWorker.controller);
+   navigator.serviceWorker.addEventListener('controllerchange', () => {
+     if (hadController) location.reload();
+   }, { once: true });
+   navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' })
+     .then(registration => registration.update())
+     .catch(() => {});
+ }
 }
 init();
