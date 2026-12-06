@@ -142,7 +142,10 @@ function renderCards() {
   refs.grid.innerHTML = filtered.map(cardMarkup).join('');
   refs.grid.querySelectorAll('[data-id]').forEach(button => button.addEventListener('click', () => openView(button.dataset.id)));
 }
-function render() { renderStats(); renderSky(); renderCards(); }
+function render() {
+  if (new URLSearchParams(location.search).get('embed') === '1' && window.__agoraTheme) document.body.dataset.theme = /dark$/.test(window.__agoraTheme) ? 'dusk' : 'dawn';
+  renderStats(); renderSky(); renderCards();
+}
 
 function resetFilters() {
   activeFilter = 'All';
@@ -319,8 +322,8 @@ if (new URLSearchParams(location.search).get('embed') === '1' && window.parent !
 }
 
 window.addEventListener('agora:appearance', event => {
-  const dark = /dark$/.test(event.detail.theme);
-  document.documentElement.dataset.agoraTheme = dark ? 'dark' : 'light';
+  window.__agoraTheme = event.detail.theme;
+  document.documentElement.dataset.agoraTheme = /dark$/.test(event.detail.theme) ? 'dark' : 'light';
   document.body.classList.add('agora-embedded');
-  document.body.dataset.theme = dark ? 'dusk' : 'dawn';
+  document.body.dataset.theme = /dark$/.test(event.detail.theme) ? 'dusk' : 'dawn';
 });
