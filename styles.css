@@ -361,3 +361,15 @@
 .hero-art canvas:active{cursor:grabbing}
 .hero-art canvas:focus-visible{outline:2px solid rgba(211,231,218,.75);outline-offset:-4px;border-radius:12px}
 @media(max-width:700px){.hero-galaxy-controls{left:10px;top:10px;gap:2px;padding:4px}.hero-galaxy-controls .galaxy-mode,.hero-galaxy-controls .galaxy-depth-btn{width:27px;height:27px;min-height:27px;min-width:27px}}
+
+/* Agora Zion information architecture: clear, consistent navigation groups. */
+.sidebar-group-label{margin-top:25px;margin-bottom:11px;padding-top:2px}
+.sidebar-navigation .side-nav + .sidebar-section-label{scroll-margin-top:16px}
+.sidebar-navigation .side-nav a{min-height:42px}
+.sidebar-navigation .side-nav a.active{font-weight:700}
+@media(max-width:910px){
+ .sidebar-navigation{width:100%;align-items:center;padding-right:0;margin-right:0}
+ .sidebar-navigation .sidebar-section-label{display:none}
+ .sidebar-navigation .side-nav{width:100%}
+ .sidebar-navigation .side-nav a{width:100%;justify-content:center}
+}
