@@ -5,11 +5,14 @@ Echo is a deliberately small, static application. Keeping it portable is a featu
 ```text
 index.html                  Accessible shell, navigation, dialog, PWA metadata
 styles.css                  Responsive layout, themes, interaction states
-src/app.js                  Routing, view templates, forms, Toolbox directory and public GitHub sync
+src/app.js                  Routing, view templates, forms, Toolbox and Echo Connect shell
+src/connect.js              GitHub connection UI, short-lived browser session and repository directory
 src/data.js                 Categories, starter project constellation and gift
 src/storage.js              Versioned local persistence and safe import normalization
 src/ui.js                   Escaping, human-friendly labels, small UI helpers
 src/universe.js             Deterministic, interactive 2D canvas star field
+backend/worker.js           Cloudflare Worker OAuth/API backend for Echo Connect
+backend/migrations/          D1 schema for users, sessions and encrypted GitHub connections
 sw.js                       Same-origin static file cache for offline operation
 manifest.webmanifest        Install metadata
 assets/                     Hand-crafted scalable branding
@@ -36,7 +39,7 @@ No backend or account exists. Export emits complete JSON with schema and export 
 
 ## Security boundaries
 
-GitHub sync is a public REST call performed only after a click. The future-letter unlock feature is not encryption, merely progressive disclosure in the interface. Personal content is not remotely secured, so users should avoid secrets and keep backups private. No tokens are required or stored.
+The public GitHub pulse is a REST call performed only after a click. The future-letter unlock feature is not encryption, merely progressive disclosure in the interface. Personal content is not remotely secured, so users should avoid secrets and keep backups private. Echo Connect is a separate opt-in backend: GitHub App OAuth is completed by the Worker, access and refresh tokens are encrypted with AES-GCM before storage in D1, session tokens are hashed in D1, and the browser stores only a short-lived Echo session in `sessionStorage`. The GitHub App must be configured with read-only repository permissions. The frontend never receives a GitHub access token. Personal Echo content remains local and is not sent to the backend.
 
 ## Accessibility and performance
 
@@ -66,3 +69,12 @@ Each module owns its UI and local-storage namespace. The parent Echo shell embed
 ## Toolbox boundary
 
 The Toolbox is a link directory and navigation layer, not a shared runtime or account system. CONTINUUM, Little Universe and LUMEN remain separate same-origin iframe workspaces with their own storage namespaces. Glowkeep remains in its own repository and opens as a separate site after GitHub Pages is enabled. User-added apps are stored in Echo's local archive; URLs are limited to HTTP(S), and no API keys or credentials are collected.
+
+
+## Echo Connect service boundary
+
+`src/connect.js` is the frontend adapter. It calls the independently deployed Cloudflare Worker at `https://echo-connect-api.echo-hub-romeo.workers.dev`. The Worker owns OAuth state, one-time login codes, session validation, token encryption/refresh, and GitHub App API calls. Cloudflare D1 stores one user row and one encrypted GitHub connection per GitHub account, plus hashed one-time codes and session tokens. The migration is in `backend/migrations/0001_echo_connect.sql`.
+
+The backend identifies a person by their immutable GitHub user ID, never by a display name. Repository requests verify that the requested installation belongs to the signed-in GitHub user before listing repositories. The app is configured for an allowlist of frontend origins and does not enable credentialed cross-origin cookies. The browser session is a bearer token held in tab-scoped `sessionStorage`; GitHub tokens are never sent to the browser.
+
+This is the connection foundation, not cross-device data sync. The personal archive and the embedded CONTINUUM, LUMEN and Little Universe workspaces still use their existing local storage namespaces.
