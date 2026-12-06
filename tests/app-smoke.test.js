@@ -16,6 +16,7 @@ globalThis.location={hash:'#/home',hostname:'127.0.0.1',protocol:'http:'};
 globalThis.history={replaceState(){}};
 Object.defineProperty(globalThis,"navigator",{value:{},configurable:true});
 globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
+globalThis.fetch=undefined; // Keep view tests offline; Echo Connect renders its unavailable state without network access.
 // Synthetic FormData for JS smoke tests; browser supplies native FormData.
 globalThis.FormData=class {constructor(form){this.values=form.values||{}}entries(){return Object.entries(this.values)}};
 await import('../src/app.js?smoke');
@@ -29,7 +30,7 @@ test('initial landing contains the full dashboard and personal hero',()=>{
   assert.match(page(),/Projects in orbit/);
 });
 test('renders every app view without runtime errors',()=>{
- for(const [route,text] of [['universe','Your constellation'],['tools','Everything,'],['little-universe','Your friendship, among the stars.'],['lumen','Your memories, among the stars.'],['timeline','The story so far'],['lab','Where “what if” lives'],['vault','Words that outlast today'],['settings','Take your world with you']]){
+ for(const [route,text] of [['universe','Your constellation'],['tools','Everything,'],['connect','Connect your accounts'],['little-universe','Your friendship, among the stars.'],['lumen','Your memories, among the stars.'],['timeline','The story so far'],['lab','Where “what if” lives'],['vault','Words that outlast today'],['settings','Take your world with you']]){
    nav(route);assert.ok(page().includes(text),`Missing ${route} content`);
  }
 });
