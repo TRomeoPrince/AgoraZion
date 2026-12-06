@@ -1,10 +1,10 @@
-# ECHO ✧
+# AGORA ZION ✧
 
-### A universe of becoming.
+### Where builders gather.
 
-> Everything you've built. Everything you'll become.
+> A universe of ideas. A community of builders.
 
-Project Echo is a handmade, personal, **local-first web app with an optional secure account-connection layer**: part project constellation, part milestone journal, part idea laboratory, part letter to the future. It began on **December 1, 2026** as a gift intended to outlive a subscription.
+Agora Zion is a handmade, personal, **local-first web app with an optional secure account-connection layer**: part project constellation, part milestone journal, part idea laboratory, part letter to the future. It began on **December 1, 2026** as a gift intended to outlive a subscription.
 
 **Your personal archive remains local-first.** Projects, milestones, ideas, letters and embedded workspace data stay in each person's browser and can be exported. Optional Echo Connect adds GitHub sign-in and encrypted, per-user repository connections through a small Cloudflare backend; it does not upload personal journal content.
 
