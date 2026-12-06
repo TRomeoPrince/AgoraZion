@@ -56,6 +56,14 @@ const getNode=k=>{if(!nodes.has(k)){const node=mkNode();node.selector=k;nodes.se
 const makeFrame=module=>({dataset:{module},style:{},contentWindow:{postMessage(message,origin){frameMessages.push({module,message,origin});}},
   addEventListener(name,handler){this['on'+name]=handler;}});
 const princeFrame=makeFrame('prince-ai');
+princeFrame.src='';
+const princeOffline=mkNode();princeOffline.hidden=false;
+const mainNode=getNode('#main');
+mainNode.querySelector=selector=>{
+  if(selector==='#prince-ai-frame')return princeFrame;
+  if(selector==='[data-princeai-offline]')return princeOffline;
+  return null;
+};
 const engineeringFrame=makeFrame('continuum');
 globalThis.document={
   documentElement:{dataset:{}},body:{},
@@ -102,7 +110,7 @@ test('initial landing contains the full dashboard and personal hero',()=>{
   assert.match(page(),/Projects in orbit/);
 });
 test('renders every app view without runtime errors',()=>{
- for(const [route,text] of [['universe','Your constellation'],['tools','Everything,'],['connect','Connect your accounts'],['prince-os','Bring the work'],['prince-ai','Your intelligence layer'],['little-universe','Your friendship, among the stars.'],['lumen','Your memories, among the stars.'],['timeline','The story so far'],['lab','Where “what if” lives'],['vault','Words that outlast today'],['settings','Take your world with you']]){
+ for(const [route,text] of [['universe','Your constellation'],['tools','Everything,'],['connect','Connect your accounts'],['prince-os','Bring the work'],['prince-ai','PrinceAI is waiting on this device.'],['little-universe','Your friendship, among the stars.'],['lumen','Your memories, among the stars.'],['timeline','The story so far'],['lab','Where “what if” lives'],['vault','Words that outlast today'],['settings','Take your world with you']]){
    nav(route);assert.ok(page().includes(text),`Missing ${route} content`);
  }
 });
@@ -124,8 +132,13 @@ test('PrinceAI / SENTINEL is embedded as a native Agora workspace',()=>{
  assert.equal(latest.message.tokens.button.background,'#182237');
  assert.equal(latest.message.tokens.hero.background,themeValues.light.heroBackground);
  assert.equal(latest.message.tokens.hero.heroAccent,themeValues.light.heroAccent);
+ assert.equal(princeOffline.hidden,false);
+ click('retry-prince-ai');
+ assert.match(princeFrame.src,/embed=1/);
+ assert.match(princeFrame.src,/retry=/);
  const onMessage=listeners['window:message'];
  onMessage({origin:'http://127.0.0.1:8000',source:princeFrame.contentWindow,data:{type:'agora:workspace-ready',module:'princeai'}});
+ assert.equal(princeOffline.hidden,true);
  assert.equal(frameMessages.at(-1).message.type,'agora:theme');
  assert.equal(frameMessages.at(-1).message.theme,'light');
 });
