@@ -4,6 +4,9 @@ const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
 const clamp = (value, min, max) => Math.max(min, Math.min(max, value));
 const wrapAngle = value => ((value % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
 
+// The Overview and full Universe share one camera, so moving between them feels continuous.
+export const SHARED_UNIVERSE_VIEW = { yaw: -0.48, pitch: 0.24, zoom: 1, mode: 'move' };
+
 /** Build a stable spherical arrangement for the projects in a constellation. */
 export function buildSphericalLayout(projects, width, height, compact = false) {
   const smallest = Math.max(1, Math.min(width, height));
@@ -104,10 +107,10 @@ export class UniverseCanvas {
     this.onTransform = onTransform;
     this.reducedMotion = reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     this.t = 0;
-    this.yaw = -0.48;
-    this.pitch = 0.24;
-    this.zoom = 1;
-    this.mode = 'move';
+    this.yaw = SHARED_UNIVERSE_VIEW.yaw;
+    this.pitch = SHARED_UNIVERSE_VIEW.pitch;
+    this.zoom = SHARED_UNIVERSE_VIEW.zoom;
+    this.mode = SHARED_UNIVERSE_VIEW.mode;
     this.nodes = [];
     this.raf = 0;
     this.lastFrame = 0;
@@ -406,6 +409,10 @@ export class UniverseCanvas {
 
   render() {
     if (!this.w || !this.h || !this.ctx) return;
+    SHARED_UNIVERSE_VIEW.yaw = this.yaw;
+    SHARED_UNIVERSE_VIEW.pitch = this.pitch;
+    SHARED_UNIVERSE_VIEW.zoom = this.zoom;
+    SHARED_UNIVERSE_VIEW.mode = this.mode;
     const c = this.ctx;
     const w = this.w;
     const h = this.h;
