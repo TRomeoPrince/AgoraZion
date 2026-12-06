@@ -15,7 +15,7 @@ let toolFilter = 'all';
 const main = document.querySelector('#main');
 const dialog = document.querySelector('#editor-modal');
 const modalRoot = document.querySelector('#modal-root');
-const labels = { home: 'Overview', universe: 'The universe', tools: 'Toolbox', connect: 'Echo Connect', engineering: 'Engineering memory', 'little-universe': 'Little Universe', lumen: 'LUMEN · Keepsakes', timeline: 'Time machine', lab: 'Idea laboratory', vault: 'Legacy vault', settings: 'Settings & backup' };
+const labels = { home: 'Overview', universe: 'The universe', tools: 'Toolbox', connect: 'Echo Connect', engineering: 'Engineering memory', 'prince-os': 'Founder OS', 'little-universe': 'Little Universe', lumen: 'LUMEN · Keepsakes', timeline: 'Time machine', lab: 'Idea laboratory', vault: 'Legacy vault', settings: 'Settings & backup' };
 const categoryOptions = (selected = 'creative') => Object.entries(CATEGORIES).map(([id,c])=>`<option value="${id}" ${selected===id?'selected':''}>${e(c.name)}</option>`).join('');
 const statusOptions = (selected = 'Exploring') => STATUSES.map(s=>`<option ${selected===s?'selected':''}>${e(s)}</option>`).join('');
 const stageOptions = (selected = 'spark') => IDEA_STAGES.map(s=>`<option value="${s.id}" ${selected===s.id?'selected':''}>${e(s.label)}</option>`).join('');
@@ -26,6 +26,7 @@ const INTERNAL_SPACES = [
   { id: 'continuum-space', name: 'CONTINUUM', category: 'Engineering', icon: '⌘', description: 'Engineering memory: repository history, architecture, decisions, time capsules and AI handovers.', route: 'engineering', sourceUrl: 'https://github.com/TRomeoPrince/CONTINUUM', editable: false },
   { id: 'little-universe-space', name: 'Little Universe', category: 'Personal', icon: '✧', description: 'A separate friendship constellation for gratitude, shared memories, letters and keepsakes.', route: 'little-universe', sourceUrl: 'https://github.com/TRomeoPrince/rand0', editable: false },
   { id: 'lumen-space', name: 'LUMEN · Keepsakes', category: 'Personal', icon: '✦', description: 'A personal memory garden for moments, ideas, victories, gratitude and future letters.', route: 'lumen', sourceUrl: 'https://github.com/TRomeoPrince/random4', editable: false },
+  { id: 'prince-os-space', name: 'PRINCE OS', category: 'Productivity', icon: '✦', description: 'The Founder’s Command Center for projects, missions, manual finances, notes, AI Council briefs and your 2030 Time Capsule.', route: 'prince-os', sourceUrl: 'https://github.com/TRomeoPrince/Random1', editable: false },
 ];
 const routeName = () => { const r = location.hash.replace(/^#\/?/, '').split('?')[0]; return Object.hasOwn(labels, r) ? r : 'home'; };
 
@@ -72,7 +73,7 @@ function render() {
     node.classList.toggle('active', isActive);
     if (isActive) node.setAttribute('aria-current', 'page'); else node.removeAttribute('aria-current');
   });
-  const views = { home: renderHome, universe: renderUniverse, tools: renderToolbox, connect: renderConnectPage, engineering: renderEngineering, 'little-universe': renderLittleUniverse, lumen: renderLumen, timeline: renderTimeline, lab: renderLab, vault: renderVault, settings: renderSettings };
+  const views = { home: renderHome, universe: renderUniverse, tools: renderToolbox, connect: renderConnectPage, engineering: renderEngineering, 'prince-os': renderPrinceOS, 'little-universe': renderLittleUniverse, lumen: renderLumen, timeline: renderTimeline, lab: renderLab, vault: renderVault, settings: renderSettings };
   main.innerHTML = `<div class="view-enter">${views[route]()}</div>`;
   if (route === 'tools') updateToolDirectory();
   if (route === 'connect') loadConnectPage(main, toast);
@@ -129,6 +130,25 @@ function renderLumen() {
         <a class="text-link" href="https://github.com/TRomeoPrince/random4" target="_blank" rel="noopener noreferrer">Source archive ↗</a>
       </div>
       <iframe class="lumen-frame" data-module="lumen" title="LUMEN memory and keepsake workspace" src="lumen/index.html?embed=1" loading="lazy" referrerpolicy="no-referrer"></iframe>
+    </section>`;
+}
+
+function renderPrinceOS() {
+  return `
+    <div class="home-head">
+      <div><div class="eyebrow">THE FOUNDER'S COMMAND CENTER</div><h1>Bring the work <em>into focus.</em></h1>
+      <p>Projects, missions, finances, ideas and long-range plans — gathered in one independent workspace inside Echo.</p></div>
+      <div class="handwritten">keep building ↗</div>
+    </div>
+    <section class="surface-card section-card" style="padding:0;overflow:hidden">
+      <div style="padding:22px 24px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div><div class="eyebrow">ECHO / PRINCE OS</div><h2 style="margin:7px 0 4px">Your work, your command center.</h2>
+        <p style="margin:0;color:var(--muted)">PRINCE OS keeps its own projects, missions, finance journal, notes, AI Council and 2030 Time Capsule.</p></div>
+        <a class="text-link" href="https://github.com/TRomeoPrince/Random1" target="_blank" rel="noopener noreferrer">Standalone source ↗</a>
+      </div>
+      <iframe id="prince-os-frame" data-module="prince-os" title="PRINCE OS Founder Command Center workspace" src="prince-os/index.html?embed=1" loading="eager"
+        style="display:block;width:100%;height:calc(100vh - 205px);min-height:760px;border:0;background:var(--surface)"
+        referrerpolicy="no-referrer"></iframe>
     </section>`;
 }
 
