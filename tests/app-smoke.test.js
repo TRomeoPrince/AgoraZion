@@ -30,9 +30,14 @@ test('initial landing contains the full dashboard and personal hero',()=>{
   assert.match(page(),/Projects in orbit/);
 });
 test('renders every app view without runtime errors',()=>{
- for(const [route,text] of [['universe','Your constellation'],['tools','Everything,'],['connect','Connect your accounts'],['little-universe','Your friendship, among the stars.'],['lumen','Your memories, among the stars.'],['timeline','The story so far'],['lab','Where “what if” lives'],['vault','Words that outlast today'],['settings','Take your world with you']]){
+ for(const [route,text] of [['universe','Your constellation'],['tools','Everything,'],['connect','Connect your accounts'],['prince-os','Bring the work'],['little-universe','Your friendship, among the stars.'],['lumen','Your memories, among the stars.'],['timeline','The story so far'],['lab','Where “what if” lives'],['vault','Words that outlast today'],['settings','Take your world with you']]){
    nav(route);assert.ok(page().includes(text),`Missing ${route} content`);
  }
+});
+test('PRINCE OS opens as an independent embedded Founder OS workspace',()=>{
+ nav('prince-os');
+ assert.match(page(),/prince-os\/index\.html\?embed=1/);
+ assert.match(page(),/Standalone source/);
 });
 test('project forms save sanitized content to the rendered roster',()=>{
  nav('universe');click('new-project');
@@ -75,6 +80,7 @@ test('Toolbox links Glowkeep and accepts new external tools',()=>{
  assert.match(page(),/Glowkeep/);
  assert.match(page(),/random3\/settings\/pages/);
  assert.match(page(),/LUMEN · Keepsakes/);
+ assert.match(page(),/PRINCE OS/);
  assert.match(page(),/CONTINUUM/);
  click('new-tool');
  assert.ok(getNode('#editor-modal').open);

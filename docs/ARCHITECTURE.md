@@ -62,6 +62,7 @@ Echo is the navigation shell for several deliberately isolated workspaces:
 - `continuum/` — engineering memory at `#/engineering`
 - `little-universe/` — friendship keepsakes at `#/little-universe`
 - `lumen/` — personal memories and future letters at `#/lumen`
+- `prince-os/` — the founder command center at `#/prince-os`
 
 Each module owns its UI and local-storage namespace. The parent Echo shell embeds the modules in same-origin iframes and owns the primary navigation. LUMEN reports its content height to Echo so the embedded page can grow with the keepsake collection rather than trapping the user in a second scroll area. Echo's service worker pre-caches the LUMEN app shell for offline use.
 
@@ -78,3 +79,12 @@ The Toolbox is a link directory and navigation layer, not a shared runtime or ac
 The backend identifies a person by their immutable GitHub user ID, never by a display name. Repository requests verify that the requested installation belongs to the signed-in GitHub user before listing repositories. The app is configured for an allowlist of frontend origins and does not enable credentialed cross-origin cookies. The browser session is a bearer token held in tab-scoped `sessionStorage`; GitHub tokens are never sent to the browser.
 
 This is the connection foundation, not cross-device data sync. The personal archive and the embedded CONTINUUM, LUMEN and Little Universe workspaces still use their existing local storage namespaces.
+
+
+## Embedded PRINCE OS workspace
+
+`prince-os/` contains the embedded copy of the standalone PRINCE OS app from [`TRomeoPrince/Random1`](https://github.com/TRomeoPrince/Random1). Echo exposes it at `#/prince-os` and in the Toolbox through a same-origin iframe. Its projects, missions, finance journal, notes, AI Council briefs and Time Capsule retain the PRINCE OS UI and data model.
+
+PRINCE OS stores its workspace under `prince-os:v1`, separate from Echo's `project-echo:v1` and the other embedded workspaces. Echo's main JSON backup does not include this data; use PRINCE OS Settings to export/import its own JSON backup. LocalStorage is not encrypted, and separate keys are a data-model boundary rather than a security boundary.
+
+The nested service worker is scoped to `/prince-os/` and uses the `prince-os-echo-*` cache namespace. It must not delete Echo, LUMEN, CONTINUUM, Little Universe or the standalone PRINCE OS caches. Echo's root service worker also precaches the embedded module's static shell for offline access. When updating the standalone project, deliberately refresh the embedded copy and keep its cache namespace scoped.
