@@ -265,14 +265,18 @@ function renderHome() {
   const chosen = featured.length ? featured : state.projects.filter(p=>p.id!=='echo').slice(0,3);
   const current = state.intentions[todayISO()] || '';
   const recent = [...state.milestones].sort(sortDates).slice(0,3);
+  const activeProjects = state.projects.filter(p=>p.status==='Building' && p.id!=='echo').slice(0,4);
+  const connectedSpaces = INTERNAL_SPACES;
+  const ideasInMotion = state.ideas.filter(i=>i.stage==='building').length;
+  const nextProject = activeProjects[0];
   const git = state.github;
   return `
-    <div class="home-head"><div><div class="eyebrow">YOUR STORY IS STILL UNFOLDING</div><h1>Good to have you here, <em>${e(state.profile.name)}.</em></h1><p>Every meaningful thing begins with showing up.</p></div><div class="handwritten">keep becoming ↗</div></div>
-    <section class="hero" aria-label="Welcome to Agora Zion"><div class="hero-copy"><div class="hero-overline">✧ &nbsp; A LIVING ARCHIVE OF YOU</div><h2>Make space for <em>everything you’ll become.</em></h2><p>One home for your projects, brilliant ideas, little victories, and the moments worth remembering.</p><a class="hero-link" href="#/universe">Enter your universe <span aria-hidden="true">↗</span></a></div><div class="hero-art">
+    <div class="home-head"><div><div class="eyebrow">AGORA ZION / COMMAND CENTRE</div><h1>Good to have you here, <em>${e(state.profile.name)}.</em></h1><p>Your work, ideas and next steps — gathered in one place.</p></div><div class="handwritten">keep becoming ↗</div></div>
+    <section class="hero" aria-label="Welcome to Agora Zion"><div class="hero-copy"><div class="hero-overline">✧ &nbsp; WHERE BUILDERS GATHER</div><h2>Make space for <em>everything you’ll become.</em></h2><p>A connected home for the things you are building, learning and keeping.</p><a class="hero-link" href="#/universe">Enter your universe <span aria-hidden="true">↗</span></a></div><div class="hero-art">
       <div class="hero-galaxy-controls" role="group" aria-label="Galaxy controls">
-        <button type="button" class="transform-mode galaxy-mode ${SHARED_UNIVERSE_VIEW.mode==='move'?'active':''}" data-action="universe-mode" data-mode="move" aria-label="Move worlds" title="Move worlds" aria-pressed="true">↗</button>
-        <button type="button" class="transform-mode galaxy-mode ${SHARED_UNIVERSE_VIEW.mode==='rotate'?'active':''}" data-action="universe-mode" data-mode="rotate" aria-label="Rotate worlds" title="Rotate worlds" aria-pressed="false">⤾</button>
-        <button type="button" class="transform-mode galaxy-mode ${SHARED_UNIVERSE_VIEW.mode==='orbit'?'active':''}" data-action="universe-mode" data-mode="orbit" aria-label="Orbit the galaxy" title="Orbit the galaxy" aria-pressed="false">◎</button>
+        <button type="button" class="transform-mode galaxy-mode ${SHARED_UNIVERSE_VIEW.mode==='move'?'active':''}" data-action="universe-mode" data-mode="move" aria-label="Move worlds" title="Move worlds" aria-pressed="${SHARED_UNIVERSE_VIEW.mode==='move'}">↗</button>
+        <button type="button" class="transform-mode galaxy-mode ${SHARED_UNIVERSE_VIEW.mode==='rotate'?'active':''}" data-action="universe-mode" data-mode="rotate" aria-label="Rotate worlds" title="Rotate worlds" aria-pressed="${SHARED_UNIVERSE_VIEW.mode==='rotate'}">⤾</button>
+        <button type="button" class="transform-mode galaxy-mode ${SHARED_UNIVERSE_VIEW.mode==='orbit'?'active':''}" data-action="universe-mode" data-mode="orbit" aria-label="Orbit the galaxy" title="Orbit the galaxy" aria-pressed="${SHARED_UNIVERSE_VIEW.mode==='orbit'}">◎</button>
         <span class="galaxy-control-divider" aria-hidden="true"></span>
         <button type="button" class="transform-depth-btn galaxy-depth-btn" data-action="universe-depth" data-delta="1" aria-label="Bring selected world forward" title="Bring selected world forward" ${selectedHomeWorld ? '' : 'disabled'}>↑</button>
         <button type="button" class="transform-depth-btn galaxy-depth-btn" data-action="universe-depth" data-delta="-1" aria-label="Send selected world back" title="Send selected world back" ${selectedHomeWorld ? '' : 'disabled'}>↓</button>
@@ -283,15 +287,39 @@ function renderHome() {
     <section class="metric-grid" aria-label="Your progress at a glance">
       ${metric('Projects in orbit',state.projects.length,'the worlds you are making','✧')}
       ${metric('Milestones held',state.milestones.length,'moments that matter','◷')}
-      ${metric('Ideas in motion',state.ideas.filter(i=>i.stage!=='shipped').length,'possibilities still growing','✳')}
+      ${metric('Ideas in motion',ideasInMotion,'possibilities taking shape','✳')}
       ${metric('Letters kept',state.letters.length,'words for another day','▤')}
     </section>
-    <section class="toolbox-home-link"><div><div class="eyebrow">ONE FRONT DOOR</div><h2>Your tools, gathered in one place.</h2><p>Open your independent workspaces, apps and project links from the Echo Toolbox.</p></div><a class="primary-btn" href="#/tools">Open the toolbox ↗</a></section>
-    <div class="home-two-col"><section class="surface-card section-card intent-card"><div class="eyebrow">A SMALL PRACTICE</div><h2>What's one good thing you want to move forward today?</h2><p>Not a whole mountain. Just the next step.</p><form class="intent-form" id="intention-form"><input class="input" id="intention-input" name="intention" maxlength="320" placeholder="Today, I’m going to..." value="${e(current)}" aria-label="Today's intention" required/><button class="primary-btn" type="submit">${current?'Update':'Save'} ↗</button></form></section><section class="surface-card quote-card"><div class="quote-mark">“</div><blockquote>The future is built in a thousand ordinary moments of courage.</blockquote><footer>— A NOTE FROM ECHO</footer></section></div>
+    <section class="command-actions surface-card">
+      <div><div class="eyebrow">MAKE YOUR NEXT MOVE</div><h2>What would you like to work on?</h2></div>
+      <div class="command-action-list">
+        <button type="button" class="command-action primary" data-action="new-project"><span>＋</span><span>Add a project</span></button>
+        <button type="button" class="command-action" data-action="new-idea"><span>✳</span><span>Capture an idea</span></button>
+        <button type="button" class="command-action" data-action="new-milestone"><span>◷</span><span>Record a milestone</span></button>
+        <a class="command-action" href="#/lab"><span>↗</span><span>Open idea lab</span></a>
+      </div>
+    </section>
+    <section class="command-workspaces">
+      <div class="heading-inline"><div><div class="eyebrow">YOUR WORKSPACES</div><h2>Pick up where you left off.</h2></div><a href="#/tools" class="text-link">All workspaces ↗</a></div>
+      <div class="command-workspace-grid">${connectedSpaces.map(space=>`<a class="command-workspace-card" href="#/${e(space.route)}"><span class="command-workspace-icon">${e(space.icon)}</span><span class="command-workspace-copy"><strong>${e(space.name)}</strong><small>${e(space.category)}</small><span>${e(space.description)}</span></span><span class="command-workspace-arrow">↗</span></a>`).join('')}</div>
+    </section>
+    <section class="command-focus-grid">
+      <div class="surface-card command-focus-card">
+        <div class="eyebrow">IN PROGRESS</div><h2>Work taking shape</h2>
+        ${nextProject ? `<button type="button" class="command-current-project" data-action="project-detail" data-id="${e(nextProject.id)}"><span class="project-orb" style="--orb:${orbitColor(nextProject.category)}">${CATEGORIES[nextProject.category]?.icon||'✧'}</span><span><strong>${e(nextProject.name)}</strong><small>${e(nextProject.description)}</small></span><span>↗</span></button>` : emptyState('✧','Nothing in progress','Add a project and set its phase to Building.')}
+        ${activeProjects.length>1 ? `<div class="command-project-links">${activeProjects.slice(1).map(p=>`<button type="button" data-action="project-detail" data-id="${e(p.id)}">${e(p.name)} <span>↗</span></button>`).join('')}</div>` : ''}
+        <a class="text-link" href="#/universe">View all projects ↗</a>
+      </div>
+      <div class="surface-card command-focus-card">
+        <div class="eyebrow">RECENT MOMENTS</div><h2>Your journey, lately</h2>
+        ${recent.length ? `<div class="command-activity-list">${recent.map(m=>`<article><span class="event-dot">${CATEGORIES[m.category]?.icon||'✧'}</span><div><strong>${e(m.title)}</strong><p>${e(m.description.slice(0,105))}${m.description.length>105?'…':''}</p><time>${e(shortDate(m.date))}</time></div></article>`).join('')}</div>` : emptyState('◷','Your story starts here','Record a milestone when something meaningful happens.')}
+        <a class="text-link" href="#/timeline">Open your timeline ↗</a>
+      </div>
+    </section>
+    <section class="home-two-col"><section class="surface-card section-card intent-card"><div class="eyebrow">TODAY'S FOCUS</div><h2>What's one good thing you want to move forward today?</h2><p>Not a whole mountain. Just the next step.</p><form class="intent-form" id="intention-form"><input class="input" id="intention-input" name="intention" maxlength="320" placeholder="Today, I’m going to..." value="${e(current)}" aria-label="Today's intention" required/><button class="primary-btn" type="submit">${current?'Update':'Save'} ↗</button></form></section><section class="surface-card quote-card"><div class="quote-mark">“</div><blockquote>The future is built in a thousand ordinary moments of courage.</blockquote><footer>— A NOTE FROM AGORA ZION</footer></section></section>
     <div class="heading-inline"><h2>Currently in your orbit</h2><a href="#/universe" class="text-link">All projects ↗</a></div>
     <section class="project-cards" aria-label="Featured projects">${chosen.map(projectCard).join('') || emptyState('✧','No projects yet','Add your first project to begin mapping your universe.')}</section>
-    <div class="home-bottom"><section class="surface-card section-card"><div class="heading-inline"><h2>Moments worth keeping</h2><a href="#/timeline" class="text-link">Your timeline ↗</a></div>${recent.map(m=>`<div class="small-event"><span class="event-dot">${CATEGORIES[m.category]?.icon||'✧'}</span><div><strong>${e(m.title)}</strong><p>${e(m.description.slice(0,105))}${m.description.length>105?'…':''}</p><time>${e(shortDate(m.date))}</time></div></div>`).join('')||emptyState('◷','No milestones yet','Begin your story with a moment you want to remember.')}</section><section class="surface-card section-card gift-preview"><span class="seal">✉</span><div class="eyebrow">SOMETHING PERSONAL</div><h2>There's a letter waiting for you.</h2><p>From a moment in time, to the person you are becoming. Some words are worth keeping.</p><a class="text-link" href="#/vault">Open the legacy vault ↗</a></section></div>
-    <section class="surface-card section-card" style="margin-top:21px"><div class="heading-inline"><h2>GitHub pulse</h2><button type="button" class="ghost-btn" data-action="sync-github">↻ &nbsp; Refresh public activity</button></div><div class="github-sync-top"><div><p style="font-size:12px;color:var(--muted);margin:0">${git.checkedAt ? `Last checked ${e(shortDate(git.checkedAt.slice(0,10)))} · ${git.repoCount ?? '—'} public repositories` : 'Connect to your public GitHub activity whenever you like. No token needed.'}</p></div><a class="text-link" href="https://github.com/${e(state.profile.github)}" target="_blank" rel="noopener noreferrer">View GitHub ↗</a></div>${git.recent?.length ? `<div style="margin-top:15px">${git.recent.slice(0,3).map(gitRepo).join('')}</div>` : ''}</section>`;
+    <section class="surface-card section-card command-github"><div class="heading-inline"><h2>GitHub pulse</h2><button type="button" class="ghost-btn" data-action="sync-github">↻ &nbsp; Refresh public activity</button></div><div class="github-sync-top"><div><p style="font-size:12px;color:var(--muted);margin:0">${git.checkedAt ? `Last checked ${e(shortDate(git.checkedAt.slice(0,10)))} · ${git.repoCount ?? '—'} public repositories` : 'Refresh to bring your public repository activity into your command centre.'}</p></div><a class="text-link" href="https://github.com/${e(state.profile.github)}" target="_blank" rel="noopener noreferrer">View GitHub ↗</a></div>${git.recent?.length ? `<div style="margin-top:15px">${git.recent.slice(0,3).map(gitRepo).join('')}</div>` : ''}</section>`;
 }
 function metric(title, count, foot, icon) {return `<article class="metric"><div class="metric-top"><span>${e(title)}</span><span aria-hidden="true">${icon}</span></div><div class="metric-number">${count}</div><div class="metric-foot">${e(foot)}</div></article>`;}
 function projectCard(p) {return `<button type="button" class="project-card" data-action="project-detail" data-id="${e(p.id)}"><div class="project-card-top"><span class="project-orb" style="--orb:${orbitColor(p.category)}">${CATEGORIES[p.category]?.icon||'✧'}</span>${status(p.status)}</div><h3>${e(p.name)}</h3><p>${e(p.description)}</p><div class="card-tail"><strong>${e(CATEGORIES[p.category]?.name || 'Project')}</strong><span aria-hidden="true">↗</span></div></button>`;}
