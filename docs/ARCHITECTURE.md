@@ -19,6 +19,10 @@ CONTINUUM is a browser application served from static files. It has no backend, 
 
 The default server binds to **127.0.0.1:4173**. A static host (including GitHub Pages) can serve the same assets as-is. HTML loads one ES module and one stylesheet using relative paths.
 
+## Project Intelligence (version 1.1)
+
+`intelligence.html` is a separate static workspace linked from the main navigation. `src/intelligence.js` validates repository input and reads public repository metadata, up to 100 branches, up to 8 open pull requests and up to 8 open issues. The panels handle secondary endpoint failures independently. A user-triggered comparison calls GitHub's compare endpoint for branch names, tags or commit SHAs. Returned per-file additions/deletions and status are displayed with a link to the provider comparison when available. API strings are escaped and outbound links are restricted to github.com. No authorization header is sent. Results are not persisted into the project-memory archive.
+
 ## Data flow
 
 **Connect:** A user supplies a GitHub URL or owner/repo string. core.parseRepository validates the format. github.fetchPublicRepository retrieves repository metadata and, in parallel, up to 100 commits, a recursive default-branch tree and language byte counts. Endpoint failures are captured as partial data, not fabricated content. normalizeGitHub reduces the API response to a stable, bounded record. The UI preserves existing notes and capsules during refresh.

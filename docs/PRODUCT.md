@@ -40,6 +40,12 @@ Project source code alone does not explain which ideas were abandoned, why a ris
 - Light/dark themes and mobile layout.
 - Zero-dependency local server and native tests.
 
+## Version 1.1 additions
+
+- Project Intelligence workspace for public GitHub repositories.
+- Branch discovery, recent open PRs and issues.
+- User-triggered revision comparisons with per-file change statistics.
+
 ## Intentional non-goals
 
 - Private GitHub access, PAT storage or OAuth.

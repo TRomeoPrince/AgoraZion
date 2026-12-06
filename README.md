@@ -41,6 +41,10 @@ On the first launch, a **clearly labeled demo workspace** demonstrates the exper
 
 **These are working local features**, not mock controls. The built-in demo is illustrative and never labeled as live GitHub data.
 
+## Project Intelligence
+
+Open `intelligence.html` from the main navigation. Inspect public repository branches, recent open pull requests and issues, then compare branch names, tags or commit SHAs. GitHub supplies the comparison status and per-file additions/deletions. The page is read-only, makes unauthenticated public API calls and does not modify your local project notes or time capsules. GitHub rate limits and truncated large comparisons apply.
+
 ## What happens to your data?
 
 - **GitHub facts:** The browser sends public, unauthenticated requests to api.github.com. No OAuth, private repository access or personal access token is requested.

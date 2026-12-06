@@ -1,5 +1,13 @@
 # CONTINUUM change history
 
+## 2026-12-06 — Version 1.1.0: Project Intelligence
+
+- Added a dedicated public GitHub intelligence workspace.
+- Added branch discovery, recent open pull requests and open issues.
+- Added user-triggered branch/tag/commit comparison with per-file change statistics.
+- Added responsive layout, safe rendering and explicit evidence boundaries.
+
+
 This file records meaningful product milestones. Git commits remain the granular source of truth.
 
 ## 2026-12-01 — Version 1.0.0: The first promise
