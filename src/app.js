@@ -338,6 +338,7 @@ function render() {
   el("crumb").textContent = ({ overview: "Overview", projects: "Projects", timeline: "Timeline", architecture: "Architecture", vault: "Time capsule", handover: "AI handover" })[currentView];
   el("themeButton").textContent = state.theme === "light" ? "☾" : "☀";
   el("themeButton").setAttribute("aria-label", state.theme === "light" ? "Switch to dark mode" : "Switch to light mode");
+  el("themeButton").hidden = new URLSearchParams(location.search).get("embed") === "1";
   document.querySelectorAll("[data-view]").forEach(item => {
     if (item.classList.contains("nav-link")) {
       const active = item.dataset.view === currentView;
@@ -359,6 +360,16 @@ function render() {
     }
   }
 }
+
+window.addEventListener("message", event => {
+  if (event.source !== window.parent || event.origin !== location.origin) return;
+  if (event.data?.type !== "echo-theme" || !["light", "dark"].includes(event.data.theme)) return;
+  if (state.theme !== event.data.theme) {
+    state.theme = event.data.theme;
+    persist();
+    render();
+  }
+});
 
 function downloadFile(content, filename, type) {
   const url = URL.createObjectURL(new Blob([content], { type }));
