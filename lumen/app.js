@@ -321,9 +321,46 @@ if (new URLSearchParams(location.search).get('embed') === '1' && window.parent !
   requestAnimationFrame(reportEmbeddedHeight);
 }
 
+const AGORA_THEMES = new Set(['light','dark','continuum-light','continuum-dark','little-universe-light','little-universe-dark']);
+function applyAgoraAppearance(theme, tokens = {}) {
+  if (!AGORA_THEMES.has(theme)) return;
+  const root = document.documentElement;
+  const body = document.body;
+  const set = (name, value) => { if (typeof value === 'string' && value.trim()) root.style.setProperty(name, value.trim()); };
+  const card = tokens.card || {};
+  const button = tokens.button || {};
+  const input = tokens.input || {};
+  const hero = tokens.hero || {};
+  set('--page', tokens.canvas);
+  set('--ink', tokens.ink);
+  set('--ink-2', tokens.softInk || tokens.ink);
+  set('--muted', tokens.muted);
+  set('--line', tokens.border);
+  set('--paper', tokens.surface || card.background);
+  set('--cream', tokens.surfaceSoft);
+  set('--lilac', tokens.accentSoft);
+  set('--peach', tokens.accentSoft);
+  set('--accent', tokens.accent);
+  set('--primary', button.background || tokens.nav);
+  set('--shadow', card.shadow || tokens.shadow);
+  set('--agora-font-body', tokens.fontBody);
+  set('--agora-font-headline', tokens.fontHeadline);
+  set('--agora-card-radius', card.radius || tokens.radiusCard);
+  set('--agora-control-radius', button.radius || tokens.radiusControl);
+  set('--agora-input-radius', input.radius || tokens.radiusInput);
+  set('--agora-hero-background', hero.background);
+  set('--agora-hero-text', hero.text);
+  set('--agora-hero-muted', hero.heroMuted);
+  set('--agora-hero-accent', hero.heroAccent);
+  set('--agora-hero-glow', hero.brandGlow);
+  root.dataset.agoraTheme = theme;
+  root.dataset.theme = 'agora-' + theme;
+  root.style.colorScheme = tokens.colorScheme === 'dark' ? 'dark' : 'light';
+  body.dataset.theme = /dark$/.test(theme) ? 'dusk' : 'dawn';
+  body.classList.add('agora-embedded');
+  window.__agoraTheme = theme;
+  window.__agoraThemeTokens = tokens;
+}
 window.addEventListener('agora:appearance', event => {
-  window.__agoraTheme = event.detail.theme;
-  document.documentElement.dataset.agoraTheme = /dark$/.test(event.detail.theme) ? 'dark' : 'light';
-  document.body.classList.add('agora-embedded');
-  document.body.dataset.theme = /dark$/.test(event.detail.theme) ? 'dusk' : 'dawn';
+  applyAgoraAppearance(event.detail?.theme, event.detail?.tokens || window.__agoraThemeTokens || {});
 });
