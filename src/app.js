@@ -85,12 +85,17 @@ function render() {
   if (route === 'connect') loadConnectPage(main, toast);
   syncEmbeddedTheme();
   const node = main.querySelector('canvas');
-  if (node && route === 'home') canvas = new UniverseCanvas(node, state.projects.slice(0, 9), {
-    compact: true,
-    onSelect: openProject,
-    onTransform: saveProjectTransform,
-    reducedMotion: state.profile.reducedMotion,
-  });
+  if (node && route === 'home') {
+    canvas = new UniverseCanvas(node, state.projects.slice(0, 9), {
+      compact: true,
+      onSelect: openProject,
+      onTransform: saveProjectTransform,
+      reducedMotion: state.profile.reducedMotion,
+    });
+    if (selectedProject && state.projects.slice(0, 9).some(project => project.id === selectedProject)) {
+      canvas.setSelected(selectedProject);
+    }
+  }
   if (node && route === 'universe') canvas = new UniverseCanvas(node, filteredProjects(), { onSelect: openProject, onTransform: saveProjectTransform, reducedMotion: state.profile.reducedMotion });
 }
 function renderEngineering() {
@@ -247,6 +252,8 @@ function updateToolDirectory() {
 }
 
 function renderHome() {
+  const homeProjects = state.projects.slice(0, 9);
+  const selectedHomeWorld = homeProjects.some(project => project.id === selectedProject);
   const featured = state.projects.filter(p=>p.featured && p.id !== 'echo').slice(0,3);
   const chosen = featured.length ? featured : state.projects.filter(p=>p.id!=='echo').slice(0,3);
   const current = state.intentions[todayISO()] || '';
@@ -260,8 +267,8 @@ function renderHome() {
         <button type="button" class="transform-mode galaxy-mode" data-action="universe-mode" data-mode="rotate" aria-label="Rotate worlds" title="Rotate worlds" aria-pressed="false">⤾</button>
         <button type="button" class="transform-mode galaxy-mode" data-action="universe-mode" data-mode="orbit" aria-label="Orbit the galaxy" title="Orbit the galaxy" aria-pressed="false">◎</button>
         <span class="galaxy-control-divider" aria-hidden="true"></span>
-        <button type="button" class="transform-depth-btn galaxy-depth-btn" data-action="universe-depth" data-delta="1" aria-label="Bring selected world forward" title="Bring selected world forward" disabled>↑</button>
-        <button type="button" class="transform-depth-btn galaxy-depth-btn" data-action="universe-depth" data-delta="-1" aria-label="Send selected world back" title="Send selected world back" disabled>↓</button>
+        <button type="button" class="transform-depth-btn galaxy-depth-btn" data-action="universe-depth" data-delta="1" aria-label="Bring selected world forward" title="Bring selected world forward" ${selectedHomeWorld ? '' : 'disabled'}>↑</button>
+        <button type="button" class="transform-depth-btn galaxy-depth-btn" data-action="universe-depth" data-delta="-1" aria-label="Send selected world back" title="Send selected world back" ${selectedHomeWorld ? '' : 'disabled'}>↓</button>
       </div>
       <canvas aria-label="Project galaxy. Drag a world to move it, choose Rotate to spin it, or drag empty space to orbit. Select a world to open its details." role="application" tabindex="0"></canvas>
       <span class="hero-art-label">✳ &nbsp; YOUR IDEAS, CONNECTED</span>
@@ -375,7 +382,8 @@ function toolEditor(id = null) {
 function closeModal(){ if(dialog.open)dialog.close(); modalRoot.innerHTML=''; }
 function openProject(id) {
  const p=state.projects.find(x=>x.id===id);if(!p)return;selectedProject=id;canvas?.setSelected(id);
- document.querySelectorAll('[data-action="universe-depth"]').forEach(button => { button.disabled = false; });
+ const canAdjustDepth = !!canvas?.nodes.some(node => node.id === id);
+ document.querySelectorAll('[data-action="universe-depth"]').forEach(button => { button.disabled = !canAdjustDepth; });
  openModal(p.name, 'A world in your universe', `<div class="detail-meta">${tag(p.category)}${status(p.status)}<span class="muted" style="font-size:10px">Since ${e(p.year)}</span></div><p class="detail-desc">${e(p.description||'A new world, ready for its story.')}</p><div class="detail-actions">${p.url?external(p.url,'Visit project'):''}<button class="outline-btn" data-action="edit-project" data-id="${e(p.id)}">Edit this world</button></div>`);
 }
 function projectEditor(id = null) {
