@@ -4,9 +4,9 @@
 
 > Everything you've built. Everything you'll become.
 
-Project Echo is a handmade, personal, **local-first web app**: part project constellation, part milestone journal, part idea laboratory, part letter to the future. It began on **December 1, 2026** as a gift intended to outlive a subscription.
+Project Echo is a handmade, personal, **local-first web app with an optional secure account-connection layer**: part project constellation, part milestone journal, part idea laboratory, part letter to the future. It began on **December 1, 2026** as a gift intended to outlive a subscription.
 
-**No account. No subscription. No API key. No database. No telemetry.** Your personal entries live in your browser, and you can export them at any time.
+**Your personal archive remains local-first.** Projects, milestones, ideas, letters and embedded workspace data stay in each person's browser and can be exported. Optional Echo Connect adds GitHub sign-in and encrypted, per-user repository connections through a small Cloudflare backend; it does not upload personal journal content.
 
 ## What's inside
 
@@ -14,6 +14,7 @@ Project Echo is a handmade, personal, **local-first web app**: part project cons
 |---|---|
 | Overview | Living dashboard, featured projects, daily intention, milestones and optional GitHub pulse |
 | Toolbox | Central directory for independent workspaces, Glowkeep, external apps, bots, dashboards and project repositories; add your own links |
+| Echo Connect | Optional GitHub sign-in, per-user repository installations and a read-only repository directory |
 | LUMEN / Keepsakes | A dedicated memory garden for moments, ideas, victories, gratitude and future letters |
 | Universe | Interactive canvas of interconnected projects, filter and search, add/edit/remove projects and external links |
 | Time machine | Personal history and milestones with dates, categories and project links |
@@ -51,10 +52,13 @@ This deployment step depends on repository Pages settings. Committing the files 
 
 ## Data, privacy & safety
 
-- All personal data is stored locally in `localStorage` under `project-echo:v1`.
+- Echo's personal data is stored locally in `localStorage` under `project-echo:v1`.
 - **Export your backup** before clearing browser storage or changing devices. Import replaces the locally saved archive after confirmation.
 - LocalStorage is **not encrypted**. “Sealed” future letters are a user interface courtesy, *not a secure lock*. Anyone with access to the browser profile or exported JSON may read them. Do not store secrets here.
 - The optional GitHub pulse reads only publicly available information from `api.github.com/users/<handle>`, and is never called automatically. It may be rate-limited or unavailable offline.
+- Echo Connect is a separate optional service. It stores GitHub account identifiers and encrypted GitHub App access/refresh tokens in Cloudflare D1. The browser holds only a short-lived Echo session token in `sessionStorage`; it never receives the GitHub token.
+- Each person's GitHub App installation controls which repositories are visible to that person. The connector is designed for read-only repository permissions. No user's repository list or token is shared with another user.
+- Echo Connect does not sync personal notes, letters, milestones or embedded workspace archives. Cross-device cloud sync is not part of this release.
 - No external data is sent by Echo itself except optional public GitHub requests and optional Google Fonts requests when online. Local fallback fonts work offline.
 - The offline service worker caches same-origin static application assets only; it does not cache API data.
 - Project links are external and open in a new tab.
@@ -111,3 +115,12 @@ The Toolbox at `#/tools` is Echo's central launchpad. It brings CONTINUUM, Littl
 Glowkeep's source is connected now. Its standalone launch address is not active until GitHub Pages is enabled for `TRomeoPrince/random3`. Open [Glowkeep Pages settings](https://github.com/TRomeoPrince/random3/settings/pages), publish from `main` / root, then edit the Glowkeep entry in Echo's Toolbox and set its launch URL to `https://tromeoprince.github.io/random3/`. Glowkeep remains independent from LUMEN and keeps its own local archive.
 
 The Toolbox is a launcher and directory, not a universal account connector. Adding a URL does not grant Echo access to private data or APIs; those connections need their own authentication and security design.
+
+
+## Echo Connect and multi-user use
+
+Echo Connect is the account bridge for the Toolbox. The GitHub connector lets each person sign in with their own GitHub account and view repositories selected in their own GitHub App installation. It is not tied to the repository owner's account.
+
+The API runs at `https://echo-connect-api.echo-hub-romeo.workers.dev` and uses a Cloudflare D1 database. The backend source and schema are in `backend/`. The one-time GitHub App setup is documented in [Echo Connect setup](docs/CONNECT_SETUP.md). Until the GitHub App Client ID and Client Secret are added to Cloudflare, the app correctly shows the connector as awaiting setup rather than pretending it is connected.
+
+The existing independent workspaces remain independent. Echo's local archive is not uploaded to the connector backend.
