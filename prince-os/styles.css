@@ -549,3 +549,10 @@ input::placeholder, textarea::placeholder { color:var(--faint); opacity:1; }
 @media (prefers-reduced-motion: reduce) {
   *,*::before,*::after { scroll-behavior:auto!important; transition:none!important; animation:none!important; }
 }
+
+/* Agora Zion embedding: the host owns the global header and appearance. */
+body.agora-embedded{min-height:100%;background:var(--bg);}
+body.agora-embedded .topbar{display:none!important;}
+body.agora-embedded .app-shell{min-height:100vh;}
+body.agora-embedded .app-main{min-width:0;}
+body.agora-embedded .content{min-height:0;}
