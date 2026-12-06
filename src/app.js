@@ -4,7 +4,7 @@ import { e, shortDate, niceDate, tag, status, external, emptyState, sectionTop }
 import { UniverseCanvas, SHARED_UNIVERSE_VIEW } from './universe.js';
 import { renderConnectPage, loadConnectPage, handleConnectAction, finishConnectOAuth, updateConnectRepoSearch } from './connect.js';
 import './workspace-bridge.js';
-import { buildPrinceAIEmbedURL, isPrinceAIReadyMessage, postPrinceAITheme } from './princeai-bridge.js';
+import { PRINCE_AI_ORIGIN, buildPrinceAIEmbedURL, isPrinceAIReadyMessage, postPrinceAITheme } from './princeai-bridge.js';
 
 let state = loadState();
 let canvas = null;
@@ -130,6 +130,13 @@ function echoThemeTokens() {
     hero,
   };
 }
+function retryPrinceAI() {
+  const frame = main.querySelector('#prince-ai-frame');
+  const fallback = main.querySelector('[data-princeai-offline]');
+  if (!frame) return;
+  if (fallback) fallback.hidden = false;
+  frame.src = buildPrinceAIEmbedURL(location.origin) + '&retry=' + Date.now();
+}
 function syncEmbeddedTheme() {
   const frames = [...document.querySelectorAll('iframe[data-module], #engineering-frame')];
   frames.forEach(frame => {
@@ -155,6 +162,7 @@ function destroyCanvas() { if (canvas) { canvas.destroy(); canvas = null; } }
 function render() {
   destroyCanvas(); theme();
   const route = routeName();
+  main.classList.toggle('princeai-immersive', route === 'prince-ai');
   document.querySelector('#page-label').textContent = labels[route];
   document.querySelector('#today-date').textContent = niceDate();
   document.querySelectorAll('[data-nav]').forEach(node => {
@@ -210,12 +218,19 @@ function renderEngineering() {
 function renderPrinceAI() {
   const src = buildPrinceAIEmbedURL(location.origin);
   return `
-    <div class="home-head">
-      <div><div class="eyebrow">AGORA ZION / LOCAL AI</div><h1>Your intelligence layer, <em>within reach.</em></h1>
-      <p>PrinceAI powers your local assistant experience. SENTINEL brings repository intelligence, structured project memory and controlled development workflows into that same foundation. Start the local service with <code>start_princeai.cmd</code> to open it here.</p></div>
-      <div class="handwritten">think, build, continue ↗</div>
-    </div>
-    <section class="princeai-workspace-shell" aria-label="PrinceAI workspace">
+    <section class="princeai-workspace-shell" aria-label="PrinceAI and SENTINEL workspace">
+      <div class="princeai-offline" data-princeai-offline role="status" aria-live="polite">
+        <div class="princeai-offline-card">
+          <div class="eyebrow">LOCAL WORKSPACE</div>
+          <h1>PrinceAI is waiting on this device.</h1>
+          <p>Start the local service with <code>start_princeai.cmd</code>. Once it is running, PrinceAI and SENTINEL will open here and inherit the active Agora Zion appearance.</p>
+          <div class="princeai-offline-actions">
+            <button class="primary-btn" type="button" data-action="retry-prince-ai">Retry connection</button>
+            <a class="outline-btn" href="${PRINCE_AI_ORIGIN}/" target="_blank" rel="noopener noreferrer">Open standalone ↗</a>
+          </div>
+          <small>Your chats, settings and project memory remain on this device.</small>
+        </div>
+      </div>
       <iframe id="prince-ai-frame" data-module="prince-ai" title="PrinceAI and SENTINEL workspace"
         src="${e(src)}" loading="eager" referrerpolicy="no-referrer"
         class="princeai-workspace-frame"></iframe>
@@ -606,6 +621,7 @@ function handleClick(event){
  const target=event.target.closest('[data-action]');if(!target)return;
  const a=target.dataset.action,id=target.dataset.id;
  if(['connect-github','install-github-app','refresh-github','logout-github'].includes(a)){handleConnectAction(a,toast,main).catch(error=>toast(error.message||'Echo Connect could not complete that action.','error'));return;}
+ if(a==='retry-prince-ai'){retryPrinceAI();return;}
  if(a==='set-theme'){
    const next=target.dataset.theme;
    if(['light','dark','continuum-light','continuum-dark','little-universe-light','little-universe-dark'].includes(next)){
@@ -684,6 +700,9 @@ function init(){
   const frames=[...document.querySelectorAll('iframe[data-module], #engineering-frame')];
   const princeFrame=frames.find(item=>item.dataset.module==='prince-ai');
   if(princeFrame && isPrinceAIReadyMessage(event,princeFrame.contentWindow)){
+   princeFrame.dataset.workspaceReady='true';
+   const fallback=main.querySelector('[data-princeai-offline]');
+   if(fallback)fallback.hidden=true;
    postPrinceAITheme(princeFrame.contentWindow,state.profile.theme,echoThemeTokens());
    return;
   }
