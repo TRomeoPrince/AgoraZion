@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node server.js",
     "test": "node --test tests/*.test.js",
-    "check": "node --check src/app.js && node --check src/intelligence.js && node --check src/core.js && node --check src/github.js && node --check src/storage.js && node --check src/demo.js && node --check server.js && npm test"
+    "check": "node --check src/app.js && node --check src/intelligence.js && node --check src/capsule-evolution.js && node --check src/core.js && node --check src/github.js && node --check src/storage.js && node --check src/demo.js && node --check server.js && npm test"
   },
   "engines": {
     "node": ">=18"
