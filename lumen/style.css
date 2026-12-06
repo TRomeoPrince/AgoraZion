@@ -26,3 +26,119 @@ body.agora-embedded .site-header{display:none!important;}
 body.agora-embedded .site-footer{display:none!important;}
 body.agora-embedded .site-wrap{overflow:visible;}
 body.agora-embedded main{padding-top:22px;}
+
+
+/* Agora Zion shared appearance contract. LUMEN keeps its keepsake character,
+   while its actual surfaces, controls and typography follow the selected host theme. */
+:root {
+  --agora-font-body: var(--sans);
+  --agora-font-headline: var(--serif);
+  --agora-card-radius: 17px;
+  --agora-control-radius: 10px;
+  --agora-input-radius: 9px;
+}
+body.agora-embedded {
+  background:var(--page)!important;
+  color:var(--ink)!important;
+  font-family:var(--agora-font-body),var(--sans)!important;
+}
+body.agora-embedded .site-header,
+body.agora-embedded .site-footer {display:none!important}
+body.agora-embedded main {padding-top:0!important}
+body.agora-embedded .site-wrap,
+body.agora-embedded main {background:transparent}
+body.agora-embedded .hero {color:var(--agora-hero-text,var(--ink));}
+body.agora-embedded .hero h1,
+body.agora-embedded .section-top h2,
+body.agora-embedded .letter-copy h2,
+body.agora-embedded .signature h2,
+body.agora-embedded .card-body h3,
+body.agora-embedded .app-dialog h2,
+body.agora-embedded .view-content h2 {
+  font-family:var(--agora-font-headline),var(--serif)!important;
+}
+body.agora-embedded .hero-lead,
+body.agora-embedded .section-top p,
+body.agora-embedded .card-body p,
+body.agora-embedded .letter-copy p,
+body.agora-embedded .signature p {color:var(--muted)}
+body.agora-embedded .sky-panel,
+body.agora-embedded .dashboard,
+body.agora-embedded .keepsake-card,
+body.agora-embedded .search-box,
+body.agora-embedded .app-dialog {
+  background:var(--paper)!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+  box-shadow:var(--shadow);
+}
+body.agora-embedded .daily-thought,
+body.agora-embedded .letter-section,
+body.agora-embedded .empty-state {
+  background:var(--cream)!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+}
+body.agora-embedded .letter-illustration {
+  background:radial-gradient(circle at 54% 55%,var(--paper),var(--cream))!important;
+}
+body.agora-embedded .button-primary,
+body.agora-embedded .button-dark,
+body.agora-embedded .filter-pill.selected {
+  background:var(--primary)!important;
+  color:var(--agora-primary-text, #fff)!important;
+  border-color:var(--primary)!important;
+}
+body.agora-embedded .button-soft,
+body.agora-embedded .button-outline,
+body.agora-embedded .editor-tab,
+body.agora-embedded .category-tag,
+body.agora-embedded .view-lock {
+  background:var(--cream)!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+}
+body.agora-embedded .form-input,
+body.agora-embedded .search-box input {
+  background:var(--paper)!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+  border-radius:var(--agora-input-radius)!important;
+}
+body.agora-embedded .button,
+body.agora-embedded .filter-pill,
+body.agora-embedded .editor-tab {border-radius:var(--agora-control-radius)}
+body.agora-embedded .keepsake-card {border-radius:var(--agora-card-radius)!important}
+body.agora-embedded .hero h1 {color:var(--agora-hero-text,var(--ink))}
+body.agora-embedded .hero h1 em,
+body.agora-embedded .hero .eyebrow,
+body.agora-embedded .mini-eyebrow {color:var(--agora-hero-accent,var(--accent))}
+body.agora-embedded .hero-lead {color:var(--agora-hero-muted,var(--muted))}
+body.agora-embedded .sky-panel {
+  background:var(--agora-hero-background,var(--paper))!important;
+  color:var(--agora-hero-text,#fff)!important;
+}
+body.agora-embedded .sky-topline,
+body.agora-embedded .sky-bottomline,
+body.agora-embedded .sky-bottom-subtitle {color:inherit}
+body.agora-embedded .sky-panel .sky-nucleus,
+body.agora-embedded .sky-panel .sky-star {color:var(--agora-hero-accent,var(--accent))}
+body.agora-embedded .thought-content p,
+body.agora-embedded .card-body h3,
+body.agora-embedded .view-content p {color:var(--ink)}
+body.agora-embedded .footer-bottom,
+body.agora-embedded .collection-end,
+body.agora-embedded .card-date,
+body.agora-embedded .card-bottom span {color:var(--muted)}
+body.agora-embedded .dashboard-icon,
+body.agora-embedded .signature-mark {background:var(--accentSoft,var(--cream));color:var(--accent)}
+body.agora-embedded .app-dialog,
+body.agora-embedded .app-dialog::backdrop {color-scheme:inherit}
+body.agora-embedded .dialog-header,
+body.agora-embedded .dialog-footer,
+body.agora-embedded .view-actions {border-color:var(--line)}
+body.agora-embedded .toast {background:var(--primary);color:#fff}
+@media(max-width:590px){
+  body.agora-embedded main {padding-top:0!important}
+  body.agora-embedded .hero {padding-top:8px}
+}
