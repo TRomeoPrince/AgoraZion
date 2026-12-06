@@ -5,7 +5,7 @@ Echo is a deliberately small, static application. Keeping it portable is a featu
 ```text
 index.html                  Accessible shell, navigation, dialog, PWA metadata
 styles.css                  Responsive layout, themes, interaction states
-src/app.js                  Routing, view templates, forms, public GitHub sync
+src/app.js                  Routing, view templates, forms, Toolbox directory and public GitHub sync
 src/data.js                 Categories, starter project constellation and gift
 src/storage.js              Versioned local persistence and safe import normalization
 src/ui.js                   Escaping, human-friendly labels, small UI helpers
@@ -21,6 +21,7 @@ State has schema `1`, saved in `localStorage` under `project-echo:v1`:
 
 - `profile`: display name, GitHub handle, theme, reduced motion
 - `projects`: ID, name, description, category, status, URL, start year, featured
+- `tools`: validated external app directory (name, description, category, launch URL, source URL and built-in marker)
 - `milestones`: ID, date, title, description, category, linked project
 - `ideas`: ID, title, description, stage, tag, source
 - `letters`: ID, title, creation date, opening date, author label, plaintext
@@ -60,3 +61,8 @@ Echo is the navigation shell for several deliberately isolated workspaces:
 - `lumen/` — personal memories and future letters at `#/lumen`
 
 Each module owns its UI and local-storage namespace. The parent Echo shell embeds the modules in same-origin iframes and owns the primary navigation. LUMEN reports its content height to Echo so the embedded page can grow with the keepsake collection rather than trapping the user in a second scroll area. Echo's service worker pre-caches the LUMEN app shell for offline use.
+
+
+## Toolbox boundary
+
+The Toolbox is a link directory and navigation layer, not a shared runtime or account system. CONTINUUM, Little Universe and LUMEN remain separate same-origin iframe workspaces with their own storage namespaces. Glowkeep remains in its own repository and opens as a separate site after GitHub Pages is enabled. User-added apps are stored in Echo's local archive; URLs are limited to HTTP(S), and no API keys or credentials are collected.
