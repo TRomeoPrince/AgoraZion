@@ -20,14 +20,11 @@ The Worker and database have already been provisioned. The token-encryption secr
 
 5. Enable the user authorization flow and use the same callback URL for the user authorization callback.
 6. Disable webhooks for this first version.
-7. Set repository permissions to **Read-only**:
-   - Metadata
-   - Contents
-   - Actions
-   - Issues
-   - Pull requests
-8. Do not grant write permissions. Choose **Any account** for installation availability if you want other people and organizations to use Echo Connect.
+7. Set the **Metadata** repository permission to **Read-only**. This is the minimum permission needed for the repository directory in v1.
+8. Do not grant any write permissions or additional account/organization permissions. Choose **Any account** for installation availability if you want other people and organizations to use Echo Connect.
 9. Create the app and copy its **Client ID**. Generate a **Client secret**.
+
+Echo Connect v1 only lists repository metadata. If a future feature needs to read source files, that feature should be reviewed separately and request only the additional read permission it needs.
 
 The exact GitHub App screens can change; the important requirements are the callback URL above, user authorization enabled, and read-only repository permissions.
 
@@ -71,7 +68,7 @@ Serve the repository from a local HTTP server as described in the main README. T
 ## API surface in v1
 
 - `GET /api/config` — tells the frontend whether GitHub sign-in is configured.
-- `GET /auth/github/start` and `GET /auth/github/callback` — GitHub App OAuth flow with a short-lived, one-time state.
+- `GET /auth/github/start` and `GET /auth/github/callback` — GitHub App OAuth flow with a short-lived, one-time state bound to a Secure, HttpOnly, SameSite=Lax browser cookie.
 - `POST /api/auth/exchange` — exchanges a one-time login code for a short-lived Echo session.
 - `GET /api/auth/me` and `POST /api/auth/logout` — session status and sign-out.
 - `GET /api/github/installations` — installations available to the signed-in GitHub user.
