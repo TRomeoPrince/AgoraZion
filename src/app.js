@@ -85,7 +85,12 @@ function render() {
   if (route === 'connect') loadConnectPage(main, toast);
   syncEmbeddedTheme();
   const node = main.querySelector('canvas');
-  if (node && route === 'home') canvas = new UniverseCanvas(node, state.projects.slice(0, 9), { compact: true, reducedMotion: state.profile.reducedMotion });
+  if (node && route === 'home') canvas = new UniverseCanvas(node, state.projects.slice(0, 9), {
+    compact: true,
+    onSelect: openProject,
+    onTransform: saveProjectTransform,
+    reducedMotion: state.profile.reducedMotion,
+  });
   if (node && route === 'universe') canvas = new UniverseCanvas(node, filteredProjects(), { onSelect: openProject, onTransform: saveProjectTransform, reducedMotion: state.profile.reducedMotion });
 }
 function renderEngineering() {
@@ -249,7 +254,18 @@ function renderHome() {
   const git = state.github;
   return `
     <div class="home-head"><div><div class="eyebrow">YOUR STORY IS STILL UNFOLDING</div><h1>Good to have you here, <em>${e(state.profile.name)}.</em></h1><p>Every meaningful thing begins with showing up.</p></div><div class="handwritten">keep becoming ↗</div></div>
-    <section class="hero" aria-label="Welcome to Echo"><div class="hero-copy"><div class="hero-overline">✧ &nbsp; A LIVING ARCHIVE OF YOU</div><h2>Make space for <em>everything you’ll become.</em></h2><p>One home for your projects, brilliant ideas, little victories, and the moments worth remembering.</p><a class="hero-link" href="#/universe">Enter your universe <span aria-hidden="true">↗</span></a></div><div class="hero-art"><canvas aria-label="Animated 3D constellation of your projects" role="img"></canvas><span class="hero-art-label">✳ &nbsp; YOUR IDEAS, CONNECTED</span></div></section>
+    <section class="hero" aria-label="Welcome to Echo"><div class="hero-copy"><div class="hero-overline">✧ &nbsp; A LIVING ARCHIVE OF YOU</div><h2>Make space for <em>everything you’ll become.</em></h2><p>One home for your projects, brilliant ideas, little victories, and the moments worth remembering.</p><a class="hero-link" href="#/universe">Enter your universe <span aria-hidden="true">↗</span></a></div><div class="hero-art">
+      <div class="hero-galaxy-controls" role="group" aria-label="Galaxy controls">
+        <button type="button" class="transform-mode galaxy-mode active" data-action="universe-mode" data-mode="move" aria-label="Move worlds" title="Move worlds" aria-pressed="true">↗</button>
+        <button type="button" class="transform-mode galaxy-mode" data-action="universe-mode" data-mode="rotate" aria-label="Rotate worlds" title="Rotate worlds" aria-pressed="false">⤾</button>
+        <button type="button" class="transform-mode galaxy-mode" data-action="universe-mode" data-mode="orbit" aria-label="Orbit the galaxy" title="Orbit the galaxy" aria-pressed="false">◎</button>
+        <span class="galaxy-control-divider" aria-hidden="true"></span>
+        <button type="button" class="transform-depth-btn galaxy-depth-btn" data-action="universe-depth" data-delta="1" aria-label="Bring selected world forward" title="Bring selected world forward" disabled>↑</button>
+        <button type="button" class="transform-depth-btn galaxy-depth-btn" data-action="universe-depth" data-delta="-1" aria-label="Send selected world back" title="Send selected world back" disabled>↓</button>
+      </div>
+      <canvas aria-label="Project galaxy. Drag a world to move it, choose Rotate to spin it, or drag empty space to orbit. Select a world to open its details." role="application" tabindex="0"></canvas>
+      <span class="hero-art-label">✳ &nbsp; YOUR IDEAS, CONNECTED</span>
+    </div></section>
     <section class="metric-grid" aria-label="Your progress at a glance">
       ${metric('Projects in orbit',state.projects.length,'the worlds you are making','✧')}
       ${metric('Milestones held',state.milestones.length,'moments that matter','◷')}
