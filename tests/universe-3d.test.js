@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildSphericalLayout, project3DPoint } from '../src/universe.js';
+import { buildSphericalLayout, project3DPoint, movePointInCameraPlane, movePointInCameraDepth } from '../src/universe.js';
+import { normalizeState } from '../src/storage.js';
+import { DEFAULT_STATE } from '../src/data.js';
 
 test('project layout distributes worlds through three-dimensional space', () => {
   const projects = Array.from({ length: 9 }, (_, index) => ({ id: 'world-' + index, name: 'World ' + index }));
@@ -40,4 +42,56 @@ test('camera rotation changes a world position on screen', () => {
 
   assert.notEqual(rotated.x, still.x);
   assert.notEqual(rotated.y, still.y);
+});
+
+test('saved project positions are restored in the 3D layout', () => {
+  const layout = buildSphericalLayout([
+    { id: 'placed', position: { x: 1, y: -0.5, z: 0.25 }, rotation: 1.2, tilt: -0.4 },
+  ], 800, 600);
+  const base = 600 * 0.29;
+
+  assert.equal(layout[0].x, base);
+  assert.equal(layout[0].y, -base * 0.5);
+  assert.equal(layout[0].z, base * 0.25);
+  assert.equal(layout[0].rotation, 1.2);
+  assert.equal(layout[0].tilt, -0.4);
+});
+
+test('camera-plane dragging moves a planet by the same screen-space distance', () => {
+  const point = { x: 42, y: 18, z: -31 };
+  const yaw = 0.48;
+  const pitch = -0.22;
+  const camera = { distance: 900, focal: 500, centerX: 250, centerY: 180 };
+  const before = project3DPoint(point, yaw, pitch, camera.distance, camera.focal, camera.centerX, camera.centerY);
+  const moved = movePointInCameraPlane(point, 24, -13, yaw, pitch, before.scale);
+  const after = project3DPoint(moved, yaw, pitch, camera.distance, camera.focal, camera.centerX, camera.centerY);
+
+  assert.ok(Math.abs((after.x - before.x) - 24) < 1e-8);
+  assert.ok(Math.abs((after.y - before.y) + 13) < 1e-8);
+  assert.ok(Math.abs(after.z - before.z) < 1e-8);
+});
+
+test('depth movement brings a planet closer along the camera axis', () => {
+  const point = { x: 42, y: 18, z: -31 };
+  const before = project3DPoint(point, 0.48, -0.22, 900, 500, 250, 180);
+  const moved = movePointInCameraDepth(point, 35, 0.48, -0.22);
+  const after = project3DPoint(moved, 0.48, -0.22, 900, 500, 250, 180);
+
+  assert.ok(after.z > before.z);
+  assert.ok(after.scale > before.scale);
+});
+
+test('3D position and rotation survive local backup normalization', () => {
+  const project = {
+    ...DEFAULT_STATE.projects[0],
+    position: { x: 1.2, y: -0.5, z: 3.4 },
+    rotation: Math.PI * 3,
+    tilt: -0.6,
+  };
+  const normalized = normalizeState({ ...DEFAULT_STATE, projects: [project] });
+  const saved = normalized.projects[0];
+
+  assert.deepEqual(saved.position, { x: 1.2, y: -0.5, z: 2.25 });
+  assert.ok(Math.abs(saved.rotation - Math.PI) < 1e-10);
+  assert.equal(saved.tilt, -0.6);
 });
