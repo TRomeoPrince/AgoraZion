@@ -22,6 +22,9 @@ if (embedded) {
     // Publish the value before dispatching so the workspace can also read it
     // on its next render, while CSS updates immediately without a reload.
     window.__agoraTheme = theme;
+    window.__agoraThemeTokens = event.data.tokens && typeof event.data.tokens === 'object' && !Array.isArray(event.data.tokens)
+      ? event.data.tokens
+      : null;
     document.documentElement.dataset.agoraTheme = theme;
     document.documentElement.dataset.theme = 'agora-' + theme;
     window.dispatchEvent(new CustomEvent('agora:appearance', { detail: { theme } }));

@@ -60,15 +60,16 @@ function echoThemeTokens() {
   const root = getComputedStyle(document.documentElement);
   const body = getComputedStyle(document.body);
   const value = name => root.getPropertyValue(name).trim();
-  const theme = state.profile.theme;
+  // Overview and The Universe share one dark-galaxy hero across all appearances.
+  // The selected theme changes surfaces and accents, not ECHO's shared hero identity.
   const hero = {
-    light: { brandDeep: '#182134', brandMid: '#222e46', heroMuted: '#c3cbd0' },
-    dark: { brandDeep: '#101829', brandMid: '#202e4b', heroMuted: '#c3cbd0' },
-    'continuum-light': { brandDeep: '#173b2d', brandMid: '#245444', heroMuted: '#d1e4d6' },
-    'continuum-dark': { brandDeep: '#0e1916', brandMid: '#1b3b2e', heroMuted: '#b8cbbf' },
-    'little-universe-light': { brandDeep: '#1c2943', brandMid: '#28354a', heroMuted: '#e4d4bf' },
-    'little-universe-dark': { brandDeep: '#10182c', brandMid: '#252541', heroMuted: '#c8c2b8' },
-  }[theme] || {};
+    brandDeep: '#182134',
+    brandMid: '#222e46',
+    brandEnd: '#1b2944',
+    brandGlow: '#8baa9a',
+    heroMuted: '#bac4cf',
+    heroAccent: '#cde4b3',
+  };
   return {
     canvas: value('--canvas'),
     surface: value('--surface'),
@@ -625,7 +626,14 @@ function init(){
    const height=Number(event.data.height);
    if(Number.isFinite(height))frame.style.height=`${Math.min(8000,Math.max(900,Math.ceil(height)))}px`;
   }
-  if(event.data?.type==='agora:workspace-ready')frame.dataset.workspaceReady='true';
+  if(event.data?.type==='agora:workspace-ready'){
+   frame.dataset.workspaceReady='true';
+   frame.contentWindow?.postMessage({
+    type:'agora:theme',
+    theme:state.profile.theme,
+    tokens:echoThemeTokens(),
+   },location.origin);
+  }
  });
  theme();
  if(!location.hash)history.replaceState(null,'','#/home');

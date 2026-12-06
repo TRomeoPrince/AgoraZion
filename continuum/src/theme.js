@@ -44,10 +44,11 @@ export function applyEchoTheme(root, theme, tokens = null) {
     "--headline": tokens.fontHeadline,
     "--brand-deep": hero.brandDeep,
     "--brand-mid": hero.brandMid,
-    "--brand-glow": tokens.accent,
+    "--brand-end": hero.brandEnd,
+    "--brand-glow": hero.brandGlow || tokens.accent,
     "--hero-copy": "#ffffff",
     "--hero-muted": hero.heroMuted,
-    "--hero-accent": tokens.lime || tokens.accent
+    "--hero-accent": hero.heroAccent || tokens.lime || tokens.accent
   };
 
   for (const [property, value] of Object.entries(variables)) {

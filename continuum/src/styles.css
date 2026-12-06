@@ -517,15 +517,24 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
 
 /* Embedded workspace visual contract: keep CONTINUUM's tools, inherit Agora Zion's selected appearance. */
 :root[data-theme^="agora-"] { --sans:"DM Sans",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; --headline:"Space Grotesk","DM Sans",system-ui,sans-serif; }
-:root[data-theme="agora-light"] { --brand-deep:#182134; --brand-mid:#222e46; --brand-glow:#859e6b; --hero-copy:#fff; --hero-muted:#c3cbd0; --hero-accent:#d6e9b9; }
-:root[data-theme="agora-dark"] { --brand-deep:#101829; --brand-mid:#202e4b; --brand-glow:#bfd79e; --hero-copy:#fff; --hero-muted:#c3cbd0; --hero-accent:#d6e9b9; }
-:root[data-theme="agora-continuum-light"] { --brand-deep:#173b2d; --brand-mid:#245444; --brand-glow:#245444; --hero-copy:#fff; --hero-muted:#d1e4d6; --hero-accent:#d6e9b9; }
-:root[data-theme="agora-continuum-dark"] { --brand-deep:#0e1916; --brand-mid:#1b3b2e; --brand-glow:#a2d8b1; --hero-copy:#fff; --hero-muted:#b8cbbf; --hero-accent:#d6e9b9; }
-:root[data-theme="agora-little-universe-light"] { --brand-deep:#1c2943; --brand-mid:#28354a; --brand-glow:#ad7844; --hero-copy:#fff; --hero-muted:#e4d4bf; --hero-accent:#ad7844; }
-:root[data-theme="agora-little-universe-dark"] { --brand-deep:#10182c; --brand-mid:#252541; --brand-glow:#e8c99a; --hero-copy:#fff; --hero-muted:#c8c2b8; --hero-accent:#e8c99a; }
+:root[data-theme^="agora-"] { --brand-deep:#182134; --brand-mid:#222e46; --brand-end:#1b2944; --brand-glow:#8baa9a; --hero-copy:#fff; --hero-muted:#bac4cf; --hero-accent:#cde4b3; }
 :root[data-theme^="agora-"] body { font-family:var(--sans); background:var(--bg); color:var(--ink); }
 :root[data-theme^="agora-"] h1,:root[data-theme^="agora-"] h2,:root[data-theme^="agora-"] h3 { font-family:var(--headline); }
-:root[data-theme^="agora-"] .hero { background:radial-gradient(circle at 76% 34%,color-mix(in srgb,var(--brand-glow) 24%,transparent) 0,transparent 48%),linear-gradient(118deg,var(--brand-deep) 0%,var(--brand-mid) 58%,var(--brand-deep) 100%); border:1px solid color-mix(in srgb,var(--brand-glow) 28%,transparent); }
+:root[data-theme^="agora-"] .hero { background:linear-gradient(105deg,var(--brand-deep) 2%,var(--brand-mid) 66%,var(--brand-end)); border:1px solid color-mix(in srgb,var(--brand-glow) 22%,transparent); }
+:root[data-theme^="agora-"] .hero:after { background:radial-gradient(ellipse,color-mix(in srgb,var(--brand-glow) 22%,transparent),transparent 70%); }
+:root[data-theme^="agora-"] .hero h1 em,:root[data-theme^="agora-"] .tiny-star { color:var(--hero-accent); }
+:root[data-theme^="agora-"] .hero-link { color:var(--hero-accent); }
+:root[data-theme^="agora-"] .hero-link:hover { color:var(--hero-accent); }
+:root[data-theme^="agora-"] .hero-annotation { color:var(--hero-muted); }
+:root[data-theme^="agora-"] .hero-orbit { border-color:color-mix(in srgb,var(--hero-muted) 22%,transparent); }
+:root[data-theme^="agora-"] .hero-orbit:before,:root[data-theme^="agora-"] .hero-orbit:after { background:var(--hero-accent); box-shadow:0 0 0 6px color-mix(in srgb,var(--hero-accent) 14%,transparent); }
+:root[data-theme^="agora-"] .hero-core { background:radial-gradient(circle at 37% 25%,#465b7c,var(--brand-mid) 62%,var(--brand-deep)); border-color:color-mix(in srgb,var(--hero-muted) 28%,transparent); box-shadow:0 0 0 23px color-mix(in srgb,var(--brand-glow) 8%,transparent),inset 0 1px 20px color-mix(in srgb,var(--brand-glow) 12%,transparent),0 40px 90px rgba(0,0,0,.16); }
+:root[data-theme^="agora-"] .orbit-label { color:var(--hero-copy); background:color-mix(in srgb,var(--brand-deep) 84%,transparent); border-color:color-mix(in srgb,var(--hero-muted) 20%,transparent); }
+:root[data-theme^="agora-"] .orbit-label span { color:var(--hero-accent); }
+:root[data-theme^="agora-"] .vault-banner { background:linear-gradient(105deg,var(--brand-deep) 2%,var(--brand-mid) 66%,var(--brand-end)); }
+:root[data-theme^="agora-"] .vault-art { color:var(--hero-accent); }
+:root[data-theme^="agora-"] .vault-banner .micro-label { color:var(--hero-accent); }
+:root[data-theme^="agora-"] .vault-banner p { color:var(--hero-muted); }
 :root[data-theme^="agora-"] .hero-eyebrow,:root[data-theme^="agora-"] .hero-infinity { color:var(--hero-accent); }
 :root[data-theme^="agora-"] .hero-copy > p { color:var(--hero-muted); }
 :root[data-theme^="agora-"] .hero-link { color:var(--hero-copy); }
@@ -543,3 +552,59 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
 :root[data-theme^="agora-"] .signal-ring { background:conic-gradient(var(--accent) calc(var(--signal) * 1%),var(--accent-soft) 0); }
 :root[data-theme^="agora-"] .privacy-indicator { background:var(--accent); }
 :root[data-theme^="agora-"] .demo-notice,:root[data-theme^="agora-"] .quote-band,:root[data-theme^="agora-"] .handover-intro,:root[data-theme^="agora-"] .aside-action,:root[data-theme^="agora-"] .new-project-card { border-color:var(--line); }
+
+/* ECHO palette bridge: CONTINUUM keeps its tools, not a competing colour system. */
+:root[data-theme^="agora-"] .brand-mark { background:var(--brand-deep); color:var(--hero-accent); box-shadow:0 4px 12px rgba(24,33,52,.18); }
+:root[data-theme^="agora-"] .privacy-indicator,:root[data-theme^="agora-"] .online-dot,:root[data-theme^="agora-"] .small-dot { background:var(--accent); }
+:root[data-theme^="agora-"] .privacy-indicator { border-color:color-mix(in srgb,var(--accent) 40%,var(--surface)); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 10%,transparent); }
+:root[data-theme^="agora-"] .btn-cream { background:var(--accent-soft); color:var(--ink); border-color:var(--line); }
+:root[data-theme^="agora-"] .btn-cream:hover { background:var(--surface); border-color:var(--accent); }
+:root[data-theme^="agora-"] .demo-notice { background:var(--surface-soft); border-color:var(--line); color:var(--ink); }
+:root[data-theme^="agora-"] .demo-spark,:root[data-theme^="agora-"] .micro-label,:root[data-theme^="agora-"] .eyebrow { color:var(--accent); }
+:root[data-theme^="agora-"] .stat-icon,:root[data-theme^="agora-"] .panel-icon,:root[data-theme^="agora-"] .project-glyph,:root[data-theme^="agora-"] .event-icon,:root[data-theme^="agora-"] .check-icon,:root[data-theme^="agora-"] .handover-badge,:root[data-theme^="agora-"] .new-icon,:root[data-theme^="agora-"] .letter-icon,:root[data-theme^="agora-"] .stage-icon,:root[data-theme^="agora-"] .stage-count { background:var(--accent-soft); border-color:var(--line); color:var(--accent); }
+:root[data-theme^="agora-"] .tag-live { background:var(--accent-soft); color:var(--accent); }
+:root[data-theme^="agora-"] .tag-demo { background:var(--surface-soft); color:var(--muted); }
+:root[data-theme^="agora-"] .project-card:hover,:root[data-theme^="agora-"] .project-card.chosen { border-color:var(--accent); box-shadow:var(--shadow); }
+:root[data-theme^="agora-"] .new-project-card { background:linear-gradient(135deg,var(--accent-soft),var(--surface-soft)); border-color:var(--line); color:var(--ink); }
+:root[data-theme^="agora-"] .new-project-card:hover { background:var(--accent-soft); }
+:root[data-theme^="agora-"] .new-project-card > span:nth-last-child(2) { color:var(--muted); }
+:root[data-theme^="agora-"] .heat-0 { background:var(--surface-soft); }
+:root[data-theme^="agora-"] .heat-1 { background:color-mix(in srgb,var(--accent) 22%,var(--surface)); }
+:root[data-theme^="agora-"] .heat-2 { background:color-mix(in srgb,var(--accent) 42%,var(--surface)); }
+:root[data-theme^="agora-"] .heat-3 { background:color-mix(in srgb,var(--accent) 66%,var(--surface)); }
+:root[data-theme^="agora-"] .heat-4 { background:var(--accent); }
+:root[data-theme^="agora-"] .signal-ring { background:conic-gradient(var(--accent) calc(var(--signal) * 1%),var(--accent-soft) 0); }
+:root[data-theme^="agora-"] .quote-band { background:var(--surface-soft); border-color:var(--line); }
+:root[data-theme^="agora-"] .quote-mark { color:var(--accent); }
+:root[data-theme^="agora-"] .quote-band p { color:var(--ink); }
+:root[data-theme^="agora-"] .quote-band p em { color:var(--accent); }
+:root[data-theme^="agora-"] .quote-caption { color:var(--muted); }
+:root[data-theme^="agora-"] .search-field:focus-within { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent); }
+:root[data-theme^="agora-"] .timeline-events { border-color:var(--line); }
+:root[data-theme^="agora-"] .timeline-node { background:var(--accent); box-shadow:0 0 0 1px var(--accent); }
+:root[data-theme^="agora-"] .folder-tile > span,:root[data-theme^="agora-"] .file-row svg { color:var(--muted); }
+:root[data-theme^="agora-"] .intent-card { background:linear-gradient(135deg,var(--accent-soft),var(--surface-soft)); border-color:var(--line); }
+:root[data-theme^="agora-"] .intent-card::after { color:color-mix(in srgb,var(--accent) 9%,transparent); }
+:root[data-theme^="agora-"] .intent-card p { color:var(--muted); }
+:root[data-theme^="agora-"] .gift-preview,:root[data-theme^="agora-"] .handover-intro,:root[data-theme^="agora-"] .aside-action { background:var(--accent-soft); border-color:var(--line); color:var(--ink); }
+:root[data-theme^="agora-"] .gift-preview p,:root[data-theme^="agora-"] .handover-intro p { color:var(--muted); }
+:root[data-theme^="agora-"] .gift-preview .text-link,:root[data-theme^="agora-"] .included-list svg { color:var(--accent); }
+:root[data-theme^="agora-"] .aside-action > span { background:var(--surface); color:var(--accent); }
+:root[data-theme^="agora-"] .vault-hero { background:linear-gradient(110deg,var(--accent-soft),var(--surface-soft)); border-color:var(--line); }
+:root[data-theme^="agora-"] .vault-envelope,:root[data-theme^="agora-"] .capsule-spark { color:var(--accent); }
+:root[data-theme^="agora-"] .vault-orbit { border-color:var(--line); }
+:root[data-theme^="agora-"] .locked-message { background:var(--surface-soft); }
+:root[data-theme^="agora-"] .letter-reading-body { color:var(--ink); }
+:root[data-theme^="agora-"] .close-button { background:var(--accent-soft); color:var(--ink); }
+:root[data-theme^="agora-"] .toggle { background:var(--border); }
+:root[data-theme^="agora-"] .toggle:checked { background:var(--accent); }
+:root[data-theme^="agora-"] .settings-card>p,:root[data-theme^="agora-"] .hint,:root[data-theme^="agora-"] .settings-footnote { color:var(--muted); }
+:root[data-theme^="agora-"] .empty-symbol,:root[data-theme^="agora-"] .modal-kicker { color:var(--accent); }
+:root[data-theme^="agora-"] .modal input:focus,:root[data-theme^="agora-"] .modal textarea:focus { border-color:var(--accent); box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 14%,transparent); }
+:root[data-theme^="agora-"] .toast { background:var(--brand-deep); box-shadow:0 12px 33px color-mix(in srgb,var(--brand-deep) 24%,transparent); }
+:root[data-theme^="agora-"] .home-head h1 em,:root[data-theme^="agora-"] .handwritten { color:var(--accent); }
+:root[data-theme^="agora-"] .kanban-column { background:var(--surface-soft); border-color:var(--line); }
+:root[data-theme^="agora-"] .select-wrap select { background-image:linear-gradient(45deg,transparent 50%,var(--accent) 50%),linear-gradient(135deg,var(--accent) 50%,transparent 50%); }
+:root[data-theme^="agora-"] .file-list { scrollbar-color:var(--border) transparent; }
+:root[data-theme^="agora-"] .note-field textarea:focus { outline-color:var(--accent); }
+:root[data-theme^="agora-"] ::selection { background:var(--accent-soft); color:var(--ink); }

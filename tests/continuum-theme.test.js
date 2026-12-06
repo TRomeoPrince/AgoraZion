@@ -43,7 +43,14 @@ test("CONTINUUM applies the exact Echo palette and typography tokens", () => {
     fontBody: '"DM Sans",system-ui,sans-serif',
     fontHeadline: 'Georgia,"Times New Roman",serif',
     colorScheme: "light",
-    hero: { brandDeep: "#1c2943", brandMid: "#28354a", heroMuted: "#e4d4bf" }
+    hero: {
+      brandDeep: "#182134",
+      brandMid: "#222e46",
+      brandEnd: "#1b2944",
+      brandGlow: "#8baa9a",
+      heroMuted: "#bac4cf",
+      heroAccent: "#cde4b3"
+    }
   };
 
   assert.equal(applyEchoTheme(root, "little-universe-light", tokens), true);
@@ -51,7 +58,11 @@ test("CONTINUUM applies the exact Echo palette and typography tokens", () => {
   assert.equal(root.style.getPropertyValue("--bg"), "#faf8f3");
   assert.equal(root.style.getPropertyValue("--accent"), "#ad7844");
   assert.equal(root.style.getPropertyValue("--headline"), 'Georgia,"Times New Roman",serif');
-  assert.equal(root.style.getPropertyValue("--brand-deep"), "#1c2943");
+  assert.equal(root.style.getPropertyValue("--brand-deep"), "#182134");
+  assert.equal(root.style.getPropertyValue("--brand-mid"), "#222e46");
+  assert.equal(root.style.getPropertyValue("--brand-end"), "#1b2944");
+  assert.equal(root.style.getPropertyValue("--brand-glow"), "#8baa9a");
+  assert.equal(root.style.getPropertyValue("--hero-accent"), "#cde4b3");
   assert.equal(root.style.colorScheme, "light");
 });
 
@@ -66,4 +77,13 @@ test("invalid theme values and unsafe CSS tokens are rejected", () => {
   }), true);
   assert.equal(root.style.getPropertyValue("--bg"), "");
   assert.equal(root.style.getPropertyValue("--accent"), "#aabbcc");
+});
+
+test("unsafe hero CSS tokens are rejected", () => {
+  const root = makeRoot();
+  applyEchoTheme(root, "light", {
+    hero: { brandDeep: "url(https://bad.example/x)", brandMid: "#222e46", brandEnd: "#1b2944" }
+  });
+  assert.equal(root.style.getPropertyValue("--brand-deep"), "");
+  assert.equal(root.style.getPropertyValue("--brand-mid"), "#222e46");
 });
