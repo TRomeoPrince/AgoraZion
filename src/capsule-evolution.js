@@ -95,11 +95,9 @@ function mountEvolution() {
   const project = selectedProject(archive);
   if (!project) return;
   const capsules = [...(project.capsules || [])].sort((a,b) => new Date(a.createdAt) - new Date(b.createdAt));
-  section.querySelectorAll(".capsule-card").forEach(card => {
+  [...section.querySelectorAll(".capsule-card")].forEach((card, index) => {
     if (card.querySelector("[data-capsule-restore]")) return;
-    const title = card.querySelector("h3")?.textContent || "";
-    const capsule = capsules.find(item => item.title === title &&
-      dateOnly(item.createdAt) === card.querySelector(".capsule-top span:last-child")?.textContent);
+    const capsule = [...capsules].reverse()[index];
     if (!capsule) return;
     const button = document.createElement("button");
     button.type = "button";
@@ -149,7 +147,12 @@ document.addEventListener("click", event => {
       'Restore the personal notes from "' + capsule.title + '"? Your current notes will first be preserved in a new safety capsule. GitHub code and repository state will not change.'
     );
     if (!confirmed) return;
-    const currentNotes = { ...(project.notes || {}) };
+    const currentNotes = {
+      vision: $("note-vision")?.value ?? project.notes?.vision ?? "",
+      decisions: $("note-decisions")?.value ?? project.notes?.decisions ?? "",
+      next: $("note-next")?.value ?? project.notes?.next ?? "",
+      risks: $("note-risks")?.value ?? project.notes?.risks ?? ""
+    };
     project.capsules.unshift({
       id: "capsule-safety-" + Date.now(),
       title: "Safety copy before restoring " + capsule.title,
