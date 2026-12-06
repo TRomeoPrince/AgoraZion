@@ -12,7 +12,39 @@ import { renderVault } from './pages/vault.js';
 import { buildPrompt, renderCouncil } from './pages/council.js';
 import { renderCapsule } from './pages/capsule.js';
 import { renderSettings } from './pages/settings.js';
-import '../../src/workspace-bridge.js';
+import { embedded } from '../../src/workspace-bridge.js';
+
+const AGORA_THEME_NAMES = new Set([
+  'light', 'dark', 'continuum-light', 'continuum-dark',
+  'little-universe-light', 'little-universe-dark'
+]);
+function applyAgoraAppearance(theme = window.__agoraTheme, tokens = window.__agoraThemeTokens) {
+  if (!embedded || !AGORA_THEME_NAMES.has(theme)) return;
+  const root = document.documentElement;
+  root.dataset.agoraTheme = theme;
+  root.dataset.theme = theme.endsWith('dark') || theme === 'dark' ? 'dark' : 'light';
+  if (!tokens || typeof tokens !== 'object') return;
+  const vars = {
+    '--bg': tokens.canvas, '--sidebar': tokens.nav || tokens.surface,
+    '--panel': tokens.surface, '--panel-2': tokens.surfaceSoft,
+    '--panel-hover': tokens.navActive || tokens.surfaceSoft,
+    '--text': tokens.ink, '--heading': tokens.ink,
+    '--muted': tokens.muted, '--faint': tokens.softInk || tokens.muted,
+    '--border': tokens.border, '--line': tokens.border,
+    '--accent': tokens.accent, '--accent-2': tokens.accentHover || tokens.accent,
+    '--primary-text': tokens.colorScheme === 'dark' ? '#10131d' : '#ffffff',
+    '--shadow': tokens.shadow, '--input': tokens.surfaceSoft,
+    '--topbar': tokens.nav, '--soft': tokens.accentSoft || tokens.surfaceSoft,
+    '--agora-font-body': tokens.fontBody, '--agora-font-headline': tokens.fontHeadline,
+    '--agora-hero-deep': tokens.hero?.brandDeep, '--agora-hero-mid': tokens.hero?.brandMid,
+    '--agora-hero-end': tokens.hero?.brandEnd, '--agora-hero-glow': tokens.hero?.brandGlow,
+    '--agora-hero-muted': tokens.hero?.heroMuted, '--agora-hero-accent': tokens.hero?.heroAccent
+  };
+  for (const [name, value] of Object.entries(vars)) {
+    if (typeof value === 'string' && value.trim()) root.style.setProperty(name, value);
+  }
+  root.style.colorScheme = tokens.colorScheme === 'dark' ? 'dark' : 'light';
+}
 
 const root = document.getElementById('app');
 let data = loadData();
@@ -46,7 +78,8 @@ function render() {
   const dialog = renderDialog(data, ui.modal);
   ui.modalContent = dialog?.content || '';
   ui.modalTitle = dialog?.title || '';
-  document.documentElement.setAttribute('data-theme', embedded && window.__agoraTheme ? (/dark$/.test(window.__agoraTheme) ? 'dark' : 'light') : data.settings.theme);
+  if (embedded && window.__agoraTheme) applyAgoraAppearance();
+  else document.documentElement.setAttribute('data-theme', data.settings.theme);
   document.title = (NAV.find(function (p) { return p.key === ui.page; })?.label || 'Overview') + ' · PRINCE OS';
   root.innerHTML = renderShell(data, ui, currentView());
   document.body.classList.toggle('dialog-open', Boolean(ui.modal || ui.commandOpen));
