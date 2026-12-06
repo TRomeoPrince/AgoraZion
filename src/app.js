@@ -95,7 +95,10 @@ function render() {
       canvas.setSelected(selectedProject);
     }
   }
-  if (node && route === 'universe') canvas = new UniverseCanvas(node, filteredProjects(), { onSelect: openProject, onTransform: saveProjectTransform, reducedMotion: state.profile.reducedMotion });
+  if (node && route === 'universe') {
+    canvas = new UniverseCanvas(node, filteredProjects(), { onSelect: openProject, onTransform: saveProjectTransform, reducedMotion: state.profile.reducedMotion });
+    if (selectedProject && filteredProjects().some(project => project.id === selectedProject)) canvas.setSelected(selectedProject);
+  }
 }
 function renderEngineering() {
   return `
