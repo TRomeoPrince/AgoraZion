@@ -120,12 +120,12 @@ export class UniverseCanvas {
     this.pointers = new Map();
     this.gestureMoved = false;
     this.hovered = null;
-    this.stars = Array.from({ length: compact ? 260 : 720 }, (_, index) => ({
+    this.stars = Array.from({ length: compact ? 620 : 1800 }, (_, index) => ({
       x: ((((Math.sin(index * 127.1 + 2) * 43758.5453) % 1) + 1) % 1 - 0.5) * 2.5,
       y: ((((Math.sin(index * 93.7 + 5) * 23421.631) % 1) + 1) % 1 - 0.5) * 2.1,
       z: ((((Math.sin(index * 71.3 + 9) * 19283.174) % 1) + 1) % 1 - 0.5) * 2.4,
-      r: index % 37 === 0 ? 1.8 : index % 9 === 0 ? 1.12 : 0.42 + (index % 4) * 0.12,
-      alpha: index % 37 === 0 ? 0.52 : 0.13 + (index % 7) * 0.045,
+      r: index % 53 === 0 ? 2.0 : index % 11 === 0 ? 1.18 : 0.38 + (index % 5) * 0.105,
+      alpha: index % 53 === 0 ? 0.62 : 0.10 + (index % 9) * 0.043,
       hue: index % 13 === 0 ? 205 : index % 17 === 0 ? 42 : 0,
     }));
 
