@@ -345,7 +345,6 @@ function render() {
   else document.documentElement.setAttribute("data-theme", state.theme);
   el("crumb").textContent = ({ overview: "Overview", projects: "Projects", timeline: "Timeline", architecture: "Architecture", vault: "Time capsule", handover: "AI handover" })[currentView];
   el("themeButton").textContent = state.theme === "light" ? "☾" : "☀";
-  const embedded = new URLSearchParams(location.search).has("embed");
   el("themeButton").hidden = embedded;
   el("themeButton").setAttribute("aria-hidden", String(embedded));
   el("themeButton").setAttribute("aria-label", state.theme === "light" ? "Switch to dark mode" : "Switch to light mode");
