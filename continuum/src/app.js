@@ -334,7 +334,8 @@ function render() {
   if (focused && ["text", "search"].includes(focused.type)) {
     try { focusStart = focused.selectionStart; } catch { /* irrelevant */ }
   }
-  const embeddedTheme = new URLSearchParams(location.search).has("embed") ? window.__agoraTheme : null;\n  document.documentElement.setAttribute("data-theme", embeddedTheme ? "agora-" + embeddedTheme : state.theme);
+  const embeddedTheme = new URLSearchParams(location.search).has("embed") ? window.__agoraTheme : null;
+  document.documentElement.setAttribute("data-theme", embeddedTheme ? "agora-" + embeddedTheme : state.theme);
   el("crumb").textContent = ({ overview: "Overview", projects: "Projects", timeline: "Timeline", architecture: "Architecture", vault: "Time capsule", handover: "AI handover" })[currentView];
   el("themeButton").textContent = state.theme === "light" ? "☾" : "☀";
   const embedded = new URLSearchParams(location.search).has("embed");
@@ -542,6 +543,7 @@ window.addEventListener("message", event => {
   if (event.origin !== location.origin || event.source !== window.parent || event.data?.type !== "agora:theme") return;
   const allowed = ["light", "dark", "continuum-light", "continuum-dark", "little-universe-light", "little-universe-dark"];
   if (!allowed.includes(event.data.theme)) return;
-  window.__agoraTheme = event.data.theme;\n  render();
+  window.__agoraTheme = event.data.theme;
+  render();
 });
 render();
