@@ -29,7 +29,7 @@ test('initial landing contains the full dashboard and personal hero',()=>{
   assert.match(page(),/Projects in orbit/);
 });
 test('renders every app view without runtime errors',()=>{
- for(const [route,text] of [['universe','Your constellation'],['little-universe','Your friendship, among the stars.'],['lumen','Your memories, among the stars.'],['timeline','The story so far'],['lab','Where “what if” lives'],['vault','Words that outlast today'],['settings','Take your world with you']]){
+ for(const [route,text] of [['universe','Your constellation'],['tools','Everything,'],['little-universe','Your friendship, among the stars.'],['lumen','Your memories, among the stars.'],['timeline','The story so far'],['lab','Where “what if” lives'],['vault','Words that outlast today'],['settings','Take your world with you']]){
    nav(route);assert.ok(page().includes(text),`Missing ${route} content`);
  }
 });
@@ -67,4 +67,17 @@ test('Little Universe Daylight and Midnight are independent selectable Echo them
  assert.match(page(),/Little Universe Midnight/);
  click('set-theme',null,{theme:'little-universe-light'});
  assert.equal(document.documentElement.dataset.theme,'little-universe-light');
+});
+
+test('Toolbox links Glowkeep and accepts new external tools',()=>{
+ nav('tools');
+ assert.match(page(),/Glowkeep/);
+ assert.match(page(),/random3\/settings\/pages/);
+ assert.match(page(),/LUMEN · Keepsakes/);
+ assert.match(page(),/CONTINUUM/);
+ click('new-tool');
+ assert.ok(getNode('#editor-modal').open);
+ submit('tool-form',{id:'',name:'Study Desk',category:'Learning',icon:'✦',description:'A personal learning dashboard',launchUrl:'https://example.com/study',sourceUrl:''});
+ assert.match(page(),/Study Desk/);
+ assert.match(page(),/https:\/\/example.com\/study/);
 });
