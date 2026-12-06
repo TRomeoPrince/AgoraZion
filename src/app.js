@@ -3,6 +3,7 @@ import { loadState, normalizeState, persistState, todayISO, uniqueId, isUnlocked
 import { e, shortDate, niceDate, tag, status, external, emptyState, sectionTop } from './ui.js';
 import { UniverseCanvas, SHARED_UNIVERSE_VIEW } from './universe.js';
 import { renderConnectPage, loadConnectPage, handleConnectAction, finishConnectOAuth, updateConnectRepoSearch } from './connect.js';
+import './workspace-bridge.js';
 
 let state = loadState();
 let canvas = null;
@@ -56,16 +57,12 @@ function theme() {
   document.querySelector('meta[name="theme-color"]').content = colors[selected] || colors.light;
 }
 function syncEmbeddedTheme() {
-  const frame = document.querySelector('#engineering-frame');
-  if (!frame) return;
-  const send = () => {
-    frame.contentWindow?.postMessage({ type: 'agora:theme', theme: state.profile.theme }, location.origin);
-  };
-  if (frame.dataset.themeSync !== 'true') {
-    frame.addEventListener('load', send);
-    frame.dataset.themeSync = 'true';
-  }
-  send();
+  const frames = [...document.querySelectorAll('iframe[data-module], #engineering-frame')];
+  frames.forEach(frame => {
+    const send = () => frame.contentWindow?.postMessage({ type: 'agora:theme', theme: state.profile.theme }, location.origin);
+    if (frame.dataset.themeSync !== 'true') { frame.addEventListener('load', send); frame.dataset.themeSync = 'true'; }
+    send();
+  });
 }
 function destroyCanvas() { if (canvas) { canvas.destroy(); canvas = null; } }
 function render() {
@@ -572,10 +569,14 @@ function handleChange(event){
 function handleInput(event) {if(event.target.id==='universe-search'){universeSearch=event.target.value;updateUniverseSearch();}if(event.target.id==='tool-search'){toolSearch=event.target.value;updateToolDirectory();}if(event.target.id==='connect-repo-search'){updateConnectRepoSearch(main,event.target.value);}}
 function init(){
  window.addEventListener('message',event=>{
-  const frame=document.querySelector('iframe[data-module="lumen"]');
-  if(!frame||event.origin!==location.origin||event.source!==frame.contentWindow||event.data?.type!=='echo:lumen-resize')return;
-  const height=Number(event.data.height);
-  if(Number.isFinite(height))frame.style.height=`${Math.min(8000,Math.max(900,Math.ceil(height)))}px`;
+  if(event.origin!==location.origin)return;
+  const frame=[...document.querySelectorAll('iframe[data-module], #engineering-frame')].find(item=>item.contentWindow===event.source);
+  if(!frame)return;
+  if(event.data?.type==='echo:lumen-resize'){
+   const height=Number(event.data.height);
+   if(Number.isFinite(height))frame.style.height=`${Math.min(8000,Math.max(900,Math.ceil(height)))}px`;
+  }
+  if(event.data?.type==='agora:workspace-ready')frame.dataset.workspaceReady='true';
  });
  theme();
  if(!location.hash)history.replaceState(null,'','#/home');
