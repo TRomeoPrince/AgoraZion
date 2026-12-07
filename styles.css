@@ -1153,3 +1153,12 @@ main.princeai-immersive .view-enter {
 
 .orbital-galaxy .galaxy-orbit.is-manual .galaxy-planet-counter{animation-play-state:paused!important}
 .orbital-galaxy .galaxy-orbit{touch-action:none}
+
+/* Overview uses the same perspective canvas engine as The Universe */
+.orbital-galaxy-3d{background:radial-gradient(ellipse at 50% 50%,rgba(212,175,55,.07),transparent 38%),radial-gradient(ellipse at 18% 20%,rgba(49,46,129,.14),transparent 42%),radial-gradient(ellipse at 82% 76%,rgba(15,118,110,.09),transparent 45%),#04070f}
+.galaxy-canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+.galaxy-canvas:active{cursor:grabbing}
+.galaxy-canvas:focus-visible{outline:2px solid rgba(212,175,55,.7);outline-offset:-4px}
+.orbital-galaxy-3d .galaxy-controls{z-index:5}
+.galaxy-speed-readout{min-width:28px;text-align:center;color:#f4d987;font:600 11px 'DM Sans',sans-serif}
+.orbital-galaxy-3d .galaxy-drag-hint{z-index:4}
