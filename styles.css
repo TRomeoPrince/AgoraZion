@@ -1150,3 +1150,6 @@ main.princeai-immersive .view-enter {
 .galaxy-drag-hint{position:absolute;z-index:4;bottom:30px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.02em;color:rgba(207,218,233,.58);white-space:nowrap;pointer-events:none}
 @media(max-width:700px){.galaxy-controls{top:8px;left:8px;gap:2px;padding:4px}.galaxy-controls button{height:28px;min-width:28px;padding:0 6px}.galaxy-controls button span{display:none}.galaxy-drag-hint{bottom:25px;font-size:8px;max-width:90%;white-space:normal;text-align:center}}
 @media(prefers-reduced-motion:reduce){.galaxy-system{transition:none}}
+
+.orbital-galaxy .galaxy-orbit.is-manual .galaxy-planet-counter{animation-play-state:paused!important}
+.orbital-galaxy .galaxy-orbit{touch-action:none}
