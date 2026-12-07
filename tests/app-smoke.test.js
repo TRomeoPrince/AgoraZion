@@ -279,3 +279,27 @@ test('Toolbox links Glowkeep and accepts new external tools',()=>{
  assert.match(page(),/Study Desk/);
  assert.match(page(),/https:\/\/example.com\/study/);
 });
+
+
+test('Overview mobile shell hides desktop sidebar below 1024px and retains bottom navigation',()=>{
+ const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+ const styles=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
+ assert.match(styles,/@media\(max-width:1023px\)[\s\S]*?\.sidebar\{display:none!important\}/);
+ assert.match(styles,/\.app-shell\{grid-template-columns:minmax\(0,1fr\)!important\}/);
+ assert.match(styles,/\.mobile-nav\{display:flex!important/);
+ assert.match(styles,/main\{margin-left:0!important;padding-left:20px!important;padding-right:20px!important\}/);
+ assert.match(html,/>✳︎<small>Little Universe<\/small>/);
+ assert.match(html,/>✳︎<small>Idea Lab<\/small>/);
+});
+test('Overview receives its own cosmic surface and engineered galaxy frame',()=>{
+ const app=readFileSync(new URL('../src/app.js',import.meta.url),'utf8');
+ const styles=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
+ const universe=readFileSync(new URL('../src/universe.js',import.meta.url),'utf8');
+ assert.match(app,/overview-active', route === 'home'/);
+ assert.match(app,/GALAXY NAVIGATION/);
+ assert.match(styles,/background:#0B1120/);
+ assert.match(styles,/rgba\(212,175,55,\.18\)/);
+ assert.match(universe,/this\.w<640\?\.78:1/);
+ assert.match(universe,/shortLabels/);
+ assert.match(universe,/rgba\(5, 8, 17, 0\.72\)/);
+});
