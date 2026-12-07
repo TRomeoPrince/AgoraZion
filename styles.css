@@ -1176,9 +1176,9 @@ main.princeai-immersive .view-enter {
 .workspace:has(.overview-immersive) .topbar{background:#0B1120;border-color:rgba(148,163,184,.16);color:#F8FAFC}
 .workspace:has(.overview-immersive) .topbar-breadcrumb{color:#94A3B8}
 .workspace:has(.overview-immersive) .topbar-breadcrumb strong{color:#F8FAFC}
-main.overview-immersive .breadcrumb-slash{color:#64748B}
+ .workspace:has(.overview-immersive) .breadcrumb-slash{color:#64748B}
 .workspace:has(.overview-immersive) .topbar-date{color:#94A3B8}
-main.overview-immersive .avatar{background:rgba(212,175,55,.14);color:#D4AF37;border:1px solid rgba(212,175,55,.28)}
+ .workspace:has(.overview-immersive) .avatar{background:rgba(212,175,55,.14);color:#D4AF37;border:1px solid rgba(212,175,55,.28)}
 main.overview-immersive{max-width:none;background:#0B1120;color:#F8FAFC;padding-top:clamp(24px,3vw,42px);padding-bottom:96px}
 main.overview-immersive .command-centre-home{width:min(100%,1480px);padding:0 clamp(20px,3.4vw,52px) 34px}
 main.overview-immersive .command-centre-hero{max-width:820px;margin-bottom:25px}
