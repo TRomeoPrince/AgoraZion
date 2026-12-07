@@ -1169,3 +1169,61 @@ main.princeai-immersive .view-enter {
 /* Shared deep-space identity for both the Overview solar system and Universe constellation. */
 .orbital-galaxy,.orbital-galaxy-3d{background:#03050a!important;}
 .orbital-galaxy-3d{background:radial-gradient(ellipse at 50% 46%,rgba(212,175,55,.055),transparent 32%),radial-gradient(ellipse at 18% 20%,rgba(49,46,129,.14),transparent 44%),radial-gradient(ellipse at 82% 76%,rgba(15,118,110,.075),transparent 46%),#03050a!important;}
+
+
+/* Overview: a complete, mobile-first cosmic workspace surface. */
+body.overview-active{background:#0B1120;color:#F8FAFC}
+.overview-active .topbar{background:#0B1120;border-color:rgba(148,163,184,.16);color:#F8FAFC}
+.overview-active .topbar-breadcrumb{color:#94A3B8}
+.overview-active .topbar-breadcrumb strong{color:#F8FAFC}
+.overview-active .breadcrumb-slash{color:#64748B}
+.overview-active .topbar-date{color:#94A3B8}
+.overview-active .avatar{background:rgba(212,175,55,.14);color:#D4AF37;border:1px solid rgba(212,175,55,.28)}
+.overview-active main{max-width:none;background:#0B1120;color:#F8FAFC;padding-top:clamp(24px,3vw,42px);padding-bottom:96px}
+.overview-active .command-centre-home{width:min(100%,1480px);padding:0 clamp(20px,3.4vw,52px) 34px}
+.overview-active .command-centre-hero{max-width:820px;margin-bottom:25px}
+.overview-active .command-centre-hero .eyebrow{color:#D4AF37}
+.overview-active .command-centre-hero h1{font:500 clamp(37px,5vw,62px)/1.08 Georgia,'Times New Roman',serif;letter-spacing:-.035em;color:#F8FAFC}
+.overview-active .command-centre-hero h1 em{color:#D4AF37}
+.overview-active .command-centre-hero p{color:#94A3B8;font-size:14px}
+.overview-active .orbital-galaxy-3d{height:clamp(390px,48vw,570px);margin:0 0 22px;border:1px solid rgba(212,175,55,.18);border-radius:18px;box-shadow:0 20px 50px rgba(0,0,0,.5);background:radial-gradient(ellipse at 50% 46%,rgba(212,175,55,.055),transparent 32%),radial-gradient(ellipse at 18% 20%,rgba(49,46,129,.14),transparent 44%),radial-gradient(ellipse at 82% 76%,rgba(15,118,110,.075),transparent 46%),#03050a!important}
+.overview-active .galaxy-frame-header{position:absolute;z-index:5;inset:0 0 auto;height:42px;display:flex;align-items:center;gap:9px;padding:0 18px;border-bottom:1px solid rgba(212,175,55,.13);background:linear-gradient(90deg,rgba(11,17,32,.96),rgba(11,17,32,.68));color:#D4AF37;font:700 9px/1 'DM Sans',sans-serif;letter-spacing:.16em;pointer-events:none}
+.overview-active .galaxy-frame-header span+span{color:#94A3B8;font-weight:500}
+.overview-active .galaxy-canvas{top:42px;height:calc(100% - 42px)}
+.overview-active .galaxy-drag-hint{bottom:27px;color:rgba(203,213,225,.72);font-size:9px}
+.overview-active .galaxy-caption{bottom:10px}
+.overview-active .command-centre-status{background:#111C30;border:1px solid rgba(212,175,55,.15);color:#F8FAFC;box-shadow:0 12px 35px rgba(0,0,0,.22)}
+.overview-active .command-centre-storage{color:#CBD5E1}
+.overview-active .command-centre-galaxy-hint{color:#94A3B8;font-size:11px}
+.overview-active .command-centre-export{border:1px solid rgba(212,175,55,.34);border-radius:9px;background:rgba(212,175,55,.1);color:#E9D18A;padding:9px 13px;font-size:11px;font-weight:700}
+.overview-active .command-centre-export:hover{background:rgba(212,175,55,.18)}
+.overview-active .command-centre-status-dot{background:#D4AF37;box-shadow:0 0 0 3px rgba(212,175,55,.14)}
+.overview-active .mobile-nav{background:#0D1729;border-color:rgba(212,175,55,.2);box-shadow:0 -10px 24px rgba(0,0,0,.3)}
+.overview-active .mobile-nav a{color:#94A3B8}
+.overview-active .mobile-nav a.active{background:rgba(212,175,55,.13);color:#F8FAFC}
+@media(max-width:1023px){
+  .app-shell{grid-template-columns:minmax(0,1fr)!important}
+  .sidebar{display:none!important}
+  .workspace{min-width:0;width:100%}
+  main{margin-left:0!important;padding-left:20px!important;padding-right:20px!important}
+  .mobile-nav{display:flex!important;align-items:stretch;gap:3px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:7px 8px max(6px,env(safe-area-inset-bottom))}
+  .mobile-nav::-webkit-scrollbar{display:none}
+  .mobile-nav a{flex:0 0 66px;min-width:0;min-height:46px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:19px;line-height:1.1}
+  .mobile-nav small{font-size:8px;white-space:nowrap}
+  .overview-active main{padding-left:0!important;padding-right:0!important}
+  .overview-active .command-centre-home{padding-left:20px;padding-right:20px}
+}
+@media(min-width:1024px){.mobile-nav{display:none!important}}
+@media(max-width:639px){
+  .overview-active main{padding-top:20px}
+  .overview-active .command-centre-home{padding-left:20px;padding-right:20px}
+  .overview-active .command-centre-hero{margin-bottom:20px}
+  .overview-active .command-centre-hero h1{font-size:clamp(35px,10vw,43px)}
+  .overview-active .command-centre-hero p{font-size:12px;line-height:1.7}
+  .overview-active .orbital-galaxy-3d{height:390px;border-radius:14px}
+  .overview-active .galaxy-frame-header{height:38px;padding:0 12px;font-size:8px;letter-spacing:.11em}
+  .overview-active .galaxy-canvas{top:38px;height:calc(100% - 38px)}
+  .overview-active .galaxy-drag-hint{bottom:25px;font-size:8px;max-width:90%;white-space:normal;text-align:center}
+  .overview-active .command-centre-status{align-items:flex-start;padding:15px}
+  .overview-active .command-centre-quicklinks{gap:12px}
+}
