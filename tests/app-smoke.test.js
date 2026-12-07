@@ -108,6 +108,18 @@ test('direct hash loading renders the requested initial route before any navigat
   assert.match(page(),/Bring the work/);
   assert.equal(document.title,'Founder OS — Agora Zion');
 });
+test('Overview includes an accessible immersive orbital galaxy above the workspace directory',()=>{
+  nav('home');
+  const html=page();
+  assert.ok(html.indexOf('orbital-galaxy')<html.indexOf('command-centre-workspaces'));
+  assert.match(html,/galaxy-starfield/);
+  assert.equal((html.match(/class="galaxy-star /g)||[]).length,224);
+  for(const [name,route] of [['Founder OS','prince-os'],['Engineering Memory','engineering'],['LUMEN · Keepsakes','lumen'],['Little Universe','little-universe'],['Idea Laboratory','lab'],['Time Machine','timeline'],['Legacy Vault','vault']]){
+    assert.match(html,new RegExp('aria-label="Open '+name.replace(/[.*+?^${}()|[\]\\]/g,'\\test('initial landing contains the Command Centre workspace dashboard',()=>{')+'"'));
+    assert.ok(html.includes('#/'+route));
+  }
+  assert.match(html,/aria-label="Enter The Universe"/);
+});
 test('initial landing contains the Command Centre workspace dashboard',()=>{
   nav('home');
   assert.equal(document.title,'Overview — Agora Zion');
