@@ -183,7 +183,7 @@ export class UniverseCanvas {
 
   togglePaused(){this.paused=!this.paused;return this.paused}
   adjustSpeed(delta){this.speed=clamp(this.speed+delta,.25,2.5);return this.speed}
-  resetView(){this.yaw=-.48;this.pitch=.24;this.zoom=1;this.panX=0;this.panY=0;this.cameraTarget={x:0,y:0,z:0};this.zoomFocusId=null;this.entryTriggered=false;this.canvas.classList.remove('is-entering');this.speed=1;this.paused=false;this.t=0;this.velocity={yaw:0,pitch:0,panX:0,panY:0};this.render()}
+  resetView(){if(this.entryTimer){clearTimeout(this.entryTimer);this.entryTimer=0;}this.yaw=-.48;this.pitch=.24;this.zoom=1;this.panX=0;this.panY=0;this.cameraTarget={x:0,y:0,z:0};this.zoomFocusId=null;this.entryTriggered=false;this.canvas.classList.remove('is-entering');this.speed=1;this.paused=false;this.t=0;this.velocity={yaw:0,pitch:0,panX:0,panY:0};this.render()}
   setProjects(projects) {
     this.projects = projects;
     this.layout();
@@ -543,7 +543,7 @@ export class UniverseCanvas {
     if (!this.solarSystem) this.t += elapsed * 0.001;
     if (!this.paused && this.solarSystem) this.t += elapsed * .00035 * this.speed;
     if(this.solarSystem&&!this.drag){for(const node of this.nodes){const o=node.offset;if(!o)continue;const v=this.nodeDragVelocity.get(node.id)||{x:0,y:0,z:0};for(const axis of ['x','y','z']){v[axis]+=(-o[axis]*.018-v[axis]*.16);o[axis]+=v[axis];if(Math.abs(o[axis])<.025&&Math.abs(v[axis])<.025){o[axis]=0;v[axis]=0;}}this.nodeDragVelocity.set(node.id,v);}}
-    if(this.zoomFocusId){const target=this.nodes.find(node=>node.id===this.zoomFocusId);if(target){const ease=.14;this.cameraTarget.x+=(target.x-this.cameraTarget.x)*ease;this.cameraTarget.y+=(target.y-this.cameraTarget.y)*ease;this.cameraTarget.z+=(target.z-this.cameraTarget.z)*ease;if(this.zoom>6.2&&!this.entryTriggered){this.entryTriggered=true;this.canvas.classList.add('is-entering');const id=this.zoomFocusId;setTimeout(()=>this.onSelect?.(id),520);}}}
+    if(this.zoomFocusId){const target=this.nodes.find(node=>node.id===this.zoomFocusId);if(target){const ease=.14;this.cameraTarget.x+=(target.x-this.cameraTarget.x)*ease;this.cameraTarget.y+=(target.y-this.cameraTarget.y)*ease;this.cameraTarget.z+=(target.z-this.cameraTarget.z)*ease;if(this.zoom>6.2&&!this.entryTriggered){this.entryTriggered=true;this.canvas.classList.add('is-entering');const id=this.zoomFocusId;this.entryTimer=setTimeout(()=>{this.entryTimer=0;if(this.zoomFocusId===id&&this.zoom>6.2)this.onSelect?.(id);else{this.entryTriggered=false;this.canvas.classList.remove('is-entering');}},520);}}}else{const ease=.12;this.cameraTarget.x+=(0-this.cameraTarget.x)*ease;this.cameraTarget.y+=(0-this.cameraTarget.y)*ease;this.cameraTarget.z+=(0-this.cameraTarget.z)*ease;}
     if (this.solarSystem && !this.drag && !this.pinch && this.pointers.size===0) {
       this.yaw += this.velocity.yaw; this.pitch=clamp(this.pitch+this.velocity.pitch,-1.18,1.18);
       this.panX+=this.velocity.panX;this.panY+=this.velocity.panY;
@@ -685,8 +685,11 @@ export class UniverseCanvas {
 
   onWheel(event) {
     event.preventDefault();
+    const pointerTarget=this.hitTest(this.coords(event));
+    const targetId=pointerTarget?.id&&pointerTarget.id!=='universe'?pointerTarget.id:(this.hovered&&this.hovered!=='universe'?this.hovered:null);
+    if(event.deltaY<0&&targetId&&this.zoomFocusId!==targetId){this.zoomFocusId=targetId;this.entryTriggered=false;this.canvas.classList.remove('is-entering');if(this.entryTimer){clearTimeout(this.entryTimer);this.entryTimer=0;}}
     this.zoom = clamp(this.zoom * Math.exp(-event.deltaY * 0.001), 0.22, 9.5);
-    if(this.hovered&&this.hovered!=='universe'&&this.zoomFocusId!==this.hovered){this.zoomFocusId=this.hovered;this.entryTriggered=false;}if(this.zoom<=6.2){this.entryTriggered=false;this.canvas.classList.remove('is-entering');}
+    if(event.deltaY>0&&this.zoom<=6.2){this.zoomFocusId=null;this.entryTriggered=false;this.canvas.classList.remove('is-entering');if(this.entryTimer){clearTimeout(this.entryTimer);this.entryTimer=0;}}
     this.render();
   }
 
@@ -729,6 +732,7 @@ export class UniverseCanvas {
   }
 
   destroy() {
+    if(this.entryTimer)clearTimeout(this.entryTimer);
     cancelAnimationFrame(this.raf);
     this.raf = 0;
     this.observer.disconnect();
