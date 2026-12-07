@@ -778,3 +778,5 @@ main.princeai-immersive .view-enter {
   .sidebar-message { display:none; }
   .sidebar-bottom { padding-top:8px; padding-bottom:8px; }
 }
+
+@media(max-width:910px){.sidebar-bottom{display:none}}
