@@ -575,6 +575,7 @@ export class UniverseCanvas {
       const points = Array.from(this.pointers.values()).slice(0, 2);
       const distance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
       this.pinch = { distance: Math.max(1, distance), zoom: this.zoom };
+      if(this.solarSystem&&this.drag?.nodeId)this.zoomFocusId=this.drag.nodeId;
       this.drag = null;
       this.gestureMoved = true;
       return;
