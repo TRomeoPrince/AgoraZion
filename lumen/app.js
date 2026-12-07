@@ -332,6 +332,7 @@ function applyAgoraAppearance(theme, tokens = {}) {
   const input = tokens.input || {};
   const hero = tokens.hero || {};
   set('--page', tokens.canvas);
+  set('--page', tokens.canvas);
   set('--ink', tokens.ink);
   set('--ink-2', tokens.softInk || tokens.ink);
   set('--muted', tokens.muted);
