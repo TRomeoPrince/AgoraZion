@@ -780,3 +780,14 @@ main.princeai-immersive .view-enter {
 }
 
 @media(max-width:910px){.sidebar-bottom{display:none}}
+
+
+/* Agora Zion review: compact bottom rail and clear responsive navigation. */
+@media (max-height:640px) and (min-width:911px) {
+  .sidebar-message { display:none; }
+  .sidebar-bottom { padding-top:8px; padding-bottom:8px; }
+}
+.topbar-actions { gap:12px; }
+.avatar { width:28px; height:28px; flex:0 0 28px; display:inline-grid; place-items:center; }
+.local-tag { white-space:nowrap; }
+@media (min-width:1024px) { .mobile-nav { display:none !important; } }
