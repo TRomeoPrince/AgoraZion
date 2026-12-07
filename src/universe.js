@@ -623,7 +623,7 @@ export class UniverseCanvas {
               Object.assign(node, moved);
             } else {
               const moved = movePointInCameraPlane(node, dx, dy, this.yaw, this.pitch, screen.scale);
-              if(this.solarSystem){node.offset=node.offset||{x:0,y:0,z:0};node.offset.x+=moved.x-node.x;node.offset.y+=moved.y-node.y;node.offset.z+=moved.z-node.z;const velocity=this.nodeDragVelocity.get(node.id)||{x:0,y:0,z:0};velocity.x=dx/Math.max(.0001,screen.scale)*.035;velocity.y=dy/Math.max(.0001,screen.scale)*.035;this.nodeDragVelocity.set(node.id,velocity);}
+              if(this.solarSystem){node.offset=node.offset||{x:0,y:0,z:0};node.offset.x+=moved.x-node.x;node.offset.y+=moved.y-node.y;node.offset.z+=moved.z-node.z;const velocity=this.nodeDragVelocity.get(node.id)||{x:0,y:0,z:0};velocity.x=dx/Math.max(.0001,screen.scale)*.035;velocity.y=dy/Math.max(.0001,screen.scale)*.035;this.nodeDragVelocity.set(node.id,velocity);for(const neighbor of this.nodes){if(neighbor.id===node.id)continue;const dxn=node.offset.x-(neighbor.offset?.x||0),dyn=node.offset.y-(neighbor.offset?.y||0),dzn=node.offset.z-(neighbor.offset?.z||0);neighbor.offset=neighbor.offset||{x:0,y:0,z:0};const spring=this.nodeDragVelocity.get(neighbor.id)||{x:0,y:0,z:0};spring.x+=dxn*.0008;spring.y+=dyn*.0008;spring.z+=dzn*.0008;this.nodeDragVelocity.set(neighbor.id,spring);}}
               Object.assign(node, moved);
             }
           }
