@@ -112,6 +112,7 @@ export class UniverseCanvas {
     this.cameraTarget = {x:0,y:0,z:0};
     this.zoomFocusId = null;
     this.entryTriggered = false;
+    this.nodeDragVelocity = new Map();
     this.onSelect = onSelect;
     this.onTransform = onTransform;
     this.reducedMotion = reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -303,13 +304,12 @@ export class UniverseCanvas {
         centerY,
       );
       if (point.x < -4 || point.x > this.w + 4 || point.y < -4 || point.y > this.h + 4) continue;
-      const twinkle = this.reducedMotion ? 0 : Math.sin(this.t * 0.7 + star.x * 18 + star.z * 13) * 0.07;
+      const twinkle = this.reducedMotion ? 0 : Math.sin(this.t * (star.r>1.5?1.35:.7) + star.x * 18 + star.z * 13) * (star.r>1.5?.22:.085);
       const depthAlpha = clamp(0.8 + point.scale * 0.18, 0.55, 1.2);
       const tint = star.hue ? (star.hue === 205 ? '190,216,255' : '255,225,178') : '231,241,244';
-      c.fillStyle = 'rgba(' + tint + ',' + clamp((star.alpha + twinkle) * depthAlpha, 0.035, 0.72) + ')';
-      c.beginPath();
-      c.arc(point.x, point.y, Math.max(0.35, star.r * point.scale), 0, Math.PI * 2);
-      c.fill();
+      c.fillStyle = 'rgba(' + tint + ',' + clamp((star.alpha + twinkle) * depthAlpha, 0.035, 0.86) + ')';
+      c.beginPath();c.arc(point.x,point.y,Math.max(0.35,star.r*point.scale),0,Math.PI*2);c.fill();
+      if(star.r>1.5&&!this.reducedMotion){c.save();c.globalAlpha=clamp((star.alpha+twinkle)*.32,.05,.3);c.strokeStyle='rgba(255,245,220,.8)';c.lineWidth=.45;c.beginPath();c.moveTo(point.x-star.r*2,point.y);c.lineTo(point.x+star.r*2,point.y);c.moveTo(point.x,point.y-star.r*2);c.lineTo(point.x,point.y+star.r*2);c.stroke();c.restore();}
     }
   }
 
@@ -480,12 +480,15 @@ export class UniverseCanvas {
     });
 
     c.clearRect(0, 0, w, h);
-    const nebula = c.createRadialGradient(centerX * 0.72, centerY * 0.62, 0, centerX, centerY, smallest * 0.9);
-    nebula.addColorStop(0, 'rgba(91,119,157,.20)');
-    nebula.addColorStop(0.42, 'rgba(63,83,126,.12)');
-    nebula.addColorStop(1, 'rgba(8,15,29,0)');
-    c.fillStyle = nebula;
-    c.fillRect(0, 0, w, h);
+    c.fillStyle = '#03050a';c.fillRect(0,0,w,h);
+    const nebula = c.createRadialGradient(centerX * 0.72, centerY * 0.62, 0, centerX, centerY, smallest * 1.05);
+    nebula.addColorStop(0, 'rgba(49,46,129,.16)');
+    nebula.addColorStop(0.34, 'rgba(15,118,110,.075)');
+    nebula.addColorStop(0.62, 'rgba(212,175,55,.045)');
+    nebula.addColorStop(1, 'rgba(3,5,10,0)');
+    c.fillStyle = nebula;c.fillRect(0,0,w,h);
+    const cloud=c.createRadialGradient(centerX*1.25,centerY*.28,0,centerX*1.25,centerY*.28,smallest*.62);
+    cloud.addColorStop(0,'rgba(49,46,129,.10)');cloud.addColorStop(1,'rgba(3,5,10,0)');c.fillStyle=cloud;c.fillRect(0,0,w,h);
     this.drawStarField(smallest * 1.25, cameraDistance, focalLength, sceneCenterX, sceneCenterY);
 
     if(this.solarSystem){
@@ -539,6 +542,7 @@ export class UniverseCanvas {
     this.lastFrame = now;
     if (!this.solarSystem) this.t += elapsed * 0.001;
     if (!this.paused && this.solarSystem) this.t += elapsed * .00035 * this.speed;
+    if(this.solarSystem&&!this.drag){for(const node of this.nodes){const o=node.offset;if(!o)continue;const v=this.nodeDragVelocity.get(node.id)||{x:0,y:0,z:0};for(const axis of ['x','y','z']){v[axis]+=(-o[axis]*.018-v[axis]*.16);o[axis]+=v[axis];if(Math.abs(o[axis])<.025&&Math.abs(v[axis])<.025){o[axis]=0;v[axis]=0;}}this.nodeDragVelocity.set(node.id,v);}}
     if(this.solarSystem&&this.zoomFocusId){const target=this.nodes.find(node=>node.id===this.zoomFocusId);if(target){const ease=.14;this.cameraTarget.x+=(target.x-this.cameraTarget.x)*ease;this.cameraTarget.y+=(target.y-this.cameraTarget.y)*ease;this.cameraTarget.z+=(target.z-this.cameraTarget.z)*ease;if(this.zoom>6.2&&!this.entryTriggered){this.entryTriggered=true;this.canvas.classList.add('is-entering');const id=this.zoomFocusId;setTimeout(()=>this.onSelect?.(id),520);}}}
     if (this.solarSystem && !this.drag && !this.pinch && this.pointers.size===0) {
       this.yaw += this.velocity.yaw; this.pitch=clamp(this.pitch+this.velocity.pitch,-1.18,1.18);
@@ -582,7 +586,7 @@ export class UniverseCanvas {
     }
 
     const hit = this.hitTest(point);
-    this.drag = { start: point, last: point, moved: false, kind: hit ? (this.solarSystem ? (event.altKey ? 'move' : 'rotate') : 'move') : 'orbit', nodeId: hit?.id || null };
+    this.drag = { start: point, last: point, moved: false, kind: hit ? 'move' : 'orbit', nodeId: hit?.id || null };
   }
 
   onPointerMove(event) {
@@ -619,6 +623,7 @@ export class UniverseCanvas {
               Object.assign(node, moved);
             } else {
               const moved = movePointInCameraPlane(node, dx, dy, this.yaw, this.pitch, screen.scale);
+              if(this.solarSystem){node.offset=node.offset||{x:0,y:0,z:0};node.offset.x+=moved.x-node.x;node.offset.y+=moved.y-node.y;node.offset.z+=moved.z-node.z;const velocity=this.nodeDragVelocity.get(node.id)||{x:0,y:0,z:0};velocity.x=dx/Math.max(.0001,screen.scale)*.035;velocity.y=dy/Math.max(.0001,screen.scale)*.035;this.nodeDragVelocity.set(node.id,velocity);}
               Object.assign(node, moved);
             }
           }
@@ -650,7 +655,7 @@ export class UniverseCanvas {
     if (suppressClick) {
       if (drag?.moved && drag.kind === 'move') {
         const node = this.nodes.find(item => item.id === drag.nodeId);
-        if (node) this.commitTransform(node);
+        if (node && !this.solarSystem) this.commitTransform(node);
       }
       if (this.pointers.size === 0) this.gestureMoved = false;
       return;
@@ -673,7 +678,7 @@ export class UniverseCanvas {
     this.pinch = null;
     if (drag?.moved && (drag.kind === 'move' || drag.kind === 'rotate')) {
       const node = this.nodes.find(item => item.id === drag.nodeId);
-      if (node) this.commitTransform(node);
+      if (node && !this.solarSystem) this.commitTransform(node);
     }
     if (this.pointers.size === 0) this.gestureMoved = false;
   }
