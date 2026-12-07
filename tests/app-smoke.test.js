@@ -104,10 +104,12 @@ const page=()=>getNode('#main').innerHTML;
 const nav=route=>{location.hash='#/'+route;listeners['window:hashchange']();};
 const click=(action,id,extra={})=>listeners.click({target:{closest:()=>({dataset:{action,id,...extra}})}});
 const submit=(id,values)=>listeners.submit({target:{id,values},preventDefault(){}});
-test('initial landing contains the full dashboard and personal hero',()=>{
-  assert.match(page(),/Good to have you here/);
-  assert.match(page(),/GitHub pulse/);
-  assert.match(page(),/Projects in orbit/);
+test('initial landing contains the Command Centre workspace dashboard',()=>{
+  assert.match(page(),/COMMAND CENTRE · OVERVIEW/);
+  assert.match(page(),/Where builders/);
+  for(const label of ['Engineering Memory','Founder OS','Little Universe','LUMEN · Keepsakes','Idea Laboratory','Legacy Vault']) assert.ok(page().includes(label),`Missing workspace card: ${label}`);
+  for(const route of ['engineering','prince-os','little-universe','lumen','lab','vault','universe','timeline','connect']) assert.ok(page().includes(`#/${route}`),`Missing Command Centre route: ${route}`);
+  assert.match(page(),/Local-first storage active/);
 });
 test('renders every app view without runtime errors',()=>{
  for(const [route,text] of [['universe','Your constellation'],['tools','Everything,'],['connect','Connect your accounts'],['prince-os','Bring the work'],['prince-ai','PrinceAI is waiting on this device.'],['little-universe','Your friendship, among the stars.'],['lumen','Your memories, among the stars.'],['timeline','The story so far'],['lab','Where “what if” lives'],['vault','Words that outlast today'],['settings','Take your world with you']]){
@@ -115,7 +117,7 @@ test('renders every app view without runtime errors',()=>{
  }
 });
 test('PrinceAI / SENTINEL is embedded as a native Agora workspace',()=>{
- nav('home');
+ nav('tools');
  assert.match(page(),/PrinceAI \/ SENTINEL/);
  nav('prince-ai');
  assert.match(page(),/data-module="prince-ai"/);
