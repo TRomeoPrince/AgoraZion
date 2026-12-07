@@ -93,7 +93,7 @@ globalThis.getComputedStyle=node=>{
 };
 globalThis.window={addEventListener(name,handler){listeners['window:'+name]=handler;},
   matchMedia:()=>({matches:false}),scrollTo(){},confirm:()=>true};
-globalThis.location={hash:'#/home',search:'',hostname:'127.0.0.1',protocol:'http:',origin:'http://127.0.0.1:8001'};
+globalThis.location={hash:'#/prince-os',search:'',hostname:'127.0.0.1',protocol:'http:',origin:'http://127.0.0.1:8001'};
 globalThis.history={replaceState(){}};
 Object.defineProperty(globalThis,"navigator",{value:{},configurable:true});
 globalThis.localStorage={getItem:()=>null,setItem:()=>{}};
@@ -104,16 +104,26 @@ const page=()=>getNode('#main').innerHTML;
 const nav=route=>{location.hash='#/'+route;listeners['window:hashchange']();};
 const click=(action,id,extra={})=>listeners.click({target:{closest:()=>({dataset:{action,id,...extra}})}});
 const submit=(id,values)=>listeners.submit({target:{id,values},preventDefault(){}});
+test('direct hash loading renders the requested initial route before any navigation',()=>{
+  assert.match(page(),/Bring the work/);
+  assert.equal(document.title,'Founder OS — Agora Zion');
+});
 test('initial landing contains the Command Centre workspace dashboard',()=>{
+  nav('home');
+  assert.equal(document.title,'Overview — Agora Zion');
   assert.match(page(),/COMMAND CENTRE · OVERVIEW/);
   assert.match(page(),/Where builders/);
   for(const label of ['Engineering Memory','Founder OS','Little Universe','LUMEN · Keepsakes','Idea Laboratory','Legacy Vault']) assert.ok(page().includes(label),`Missing workspace card: ${label}`);
   for(const route of ['engineering','prince-os','little-universe','lumen','lab','vault','universe','timeline','connect']) assert.ok(page().includes(`#/${route}`),`Missing Command Centre route: ${route}`);
-  assert.match(page(),/Local-first storage active/);
+  assert.match(page(),/Active · Stored locally in browser/);
+  assert.match(page(),/data-action="export"/);
+  assert.match(page(),/href="#\/vault"/);
 });
-test('renders every app view without runtime errors',()=>{
- for(const [route,text] of [['universe','Your constellation'],['tools','Everything,'],['connect','Connect your accounts'],['prince-os','Bring the work'],['prince-ai','PrinceAI is waiting on this device.'],['little-universe','Your friendship, among the stars.'],['lumen','Your memories, among the stars.'],['timeline','The story so far'],['lab','Where “what if” lives'],['vault','Words that outlast today'],['settings','Take your world with you']]){
-   nav(route);assert.ok(page().includes(text),`Missing ${route} content`);
+test('renders every app view and updates the browser title for each route',()=>{
+ const routes=[['universe','Your constellation','The Universe'],['tools','Everything,','Workspace Directory'],['connect','Connect your accounts','Agora Connect'],['engineering','Your projects, their history','Engineering Memory'],['prince-os','Bring the work','Founder OS'],['prince-ai','PrinceAI is waiting on this device.','PrinceAI · SENTINEL'],['little-universe','Your friendship, among the stars.','Little Universe'],['lumen','Your memories, among the stars.','LUMEN · Keepsakes'],['timeline','The story so far','Time Machine'],['lab','Where “what if” lives','Idea Laboratory'],['vault','Words that outlast today','Legacy Vault'],['settings','Take your world with you','Appearance & Settings']];
+ for(const [route,content,title] of routes){
+   nav(route);assert.ok(page().includes(content),`Missing ${route} content`);
+   assert.equal(document.title,`${title} — Agora Zion`,`Incorrect title for ${route}`);
  }
 });
 test('PrinceAI / SENTINEL is embedded as a native Agora workspace',()=>{
