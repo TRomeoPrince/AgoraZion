@@ -1165,3 +1165,7 @@ main.princeai-immersive .view-enter {
 
 /* Cinematic fly-through entry for the Overview solar system. */
 .orbital-galaxy{perspective:900px}.galaxy-canvas{transform:translateZ(0);transition:transform .52s cubic-bezier(.18,.72,.18,1),filter .52s ease,opacity .52s ease}.galaxy-canvas.is-entering{transform:scale(1.65);filter:brightness(1.9) saturate(1.35);opacity:.12}
+
+/* Shared deep-space identity for both the Overview solar system and Universe constellation. */
+.orbital-galaxy,.orbital-galaxy-3d{background:#03050a!important;}
+.orbital-galaxy-3d{background:radial-gradient(ellipse at 50% 46%,rgba(212,175,55,.055),transparent 32%),radial-gradient(ellipse at 18% 20%,rgba(49,46,129,.14),transparent 44%),radial-gradient(ellipse at 82% 76%,rgba(15,118,110,.075),transparent 46%),#03050a!important;}
