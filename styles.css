@@ -791,3 +791,34 @@ main.princeai-immersive .view-enter {
 .avatar { width:28px; height:28px; flex:0 0 28px; display:inline-grid; place-items:center; }
 .local-tag { white-space:nowrap; }
 @media (min-width:1024px) { .mobile-nav { display:none !important; } }
+
+
+/* Final responsive navigation and topbar separation. The sidebar owns desktop
+   navigation; the compact 12-destination switcher is tablet/mobile only. */
+@media (min-width: 911px) {
+  .mobile-nav { display: none !important; }
+}
+.topbar-actions { gap: 12px; }
+.local-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  white-space: nowrap;
+  padding-right: 8px;
+  margin-right: 2px;
+  letter-spacing: .1em;
+}
+.avatar {
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  flex: 0 0 28px;
+  display: inline-grid;
+  place-items: center;
+  margin-left: 4px;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  position: relative;
+  z-index: 1;
+}
+#agora-theme-probe { display: none !important; }
