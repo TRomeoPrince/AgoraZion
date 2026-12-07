@@ -189,7 +189,7 @@ function render() {
     ];
     canvas = new UniverseCanvas(node, workspaces, {
       compact:true, solarSystem:true, reducedMotion:state.profile.reducedMotion,
-      onSelect:id=>{ if(workspaces.some(space=>space.id===id)) location.hash='#/'+id; },
+      onSelect:id=>{ if(id==='universe')location.hash='#/universe';else if(workspaces.some(space=>space.id===id))location.hash='#/'+id; },
     });
   }
   if (node && route === 'universe') {
