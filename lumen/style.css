@@ -173,3 +173,70 @@ body.agora-embedded .site-header .quiet-button {
 body.agora-embedded .site-header .quiet-button:hover,
 body.agora-embedded .site-header .icon-button:hover {background:var(--cream)!important}
 body.agora-embedded .site-header .brand-dot {color:var(--accent)!important}
+
+
+/* Embedded dark-mode contrast contract: no pale surfaces beneath pale text. */
+body.agora-embedded[data-theme="dusk"] {
+  background:var(--page)!important;
+  color:var(--ink)!important;
+}
+body.agora-embedded[data-theme="dusk"] .site-wrap,
+body.agora-embedded[data-theme="dusk"] main { background:transparent!important; }
+body.agora-embedded[data-theme="dusk"] .hero h1,
+body.agora-embedded[data-theme="dusk"] .section-top h2,
+body.agora-embedded[data-theme="dusk"] .letter-copy h2,
+body.agora-embedded[data-theme="dusk"] .signature h2,
+body.agora-embedded[data-theme="dusk"] .card-body h3,
+body.agora-embedded[data-theme="dusk"] .view-content h2,
+body.agora-embedded[data-theme="dusk"] .thought-content p {
+  color:var(--ink)!important;
+}
+body.agora-embedded[data-theme="dusk"] .hero h1 { color:var(--agora-hero-text,var(--ink))!important; }
+body.agora-embedded[data-theme="dusk"] .hero-lead,
+body.agora-embedded[data-theme="dusk"] .section-top p,
+body.agora-embedded[data-theme="dusk"] .card-body p,
+body.agora-embedded[data-theme="dusk"] .letter-copy p,
+body.agora-embedded[data-theme="dusk"] .signature p,
+body.agora-embedded[data-theme="dusk"] .footer-bottom,
+body.agora-embedded[data-theme="dusk"] .collection-end,
+body.agora-embedded[data-theme="dusk"] .card-date,
+body.agora-embedded[data-theme="dusk"] .field-label,
+body.agora-embedded[data-theme="dusk"] .form-count,
+body.agora-embedded[data-theme="dusk"] .letter-notice,
+body.agora-embedded[data-theme="dusk"] .view-meta,
+body.agora-embedded[data-theme="dusk"] .view-action,
+body.agora-embedded[data-theme="dusk"] .dialog-footer p {
+  color:var(--muted)!important;
+}
+body.agora-embedded[data-theme="dusk"] .dashboard,
+body.agora-embedded[data-theme="dusk"] .keepsake-card,
+body.agora-embedded[data-theme="dusk"] .search-box,
+body.agora-embedded[data-theme="dusk"] .app-dialog,
+body.agora-embedded[data-theme="dusk"] .sky-panel {
+  background:var(--paper)!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+}
+body.agora-embedded[data-theme="dusk"] .daily-thought,
+body.agora-embedded[data-theme="dusk"] .letter-section,
+body.agora-embedded[data-theme="dusk"] .empty-state,
+body.agora-embedded[data-theme="dusk"] .view-lock,
+body.agora-embedded[data-theme="dusk"] .letter-illustration {
+  background:var(--cream)!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+}
+body.agora-embedded[data-theme="dusk"] .form-input,
+body.agora-embedded[data-theme="dusk"] .search-box input {
+  background:var(--paper)!important;
+  color:var(--ink)!important;
+  border-color:var(--line)!important;
+}
+body.agora-embedded[data-theme="dusk"] .view-content p,
+body.agora-embedded[data-theme="dusk"] .letter-reading-body { color:var(--ink)!important; }
+body.agora-embedded[data-theme="dusk"] .category-tag,
+body.agora-embedded[data-theme="dusk"] .card-bottom span,
+body.agora-embedded[data-theme="dusk"] .signature-line { color:var(--accent)!important; }
+body.agora-embedded[data-theme="dusk"] .dialog-header,
+body.agora-embedded[data-theme="dusk"] .dialog-footer,
+body.agora-embedded[data-theme="dusk"] .view-actions { border-color:var(--line)!important; }
