@@ -110,34 +110,31 @@ test('direct hash loading renders the requested initial route before any navigat
 });
 test('Overview galaxy exposes hands-on motion, speed, zoom and reset controls',()=>{
   nav('home');const html=page();
-  for(const action of ['galaxy-pause','galaxy-speed','galaxy-zoom-out','galaxy-zoom-in','galaxy-reset']) assert.ok(html.includes('data-action="'+action+'"'),`Missing galaxy control: ${action}`);
-  assert.match(html,/Drag an empty orbit to turn it/);
+  for(const action of ['galaxy-pause','galaxy-speed-down','galaxy-speed-up','galaxy-reset']) assert.ok(html.includes('data-action="'+action+'"'),`Missing galaxy control: ${action}`);
+  assert.match(html,/Drag to rotate/); assert.match(html,/class="galaxy-canvas"/);
 });
-test('Overview makes the orbiting planets its primary workspace navigation',()=>{
-  nav('home');
-  const html=page();
-  assert.ok(html.includes('orbital-galaxy'));
+test('Overview uses the immersive shared 3D solar-system canvas',()=>{
+  nav('home');const html=page();
+  assert.ok(html.includes('orbital-galaxy-3d'));
+  assert.match(html,/class="galaxy-canvas"/);
+  assert.match(html,/data-action="galaxy-speed-down"/);
+  assert.match(html,/data-action="galaxy-speed-up"/);
+  assert.match(html,/data-action="galaxy-pause"/);
+  assert.match(html,/data-action="galaxy-reset"/);
+  assert.ok(!html.includes('galaxy-orbit orbit-1'));
   assert.ok(!html.includes('command-centre-workspaces'));
-  assert.match(html,/Select a planet to navigate your Agora Zion workspaces/);
-  assert.match(html,/galaxy-starfield/);
-  assert.equal((html.match(/class="galaxy-star /g)||[]).length,224);
-  for(const [name,route] of [['Founder OS','prince-os'],['Engineering Memory','engineering'],['LUMEN · Keepsakes','lumen'],['Little Universe','little-universe'],['Idea Laboratory','lab'],['Time Machine','timeline'],['Legacy Vault','vault']]){
-    assert.ok(html.includes('aria-label="Open '+name+'"'),`Missing accessible planet: ${name}`);
-    assert.ok(html.includes('#/'+route),`Missing planet route: ${route}`);
-  }
-  assert.match(html,/aria-label="Enter The Universe"/);
 });
 test('initial landing contains the Command Centre workspace dashboard',()=>{
   nav('home');
   assert.equal(document.title,'Overview — Agora Zion');
   assert.match(page(),/COMMAND CENTRE · OVERVIEW/);
   assert.match(page(),/Where builders/);
-  for(const label of ['Engineering Memory','Founder OS','Little Universe','LUMEN · Keepsakes','Idea Laboratory','Legacy Vault']) assert.ok(page().includes(label),`Missing orbital navigation planet: ${label}`);
+  assert.match(page(),/class="galaxy-canvas"/);
   assert.ok(!page().includes('command-centre-workspaces'),'Duplicate workspace cards should not replace orbital navigation');
-  for(const route of ['engineering','prince-os','little-universe','lumen','lab','vault','universe','timeline']) assert.ok(page().includes(`#/${route}`),`Missing Command Centre route: ${route}`);
+
   assert.match(page(),/Active · Stored locally in browser/);
   assert.match(page(),/data-action="export"/);
-  assert.match(page(),/href="#\/vault"/);
+
 });
 test('renders every app view and updates the browser title for each route',()=>{
  const routes=[['universe','Your constellation','The Universe'],['tools','Everything,','Workspace Directory'],['connect','Connect your accounts','Agora Connect'],['engineering','Your projects, their history','Engineering Memory'],['prince-os','Bring the work','Founder OS'],['prince-ai','PrinceAI is waiting on this device.','PrinceAI · SENTINEL'],['little-universe','Your friendship, among the stars.','Little Universe'],['lumen','Your memories, among the stars.','LUMEN · Keepsakes'],['timeline','The story so far','Time Machine'],['lab','Where “what if” lives','Idea Laboratory'],['vault','Words that outlast today','Legacy Vault'],['settings','Take your world with you','Appearance & Settings']];
