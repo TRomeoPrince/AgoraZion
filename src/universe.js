@@ -225,7 +225,7 @@ export class UniverseCanvas {
     if (!node || !this.w || !this.h || !Number.isFinite(direction) || direction === 0) return false;
     const distance = Math.min(this.w, this.h) * (this.compact ? 0.245 : 0.29) * 0.16 * Math.sign(direction);
     const moved = movePointInCameraDepth(node, distance, this.yaw, this.pitch);
-    Object.assign(node, moved);
+    node.offset=node.offset||{x:0,y:0,z:0};node.offset.x+=moved.x-node.x;node.offset.y+=moved.y-node.y;node.offset.z+=moved.z-node.z;Object.assign(node, moved);
     this.commitTransform(node);
     this.render();
     return true;
