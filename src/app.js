@@ -163,7 +163,7 @@ function render() {
   destroyCanvas(); theme();
   const route = routeName();
   main.classList.toggle('princeai-immersive', route === 'prince-ai');
-  document.body.classList.toggle('overview-active', route === 'home');
+  main.classList.toggle('overview-immersive', route === 'home');
   document.querySelector('#page-label').textContent = labels[route];
   document.title = `${labels[route]} — Agora Zion`;
   document.querySelector('#today-date').textContent = niceDate();
