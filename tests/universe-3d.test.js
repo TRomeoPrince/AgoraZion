@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { galaxyWorkspaces } from '../src/registry.js';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildSphericalLayout, project3DPoint, movePointInCameraPlane, movePointInCameraDepth } from '../src/universe.js';
@@ -113,5 +114,6 @@ test('compact Overview galaxy restores its own saved 3D positions at compact sca
 test('Overview solar system uses the shared 3D canvas engine with seven routed worlds',()=>{
   const source=readFileSync(new URL('../src/app.js',import.meta.url),'utf8');
   assert.match(source,/solarSystem:true/);
-  for(const route of ['prince-os','engineering','lumen','little-universe','lab','timeline','vault']) assert.ok(source.includes("id:'"+route+"'"));
+  assert.match(source,/galaxyWorkspaces\(\)/);
+  assert.deepEqual(galaxyWorkspaces().map(world=>world.id),['prince-os','engineering','lumen','little-universe','lab','timeline','vault']);
 });
