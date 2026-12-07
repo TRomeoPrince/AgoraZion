@@ -108,6 +108,11 @@ test('direct hash loading renders the requested initial route before any navigat
   assert.match(page(),/Bring the work/);
   assert.equal(document.title,'Founder OS — Agora Zion');
 });
+test('Overview galaxy exposes hands-on motion, speed, zoom and reset controls',()=>{
+  nav('home');const html=page();
+  for(const action of ['galaxy-pause','galaxy-speed','galaxy-zoom-out','galaxy-zoom-in','galaxy-reset']) assert.ok(html.includes('data-action="'+action+'"'),`Missing galaxy control: ${action}`);
+  assert.match(html,/Drag an empty orbit to turn it/);
+});
 test('Overview makes the orbiting planets its primary workspace navigation',()=>{
   nav('home');
   const html=page();
