@@ -140,7 +140,7 @@ test('shared galaxy engine uses deep-space rendering and elastic solar node drag
   assert.match(source,/this\.speed = 0\.5/);
   assert.match(source,/this\.speed=\.5;this\.paused=false/);
   assert.match(source,/this\.lastTapAt/);
-  assert.match(source,/this\.longPressTimer=setTimeout/);
+  assert.match(source,/this\.longPressTimer\s*=\s*setTimeout/);
  assert.match(styles,/\.orbital-galaxy-3d\{background:.*#03050a!important/s);
 });
 test('initial landing contains the Command Centre workspace dashboard',()=>{
