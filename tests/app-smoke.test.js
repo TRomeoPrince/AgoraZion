@@ -124,6 +124,16 @@ test('Overview uses the immersive shared 3D solar-system canvas',()=>{
   assert.ok(!html.includes('galaxy-orbit orbit-1'));
   assert.ok(!html.includes('command-centre-workspaces'));
 });
+test('shared galaxy engine uses deep-space rendering and elastic solar node dragging',()=>{
+ const source=readFileSync(new URL('../src/universe.js',import.meta.url),'utf8');
+ const styles=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
+ assert.match(source,/c\.fillStyle = '#03050a'/);
+ assert.match(source,/nodeDragVelocity/);
+ assert.match(source,/neighbor\.offset/);
+ assert.match(source,/kind: hit \? 'move' : 'orbit'/);
+ assert.match(source,/this\.zoom = clamp\(this\.zoom \* Math\.exp/);
+ assert.match(styles,/\.orbital-galaxy-3d\{background:.*#03050a!important/s);
+});
 test('initial landing contains the Command Centre workspace dashboard',()=>{
   nav('home');
   assert.equal(document.title,'Overview — Agora Zion');
