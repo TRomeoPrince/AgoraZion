@@ -467,12 +467,12 @@ export class UniverseCanvas {
       const rate=[.78,.48,.31][node.orbit-1];
       const angle=node.phase+this.t*rate;
       const r=node.orbitRadius;
-      const inclination=[.42,-.68,.9][node.orbit-1];
-      const x=Math.cos(angle)*r;
-      const rawY=Math.sin(angle)*r*.62;
-      node.x=x;
-      node.y=rawY*Math.cos(inclination)-Math.sin(angle)*r*.2;
-      node.z=rawY*Math.sin(inclination)+Math.sin(angle)*r*.86;
+      const tiltX=[.42,-.68,.9][node.orbit-1],tiltY=[-.15,.2,-.55][node.orbit-1];
+      const x=Math.cos(angle)*r*1.34, y=Math.sin(angle)*r*.68;
+      const tiltedY=y*Math.cos(tiltX), tiltedZ=y*Math.sin(tiltX);
+      node.x=x*Math.cos(tiltY)+tiltedZ*Math.sin(tiltY);
+      node.y=tiltedY;
+      node.z=-x*Math.sin(tiltY)+tiltedZ*Math.cos(tiltY);
     });
 
     c.clearRect(0, 0, w, h);
