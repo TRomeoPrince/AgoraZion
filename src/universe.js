@@ -98,11 +98,17 @@ export function movePointInCameraDepth(point, delta, yaw, pitch) {
  * dependency-free, and usable offline.
  */
 export class UniverseCanvas {
-  constructor(canvas, projects, { compact = false, onSelect = null, onTransform = null, reducedMotion = false } = {}) {
+  constructor(canvas, projects, { compact = false, solarSystem = false, onSelect = null, onTransform = null, reducedMotion = false } = {}) {
     this.canvas = canvas;
     this.ctx = canvas.getContext('2d', { alpha: true });
     this.projects = projects;
     this.compact = compact;
+    this.solarSystem = solarSystem;
+    this.paused = false;
+    this.speed = 1;
+    this.velocity = { yaw: 0, pitch: 0, panX: 0, panY: 0 };
+    this.panX = 0;
+    this.panY = 0;
     this.onSelect = onSelect;
     this.onTransform = onTransform;
     this.reducedMotion = reducedMotion || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -171,6 +177,9 @@ export class UniverseCanvas {
     }
   }
 
+  togglePaused(){this.paused=!this.paused;return this.paused}
+  adjustSpeed(delta){this.speed=clamp(this.speed+delta,.25,2.5);return this.speed}
+  resetView(){this.yaw=-.48;this.pitch=.24;this.zoom=1;this.panX=0;this.panY=0;this.speed=1;this.paused=false;this.t=0;this.velocity={yaw:0,pitch:0,panX:0,panY:0};this.render()}
   setProjects(projects) {
     this.projects = projects;
     this.layout();
@@ -240,7 +249,11 @@ export class UniverseCanvas {
 
   layout() {
     if (!this.w || !this.h) return;
-    this.nodes = buildSphericalLayout(this.projects, this.w, this.h, this.compact);
+    if (this.solarSystem) {
+      const base=Math.min(this.w,this.h);
+      const radii=[base*.16,base*.29,base*.43];
+      this.nodes=this.projects.map((project,index)=>({...project,x:0,y:0,z:0,radius:[11,10,9][project.orbit-1],orbitRadius:radii[project.orbit-1],phase:project.phase??index*GOLDEN_ANGLE}));
+    } else this.nodes = buildSphericalLayout(this.projects, this.w, this.h, this.compact);
   }
 
   project(point, cameraDistance, focalLength, centerX, centerY) {
@@ -343,15 +356,28 @@ export class UniverseCanvas {
     c.shadowBlur = 0;
   }
 
+  drawSolarSun(x,y,smallest){
+    const c=this.ctx,r=Math.max(19,Math.min(30,smallest*.075));
+    const corona=c.createRadialGradient(x,y,r*.2,x,y,r*3.8);
+    corona.addColorStop(0,'rgba(250,204,21,.34)');corona.addColorStop(.35,'rgba(217,119,6,.16)');corona.addColorStop(1,'rgba(217,119,6,0)');
+    c.fillStyle=corona;c.beginPath();c.arc(x,y,r*3.8,0,Math.PI*2);c.fill();
+    c.save();c.shadowColor='#facc15';c.shadowBlur=34;
+    const sun=c.createRadialGradient(x-r*.35,y-r*.4,1,x,y,r);
+    sun.addColorStop(0,'#fffbeb');sun.addColorStop(.34,'#facc15');sun.addColorStop(.74,'#d97706');sun.addColorStop(1,'#92400e');
+    c.fillStyle=sun;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.restore();
+    c.font='800 18px Space Grotesk,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#633a08';c.fillText('AZ',x,y);
+    c.font='600 8px DM Sans,sans-serif';c.fillStyle='rgba(255,239,190,.8)';c.fillText('AGORA ZION',x,y+r+14);
+  }
+
   drawPlanet(node, point, active, index) {
     const c = this.ctx;
-    const color = CATEGORIES[node.category]?.color || '#c6dfb2';
-    const radius = node.radius * clamp(point.scale, 0.72, 1.5) + (active ? 3.2 : 0);
+    const color = node.color || CATEGORIES[node.category]?.color || '#c6dfb2';
+    const radius = node.radius * clamp(point.scale, 0.58, 1.55) + (active ? 3.2 : 0);
     const pulse = this.reducedMotion ? 0 : Math.sin(this.t * 1.25 + index * 0.8) * 0.5;
     const r = Math.max(3.2, radius + pulse);
 
     c.save();
-    c.globalAlpha = clamp(0.76 + point.scale * 0.18, 0.68, 1);
+    c.globalAlpha = clamp((this.solarSystem ? .66 + point.scale*.34 : .76 + point.scale * 0.18), .38, 1);
     c.shadowColor = color;
     c.shadowBlur = active ? 30 : 17;
     const sphere = c.createRadialGradient(point.x - r * 0.34, point.y - r * 0.4, Math.max(0.3, r * 0.04), point.x, point.y, r * 1.25);
@@ -424,6 +450,18 @@ export class UniverseCanvas {
     const focalLength = smallest * 1.78;
     const cameraDistance = (smallest * 1.78) / this.zoom;
     const baseRadius = smallest * (this.compact ? 0.245 : 0.29);
+    const sceneCenterX=centerX+(this.panX||0),sceneCenterY=centerY+(this.panY||0);
+    if(this.solarSystem&&!this.paused)this.nodes.forEach(node=>{
+      const rate=[.78,.48,.31][node.orbit-1];
+      const angle=node.phase+this.t*rate;
+      const r=node.orbitRadius;
+      const inclination=[.42,-.68,.9][node.orbit-1];
+      const x=Math.cos(angle)*r;
+      const rawY=Math.sin(angle)*r*.62;
+      node.x=x;
+      node.y=rawY*Math.cos(inclination)-Math.sin(angle)*r*.2;
+      node.z=rawY*Math.sin(inclination)+Math.sin(angle)*r*.86;
+    });
 
     c.clearRect(0, 0, w, h);
     const nebula = c.createRadialGradient(centerX * 0.72, centerY * 0.62, 0, centerX, centerY, smallest * 0.9);
@@ -432,29 +470,31 @@ export class UniverseCanvas {
     nebula.addColorStop(1, 'rgba(8,15,29,0)');
     c.fillStyle = nebula;
     c.fillRect(0, 0, w, h);
-    this.drawStarField(smallest * 1.25, cameraDistance, focalLength, centerX, centerY);
+    this.drawStarField(smallest * 1.25, cameraDistance, focalLength, sceneCenterX, sceneCenterY);
 
-    this.drawOrbit(baseRadius * 0.94, 0.22, -0.42, 0.18, false, cameraDistance, focalLength, centerX, centerY);
-    this.drawOrbit(baseRadius * 1.28, 1.02, 0.34, 0.13, true, cameraDistance, focalLength, centerX, centerY);
-    if (!this.compact) {
-      this.drawOrbit(baseRadius * 1.58, -0.72, 0.88, 0.085, false, cameraDistance, focalLength, centerX, centerY);
-    }
+    if(this.solarSystem){
+      this.drawOrbit(smallest*.16,.42,-.15,.22,false,cameraDistance,focalLength,sceneCenterX,sceneCenterY);
+      this.drawOrbit(smallest*.29,-.68,.2,.16,false,cameraDistance,focalLength,sceneCenterX,sceneCenterY);
+      this.drawOrbit(smallest*.43,.9,-.55,.12,false,cameraDistance,focalLength,sceneCenterX,sceneCenterY);
+    } else this.drawOrbit(baseRadius * 0.94, 0.22, -0.42, 0.18, false, cameraDistance, focalLength, centerX, centerY);
+    if(!this.solarSystem)this.drawOrbit(baseRadius * 1.28, 1.02, 0.34, 0.13, true, cameraDistance, focalLength, centerX, centerY);
+    if (!this.compact&&!this.solarSystem) this.drawOrbit(baseRadius * 1.58, -0.72, 0.88, 0.085, false, cameraDistance, focalLength, centerX, centerY);
 
-    const center = this.project({ x: 0, y: 0, z: 0 }, cameraDistance, focalLength, centerX, centerY);
+    const center = this.project({ x: 0, y: 0, z: 0 }, cameraDistance, focalLength, sceneCenterX, sceneCenterY);
     const projected = this.nodes
       .map((node, index) => ({
         node,
         index,
-        point: this.project(node, cameraDistance, focalLength, centerX, centerY),
+        point: this.project(node, cameraDistance, focalLength, sceneCenterX, sceneCenterY),
       }))
       .sort((a, b) => a.point.z - b.point.z);
 
     for (const item of projected) {
-      const alpha = clamp(0.055 + item.point.scale * 0.045, 0.06, 0.13);
+      const alpha = this.solarSystem ? (item.node.id===this.hovered?.20:.075) : clamp(0.055 + item.point.scale * 0.045, 0.06, 0.13);
       c.beginPath();
       c.moveTo(center.x, center.y);
       c.lineTo(item.point.x, item.point.y);
-      c.strokeStyle = 'rgba(179,210,216,' + alpha + ')';
+      c.strokeStyle = this.solarSystem ? (item.node.id===this.hovered?'rgba(245,205,105,.5)':'rgba(188,202,220,'+alpha+')') : 'rgba(179,210,216,' + alpha + ')';
       c.lineWidth = 0.8;
       c.stroke();
     }
@@ -463,7 +503,8 @@ export class UniverseCanvas {
       this.drawPlanet(item.node, item.point, item.node.id === this.selected || item.node.id === this.hovered, item.index);
     }
 
-    this.drawCore(centerX, centerY, smallest);
+    this.drawCore(sceneCenterX, sceneCenterY, smallest);
+    if(this.solarSystem)this.drawSolarSun(sceneCenterX,sceneCenterY,smallest);
     this.lastRender = performance.now();
   }
 
@@ -477,7 +518,17 @@ export class UniverseCanvas {
     const elapsed = this.lastFrame ? Math.min(60, now - this.lastFrame) : 16;
     this.lastFrame = now;
     this.t += elapsed * 0.001;
-    if (!this.drag && !this.pinch && this.pointers.size === 0) this.yaw += elapsed * 0.000022;
+    if (!this.paused && this.solarSystem) this.t += elapsed * .00035 * this.speed;
+    if (this.solarSystem && !this.drag && !this.pinch && this.pointers.size===0) {
+      this.yaw += this.velocity.yaw; this.pitch=clamp(this.pitch+this.velocity.pitch,-1.18,1.18);
+      this.panX+=this.velocity.panX;this.panY+=this.velocity.panY;
+      this.velocity.yaw*=.92;this.velocity.pitch*=.92;this.velocity.panX*=.9;this.velocity.panY*=.9;
+      if(Math.abs(this.velocity.yaw)<.00001)this.velocity.yaw=0;
+      if(Math.abs(this.velocity.pitch)<.00001)this.velocity.pitch=0;
+      if(Math.abs(this.velocity.panX)<.01)this.velocity.panX=0;
+      if(Math.abs(this.velocity.panY)<.01)this.velocity.panY=0;
+    }
+    if (!this.solarSystem && !this.drag && !this.pinch && this.pointers.size === 0) this.yaw += elapsed * 0.000022;
     if (now - this.lastRender > 30) this.render();
     this.raf = requestAnimationFrame((next) => this.loop(next));
   }
@@ -509,7 +560,7 @@ export class UniverseCanvas {
     }
 
     const hit = this.hitTest(point);
-    this.drag = { start: point, last: point, moved: false, kind: hit ? 'move' : 'orbit', nodeId: hit?.id || null };
+    this.drag = { start: point, last: point, moved: false, kind: this.solarSystem ? 'orbit' : (hit ? 'move' : 'orbit'), nodeId: hit?.id || null };
   }
 
   onPointerMove(event) {
@@ -548,8 +599,8 @@ export class UniverseCanvas {
             }
           }
         } else {
-          this.yaw += dx * 0.006;
-          this.pitch = clamp(this.pitch + dy * 0.005, -1.18, 1.18);
+              if(event.shiftKey){this.panX+=dx;this.panY+=dy;this.velocity.panX=dx*.18;this.velocity.panY=dy*.18;}
+          else {this.yaw += dx * 0.006;this.pitch = clamp(this.pitch + dy * 0.005, -1.18, 1.18);this.velocity.yaw=dx*.0009;this.velocity.pitch=dy*.0007;}
         }
         this.render();
       }
@@ -558,7 +609,7 @@ export class UniverseCanvas {
     }
 
     const hit = this.hitTest(point);
-    this.canvas.style.cursor = hit ? 'grab' : 'grab';
+    this.canvas.style.cursor = hit ? 'pointer' : 'grab';
     const nextHover = hit?.id || null;
     if (nextHover !== this.hovered) {
       this.hovered = nextHover;
