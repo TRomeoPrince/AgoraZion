@@ -384,8 +384,8 @@ function renderOrbitalGalaxy() {
     { name:'Legacy Vault', route:'vault', summary:'Keep important words and archives safe.', orbit:3, angle:255, tone:'copper', size:19 },
   ];
   const orbitNodes = [1,2,3].map(level => {
-    const entries = planets.filter(p=>p.orbit===level).map(p=>`<a class="galaxy-planet ${p.tone}" href="#/${p.route}" aria-label="Open ${p.name}" style="--planet-size:${p.size}px;--orbit-duration:${[65,95,130][level-1]}s;left:${50 + 50*Math.sin(p.angle*Math.PI/180)}%;top:${50 - 50*Math.cos(p.angle*Math.PI/180)}%">
-      <span class="galaxy-planet-counter"><span class="galaxy-planet-core"></span><span class="galaxy-tooltip"><strong>${p.name}</strong><small>${p.summary}</small><em>Click to open →</em></span></span>
+    const entries = planets.filter(p=>p.orbit===level).map(p=>`<a class="galaxy-planet ${p.tone} ${Math.sin(p.angle*Math.PI/180)>=0?'label-right':'label-left'}" href="#/${p.route}" aria-label="Open ${p.name}" style="--planet-size:${p.size}px;--orbit-duration:${[65,95,130][level-1]}s;left:${50 + 50*Math.sin(p.angle*Math.PI/180)}%;top:${50 - 50*Math.cos(p.angle*Math.PI/180)}%">
+      <span class="galaxy-planet-counter"><span class="galaxy-planet-core"></span><span class="galaxy-planet-name">${p.name}</span><span class="galaxy-tooltip"><strong>${p.name}</strong><small>${p.summary}</small><em>Click to open →</em></span></span>
     </a>`).join('');
     return `<div class="galaxy-orbit orbit-${level}" style="--orbit-duration:${[65,95,130][level-1]}s" aria-label="Orbit ${level}">${entries}</div>`;
   }).join('');
