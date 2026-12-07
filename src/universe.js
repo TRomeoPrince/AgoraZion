@@ -259,7 +259,8 @@ export class UniverseCanvas {
     if (!this.w || !this.h) return;
     if (this.solarSystem) {
       const base=Math.min(this.w,this.h);
-      const radii=[base*.16,base*.29,base*.43];
+      const mobileScale=this.w<640?.78:1;
+      const radii=[base*.16,base*.29,base*.43].map(radius=>radius*mobileScale);
       this.nodes=this.projects.map((project,index)=>({...project,x:0,y:0,z:0,offset:{x:0,y:0,z:0},radius:[11,10,9][project.orbit-1],orbitRadius:radii[project.orbit-1],phase:project.phase??index*GOLDEN_ANGLE}));
     } else this.nodes = buildSphericalLayout(this.projects, this.w, this.h, this.compact);
   }
@@ -440,15 +441,29 @@ export class UniverseCanvas {
     }
 
     if (!this.compact || this.w > 350) {
-      const title = node.name.length > 23 ? node.name.slice(0, 21) + '…' : node.name;
+      const shortLabels = {
+        engineering: 'Engineering', 'prince-os': 'Founder OS', lumen: 'LUMEN',
+        'little-universe': 'Little Universe', lab: 'Idea Lab', timeline: 'Timeline', vault: 'Vault'
+      };
+      const title = this.solarSystem && this.w < 640
+        ? (shortLabels[node.id] || node.name)
+        : (node.name.length > 23 ? node.name.slice(0, 21) + '…' : node.name);
       const labelY = point.y < this.h / 2 - 25 ? point.y - r - 14 : point.y + r + 16;
       c.save();
-      c.font = (active ? '700 ' : '500 ') + (this.compact ? 9 : 10) + 'px DM Sans, sans-serif';
+      c.font = (active ? '700 ' : '500 ') + (this.solarSystem && this.w < 640 ? 8 : this.compact ? 9 : 10) + 'px DM Sans, sans-serif';
       c.textAlign = 'center';
       c.textBaseline = 'middle';
+      const textWidth = c.measureText(title).width;
+      if (this.solarSystem && this.w < 640) {
+        const pillWidth = textWidth + 12;
+        c.fillStyle = 'rgba(5, 8, 17, 0.72)';
+        c.beginPath();
+        c.roundRect(point.x - pillWidth / 2, labelY - 7, pillWidth, 14, 6);
+        c.fill();
+      }
       c.fillStyle = active ? '#ffffff' : '#d1dae4';
       c.shadowColor = 'rgba(5,12,22,.95)';
-      c.shadowBlur = 7;
+      c.shadowBlur = 5;
       c.fillText(title, point.x, labelY);
       c.restore();
     }
