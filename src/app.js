@@ -379,14 +379,8 @@ function updateToolDirectory() {
 function renderOrbitalGalaxy() {
   return `<section class="orbital-galaxy orbital-galaxy-3d" aria-label="Interactive three-dimensional Agora Zion solar system">
     <canvas class="galaxy-canvas" aria-label="Drag empty space to rotate and tilt the solar system. Scroll or pinch to zoom. Select a planet to open its workspace."></canvas>
-    <div class="galaxy-controls" aria-label="Solar system controls">
-      <button type="button" data-action="galaxy-pause" aria-pressed="false" title="Pause or play orbital motion">Ⅱ <span>Pause</span></button>
-      <button type="button" data-action="galaxy-speed-down" title="Slower orbital speed">−</button>
-      <span class="galaxy-speed-readout" aria-live="polite">1×</span>
-      <button type="button" data-action="galaxy-speed-up" title="Faster orbital speed">+</button>
-      <button type="button" data-action="galaxy-reset" title="Reset camera and simulation">↺ <span>Reset View</span></button>
-    </div>
-    <div class="galaxy-drag-hint">Drag the galaxy to steer · Drag planets to move · Scroll or pinch to fly in · Tap to enter</div>
+
+    <div class="galaxy-drag-hint">Drag the galaxy to steer · Double-tap empty space to pause · Hold right to speed up / left to slow down · Scroll or pinch to fly in · Tap to enter</div>
     <div class="galaxy-caption" aria-hidden="true">AGORA ZION <span>·</span> YOUR WORKSPACES, IN ORBIT</div>
   </section>`;
 }
@@ -615,24 +609,6 @@ function handleClick(event){
    return;
  }
  if(a==='close-modal')closeModal();
- if(a.startsWith('galaxy-')){
-   if(!canvas)return;
-   if(a==='galaxy-pause'){
-     const paused=canvas.togglePaused();
-     target.setAttribute('aria-pressed',String(paused));
-     target.innerHTML=paused?'▶ <span>Play</span>':'Ⅱ <span>Pause</span>';
-   }
-   if(a==='galaxy-speed-down'||a==='galaxy-speed-up'){
-     const speed=canvas.adjustSpeed(a==='galaxy-speed-up'?0.25:-0.25);
-     const readout=document.querySelector('.galaxy-speed-readout');if(readout)readout.textContent=speed.toFixed(2).replace(/0+$/,'').replace(/\\.$/,'')+'×';
-   }
-   if(a==='galaxy-reset'){
-     canvas.resetView();
-     const pause=document.querySelector('[data-action="galaxy-pause"]');pause?.setAttribute('aria-pressed','false');if(pause)pause.innerHTML='Ⅱ <span>Pause</span>';
-     const readout=document.querySelector('.galaxy-speed-readout');if(readout)readout.textContent='1×';
-   }
-   return;
- }
  if(a==='universe-mode'){
    const mode=target.dataset.mode;
    if(canvas?.setMode(mode)){
