@@ -105,7 +105,7 @@ export class UniverseCanvas {
     this.compact = compact;
     this.solarSystem = solarSystem;
     this.paused = false;
-    this.speed = 1;
+    this.speed = 0.5;
     this.velocity = { yaw: 0, pitch: 0, panX: 0, panY: 0 };
     this.panX = 0;
     this.panY = 0;
@@ -147,6 +147,10 @@ export class UniverseCanvas {
     this.onWheel = this.onWheel.bind(this);
     this.onKeyDown = this.onKeyDown.bind(this);
     this.onVisibility = this.onVisibility.bind(this);
+    this.lastTapAt = 0;
+    this.longPressTimer = 0;
+    this.speedHoldTimer = 0;
+    this.longPressActive = false;
 
     canvas.tabIndex = 0;
     canvas.setAttribute('role', 'application');
@@ -182,8 +186,8 @@ export class UniverseCanvas {
   }
 
   togglePaused(){this.paused=!this.paused;return this.paused}
-  adjustSpeed(delta){this.speed=clamp(this.speed+delta,.25,2.5);return this.speed}
-  resetView(){if(this.entryTimer){clearTimeout(this.entryTimer);this.entryTimer=0;}this.yaw=-.48;this.pitch=.24;this.zoom=1;this.panX=0;this.panY=0;this.cameraTarget={x:0,y:0,z:0};this.zoomFocusId=null;this.entryTriggered=false;this.canvas.classList.remove('is-entering');this.speed=1;this.paused=false;this.t=0;this.velocity={yaw:0,pitch:0,panX:0,panY:0};this.render()}
+  adjustSpeed(delta){this.speed=clamp(this.speed+delta,.1,2.5);return this.speed}
+  resetView(){if(this.entryTimer){clearTimeout(this.entryTimer);this.entryTimer=0;}this.yaw=-.48;this.pitch=.24;this.zoom=1;this.panX=0;this.panY=0;this.cameraTarget={x:0,y:0,z:0};this.zoomFocusId=null;this.entryTriggered=false;this.canvas.classList.remove('is-entering');this.speed=.5;this.paused=false;this.t=0;this.velocity={yaw:0,pitch:0,panX:0,panY:0};this.render()}
   setProjects(projects) {
     this.projects = projects;
     this.layout();
@@ -586,6 +590,16 @@ export class UniverseCanvas {
     }
 
     const hit = this.hitTest(point);
+    this.longPressActive = false;
+    if (!hit && this.solarSystem) {
+      const direction = point.x >= this.w / 2 ? 1 : -1;
+      this.longPressTimer = setTimeout(() => {
+        this.longPressActive = true;
+        this.gestureMoved = true;
+        this.adjustSpeed(direction * 0.25);
+        this.speedHoldTimer = setInterval(() => this.adjustSpeed(direction * 0.25), 260);
+      }, 420);
+    }
     this.drag = { start: point, last: point, moved: false, kind: hit ? 'move' : 'orbit', nodeId: hit?.id || null };
   }
 
@@ -611,6 +625,8 @@ export class UniverseCanvas {
         this.gestureMoved = true;
       }
       if (this.drag.moved) {
+        if (this.longPressTimer) { clearTimeout(this.longPressTimer); this.longPressTimer = 0; }
+        if (this.longPressActive) { this.drag.last = point; return; }
         if (this.drag.kind === 'rotate') {
           const node=this.nodes.find(item=>item.id===this.drag.nodeId);if(node){node.rotation=(node.rotation||0)+dx*.018;node.tilt=clamp((node.tilt||0)+dy*.012,-1.35,1.35);}
         } else if (this.drag.kind === 'move') {
@@ -647,8 +663,12 @@ export class UniverseCanvas {
   }
 
   onPointerUp(event) {
+    if (this.longPressTimer) { clearTimeout(this.longPressTimer); this.longPressTimer = 0; }
+    if (this.speedHoldTimer) { clearInterval(this.speedHoldTimer); this.speedHoldTimer = 0; }
+    const wasLongPress = this.longPressActive;
+    this.longPressActive = false;
     const drag = this.drag;
-    const suppressClick = this.gestureMoved || drag?.moved;
+    const suppressClick = this.gestureMoved || drag?.moved || wasLongPress;
     this.pointers.delete(event.pointerId);
     this.drag = null;
     if (this.pointers.size === 0) this.pinch = null;
@@ -664,6 +684,14 @@ export class UniverseCanvas {
     this.gestureMoved = false;
     const point = this.coords(event);
     const found = this.hitTest(point);
+    if (!found && this.solarSystem) {
+      const now = performance.now();
+      if (now - this.lastTapAt < 320) {
+        this.lastTapAt = 0;
+        this.togglePaused();
+        this.render();
+      } else this.lastTapAt = now;
+    }
     if (found) this.onSelect?.(found.id);
   }
 
@@ -672,6 +700,9 @@ export class UniverseCanvas {
   }
 
   onPointerCancel(event) {
+    if (this.longPressTimer) { clearTimeout(this.longPressTimer); this.longPressTimer = 0; }
+    if (this.speedHoldTimer) { clearInterval(this.speedHoldTimer); this.speedHoldTimer = 0; }
+    this.longPressActive = false;
     const drag = this.drag;
     this.pointers.delete(event.pointerId);
     this.drag = null;
@@ -733,6 +764,8 @@ export class UniverseCanvas {
 
   destroy() {
     if(this.entryTimer)clearTimeout(this.entryTimer);
+    if(this.longPressTimer)clearTimeout(this.longPressTimer);
+    if(this.speedHoldTimer)clearInterval(this.speedHoldTimer);
     cancelAnimationFrame(this.raf);
     this.raf = 0;
     this.observer.disconnect();
