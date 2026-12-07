@@ -683,3 +683,18 @@ main.princeai-immersive .view-enter {
 .sidebar-footer-label {
   margin-right:auto;
 }
+
+
+/* Sidebar reminder: give the card more presence and bring it closer to the footer. */
+.sidebar-message {
+  padding:26px 18px 22px;
+  margin-bottom:10px;
+}
+.sidebar-message p {
+  margin-top:17px;
+  margin-bottom:32px;
+}
+.sidebar-message-foot {
+  display:block;
+  line-height:1.5;
+}
