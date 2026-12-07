@@ -543,7 +543,7 @@ export class UniverseCanvas {
     if (!this.solarSystem) this.t += elapsed * 0.001;
     if (!this.paused && this.solarSystem) this.t += elapsed * .00035 * this.speed;
     if(this.solarSystem&&!this.drag){for(const node of this.nodes){const o=node.offset;if(!o)continue;const v=this.nodeDragVelocity.get(node.id)||{x:0,y:0,z:0};for(const axis of ['x','y','z']){v[axis]+=(-o[axis]*.018-v[axis]*.16);o[axis]+=v[axis];if(Math.abs(o[axis])<.025&&Math.abs(v[axis])<.025){o[axis]=0;v[axis]=0;}}this.nodeDragVelocity.set(node.id,v);}}
-    if(this.solarSystem&&this.zoomFocusId){const target=this.nodes.find(node=>node.id===this.zoomFocusId);if(target){const ease=.14;this.cameraTarget.x+=(target.x-this.cameraTarget.x)*ease;this.cameraTarget.y+=(target.y-this.cameraTarget.y)*ease;this.cameraTarget.z+=(target.z-this.cameraTarget.z)*ease;if(this.zoom>6.2&&!this.entryTriggered){this.entryTriggered=true;this.canvas.classList.add('is-entering');const id=this.zoomFocusId;setTimeout(()=>this.onSelect?.(id),520);}}}
+    if(this.zoomFocusId){const target=this.nodes.find(node=>node.id===this.zoomFocusId);if(target){const ease=.14;this.cameraTarget.x+=(target.x-this.cameraTarget.x)*ease;this.cameraTarget.y+=(target.y-this.cameraTarget.y)*ease;this.cameraTarget.z+=(target.z-this.cameraTarget.z)*ease;if(this.zoom>6.2&&!this.entryTriggered){this.entryTriggered=true;this.canvas.classList.add('is-entering');const id=this.zoomFocusId;setTimeout(()=>this.onSelect?.(id),520);}}}
     if (this.solarSystem && !this.drag && !this.pinch && this.pointers.size===0) {
       this.yaw += this.velocity.yaw; this.pitch=clamp(this.pitch+this.velocity.pitch,-1.18,1.18);
       this.panX+=this.velocity.panX;this.panY+=this.velocity.panY;
@@ -579,7 +579,7 @@ export class UniverseCanvas {
       const points = Array.from(this.pointers.values()).slice(0, 2);
       const distance = Math.hypot(points[0].x - points[1].x, points[0].y - points[1].y);
       this.pinch = { distance: Math.max(1, distance), zoom: this.zoom };
-      if(this.solarSystem&&this.drag?.nodeId)this.zoomFocusId=this.drag.nodeId;
+      if(this.drag?.nodeId)this.zoomFocusId=this.drag.nodeId;else if(this.hovered&&this.hovered!=='universe')this.zoomFocusId=this.hovered;if(this.zoomFocusId)this.entryTriggered=false;
       this.drag = null;
       this.gestureMoved = true;
       return;
@@ -686,7 +686,7 @@ export class UniverseCanvas {
   onWheel(event) {
     event.preventDefault();
     this.zoom = clamp(this.zoom * Math.exp(-event.deltaY * 0.001), 0.22, 9.5);
-    if(this.solarSystem&&this.hovered&&this.hovered!=='universe'){this.zoomFocusId=this.hovered;this.entryTriggered=false;}
+    if(this.hovered&&this.hovered!=='universe'&&this.zoomFocusId!==this.hovered){this.zoomFocusId=this.hovered;this.entryTriggered=false;}if(this.zoom<=6.2){this.entryTriggered=false;this.canvas.classList.remove('is-entering');}
     this.render();
   }
 
