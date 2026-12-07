@@ -1017,3 +1017,17 @@ main.princeai-immersive .view-enter {
   main { padding-bottom:110px; }
 }
 @media (min-width:1024px) { .mobile-nav { display:none !important; } }
+
+:root[data-theme="dark"] .lumen-intro,
+:root[data-theme="continuum-dark"] .lumen-intro,
+:root[data-theme="little-universe-dark"] .lumen-intro {
+  background:var(--surface-soft);
+  color:var(--ink);
+  border-color:var(--border);
+}
+:root[data-theme="dark"] .lumen-intro p,
+:root[data-theme="continuum-dark"] .lumen-intro p,
+:root[data-theme="little-universe-dark"] .lumen-intro p { color:var(--muted); }
+:root[data-theme="dark"] .lumen-frame,
+:root[data-theme="continuum-dark"] .lumen-frame,
+:root[data-theme="little-universe-dark"] .lumen-frame { background:var(--canvas); }
