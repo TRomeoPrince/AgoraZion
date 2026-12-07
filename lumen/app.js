@@ -326,12 +326,15 @@ function applyAgoraAppearance(theme, tokens = {}) {
   if (!AGORA_THEMES.has(theme)) return;
   const root = document.documentElement;
   const body = document.body;
-  const set = (name, value) => { if (typeof value === 'string' && value.trim()) root.style.setProperty(name, value.trim()); };
+  const set = (name, value) => {
+    if (typeof value !== 'string' || !value.trim()) return;
+    root.style.setProperty(name, value.trim());
+    body.style.setProperty(name, value.trim());
+  };
   const card = tokens.card || {};
   const button = tokens.button || {};
   const input = tokens.input || {};
   const hero = tokens.hero || {};
-  set('--page', tokens.canvas);
   set('--page', tokens.canvas);
   set('--ink', tokens.ink);
   set('--ink-2', tokens.softInk || tokens.ink);
