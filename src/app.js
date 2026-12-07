@@ -164,6 +164,7 @@ function render() {
   const route = routeName();
   main.classList.toggle('princeai-immersive', route === 'prince-ai');
   document.querySelector('#page-label').textContent = labels[route];
+  document.title = `${labels[route]} — Agora Zion`;
   document.querySelector('#today-date').textContent = niceDate();
   document.querySelectorAll('[data-nav]').forEach(node => {
     const isActive = node.dataset.nav === route;
@@ -396,11 +397,13 @@ function renderHome() {
           </a>`).join('')}
       </section>
       <section class="command-centre-status surface-card" aria-label="Local storage and quick links">
-        <div class="command-centre-storage"><span class="command-centre-status-dot" aria-hidden="true"></span><span>Local-first storage active</span></div>
+        <div class="command-centre-storage"><span class="command-centre-status-dot" aria-hidden="true"></span><span>Active · Stored locally in browser</span></div>
         <nav class="command-centre-quicklinks" aria-label="More command centre destinations">
           <a href="#/universe">The Universe <span aria-hidden="true">↗</span></a>
           <a href="#/timeline">Time Machine <span aria-hidden="true">↗</span></a>
           <a href="#/connect">Agora Connect <span aria-hidden="true">↗</span></a>
+          <button class="command-centre-export" type="button" data-action="export">Export Backup <span aria-hidden="true">↓</span></button>
+          <a class="command-centre-vault" href="#/vault">Open Legacy Vault <span aria-hidden="true">↗</span></a>
         </nav>
       </section>
     </section>`;
