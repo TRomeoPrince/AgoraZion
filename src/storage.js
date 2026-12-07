@@ -1,4 +1,5 @@
 import { DEFAULT_STATE, CATEGORIES, STATUSES, TOOL_CATEGORIES } from './data.js';
+import { DEFAULT_THEME, isTheme } from './themes.js';
 export const STORAGE_KEY = 'project-echo:v1';
 export const MAX_TEXT = 12000;
 const clone = value => JSON.parse(JSON.stringify(value));
@@ -80,7 +81,7 @@ export function normalizeState(input) {
   }
   const github = input.github && typeof input.github === 'object' ? input.github : {};
   return { schema: 1,
-    profile: { name: cleanString(profile.name, 60) || defaults.profile.name, github: cleanString(profile.github, 39).replace(/[^\w-]/g, '') || defaults.profile.github, theme: ['light','dark','continuum-light','continuum-dark','little-universe-light','little-universe-dark'].includes(profile.theme) ? profile.theme : 'light', reducedMotion: !!profile.reducedMotion },
+    profile: { name: cleanString(profile.name, 60) || defaults.profile.name, github: cleanString(profile.github, 39).replace(/[^\w-]/g, '') || defaults.profile.github, theme: isTheme(profile.theme) ? profile.theme : DEFAULT_THEME, reducedMotion: !!profile.reducedMotion },
     projects, tools, milestones, ideas, letters, intentions, achievements: [],
     github: { checkedAt: typeof github.checkedAt === 'string' ? github.checkedAt : null, repoCount: Number.isInteger(github.repoCount) && github.repoCount >= 0 ? github.repoCount : null, recent: (Array.isArray(github.recent) ? github.recent : []).slice(0, 6).map(r => ({ name: cleanString(r?.name, 100), url: safeUrl(r?.url), description: cleanString(r?.description, 300), updated: cleanString(r?.updated, 40) })) },
   };

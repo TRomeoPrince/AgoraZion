@@ -1,11 +1,5 @@
-const ECHO_THEMES = new Set([
-  "light",
-  "dark",
-  "continuum-light",
-  "continuum-dark",
-  "little-universe-light",
-  "little-universe-dark"
-]);
+import { isTheme } from "../../src/themes.js";
+
 
 const safeCssValue = value =>
   typeof value === "string" &&
@@ -14,7 +8,7 @@ const safeCssValue = value =>
   !/[;{}<>]|url\s*\(/i.test(value);
 
 export function isEchoTheme(theme) {
-  return ECHO_THEMES.has(theme);
+  return isTheme(theme);
 }
 
 export function applyEchoTheme(root, theme, tokens = null) {

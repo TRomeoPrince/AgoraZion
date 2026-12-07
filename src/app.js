@@ -4,6 +4,7 @@ import { e, shortDate, niceDate, tag, status, external, emptyState, sectionTop }
 import { UniverseCanvas, SHARED_UNIVERSE_VIEW } from './universe.js';
 import { renderConnectPage, loadConnectPage, handleConnectAction, finishConnectOAuth, updateConnectRepoSearch } from './connect.js';
 import './workspace-bridge.js';
+import { THEME_COLORS, isTheme } from './themes.js';
 import { PRINCE_AI_ORIGIN, buildPrinceAIEmbedURL, isPrinceAIReadyMessage, postPrinceAITheme } from './princeai-bridge.js';
 
 let state = loadState();
@@ -55,7 +56,7 @@ function theme() {
   document.documentElement.dataset.theme = selected;
   document.documentElement.dataset.reducedMotion = String(state.profile.reducedMotion);
   document.querySelector('#avatar-button').textContent = state.profile.name.slice(0, 1).toUpperCase() || 'E';
-  const colors = { light: '#f7f6f2', dark: '#121a27', 'continuum-light': '#f5f7f3', 'continuum-dark': '#0e1916', 'little-universe-light': '#faf8f3', 'little-universe-dark': '#10182c' };
+  const colors = THEME_COLORS;
   document.querySelector('meta[name="theme-color"]').content = colors[selected] || colors.light;
 }
 function echoThemeTokens() {
@@ -604,7 +605,7 @@ function handleClick(event){
  if(a==='retry-prince-ai'){retryPrinceAI();return;}
  if(a==='set-theme'){
    const next=target.dataset.theme;
-   if(['light','dark','continuum-light','continuum-dark','little-universe-light','little-universe-dark'].includes(next)){
+   if(isTheme(next)){
      state.profile.theme=next;save();render();
      toast('Appearance updated.');
    }

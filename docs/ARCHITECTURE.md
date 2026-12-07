@@ -95,3 +95,12 @@ The nested service worker is scoped to `/prince-os/` and uses the `prince-os-ech
 The shell is the owner of global navigation, profile-level appearance and the overall workspace frame. First-party workspaces remain independently deployable modules, but are embedded same-origin and use `src/workspace-bridge.js` as their host contract. The parent sends a validated `agora:theme` message; the bridge emits an `agora:appearance` event and reports readiness. Modules map the shared appearance onto their own design tokens rather than maintaining a competing global theme toggle while embedded. CONTINUUM, PRINCE OS, Little Universe and LUMEN retain their own domain features and existing local-storage namespaces. No private workspace records are copied into the Agora shell by this bridge. Module-specific navigation remains available where needed; the host remains the single global wayfinding layer.
 
 This is a same-origin integration boundary, not a claim that independent backends or databases are synchronized. Cross-module business data exchange must be added through explicit, permissioned APIs/events with a defined schema; it must never be achieved by reading another module's local storage.
+
+
+## Theme registry
+
+`src/themes.js` is the only place where valid appearance names, the default theme and the browser `theme-color` values are defined. The shell, both bridges, CONTINUUM, LUMEN and PRINCE OS import `isTheme` from it. To add a theme: add it to `THEMES` and `THEME_COLORS`, add a settings button in `src/app.js`, add its CSS, and bump the cache version in `sw.js`. `tests/themes.test.js` fails if a module keeps its own copy of the list or if settings lacks a button for a registered theme.
+
+## Syntax checks
+
+`npm run check` runs `scripts/check.mjs`, which `node --check`s every `.js` and `.mjs` file in the repository. New files are covered automatically.

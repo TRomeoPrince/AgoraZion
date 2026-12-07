@@ -13,13 +13,10 @@ import { buildPrompt, renderCouncil } from './pages/council.js';
 import { renderCapsule } from './pages/capsule.js';
 import { renderSettings } from './pages/settings.js';
 import { embedded } from '../../src/workspace-bridge.js';
+import { isTheme } from '../../src/themes.js';
 
-const AGORA_THEME_NAMES = new Set([
-  'light', 'dark', 'continuum-light', 'continuum-dark',
-  'little-universe-light', 'little-universe-dark'
-]);
 function applyAgoraAppearance(theme = window.__agoraTheme, tokens = window.__agoraThemeTokens) {
-  if (!embedded || !AGORA_THEME_NAMES.has(theme)) return;
+  if (!embedded || !isTheme(theme)) return;
   const root = document.documentElement;
   root.dataset.agoraTheme = theme;
   root.dataset.theme = theme.endsWith('dark') || theme === 'dark' ? 'dark' : 'light';

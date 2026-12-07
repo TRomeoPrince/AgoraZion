@@ -1,10 +1,7 @@
+import { isTheme } from "./themes.js";
+
 export const PRINCE_AI_ORIGIN = "http://127.0.0.1:8000";
 
-const ALLOWED_THEMES = new Set([
-  "light", "dark",
-  "continuum-light", "continuum-dark",
-  "little-universe-light", "little-universe-dark"
-]);
 
 export function buildPrinceAIEmbedURL(parentOrigin) {
   const origin = typeof parentOrigin === "string" ? parentOrigin : "";
@@ -23,7 +20,7 @@ export function isPrinceAIReadyMessage(event, targetWindow) {
 }
 
 export function postPrinceAITheme(targetWindow, theme, tokens) {
-  if (!targetWindow || !ALLOWED_THEMES.has(theme)) return false;
+  if (!targetWindow || !isTheme(theme)) return false;
   try {
     targetWindow.postMessage({
       type: "agora:theme",

@@ -2,8 +2,10 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import vm from "node:vm";
+import { isTheme } from "../src/themes.js";
 
 const source = fs.readFileSync(new URL("../src/workspace-bridge.js", import.meta.url), "utf8")
+  .replace(/^import .*$/m, "")
   .replace("export { embedded };", "");
 
 function boot() {
@@ -19,7 +21,7 @@ function boot() {
   };
   const location = { search: "?embed=1", origin: "https://agora.example", pathname: "/continuum/index.html" };
   vm.runInNewContext(source, {
-    window, location, document: { documentElement: root },
+    window, location, isTheme, document: { documentElement: root },
     URLSearchParams,
     CustomEvent: function CustomEvent(type, options) { this.type = type; this.detail = options.detail; }
   });

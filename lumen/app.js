@@ -1,4 +1,5 @@
 import '../src/workspace-bridge.js';
+import { isTheme } from '../src/themes.js';
 import { addDays, CATEGORIES, dailySpark, daysUntil, escapeHtml, exportBackup, filterRecords, isUnlocked, localDate, makeRecord, mergeImport, normalizeRecord, SPARKS, stats } from './src/core.mjs';
 
 const STORAGE_KEY = 'lumen.universe.v1';
@@ -321,9 +322,8 @@ if (new URLSearchParams(location.search).get('embed') === '1' && window.parent !
   requestAnimationFrame(reportEmbeddedHeight);
 }
 
-const AGORA_THEMES = new Set(['light','dark','continuum-light','continuum-dark','little-universe-light','little-universe-dark']);
 function applyAgoraAppearance(theme, tokens = {}) {
-  if (!AGORA_THEMES.has(theme)) return;
+  if (!isTheme(theme)) return;
   const root = document.documentElement;
   const body = document.body;
   const set = (name, value) => {
