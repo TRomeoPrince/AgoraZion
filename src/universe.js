@@ -356,6 +356,15 @@ export class UniverseCanvas {
     c.shadowBlur = 0;
   }
 
+  drawWorkspaceTooltip(node,point){
+    const c=this.ctx,w=214,h=58,x=clamp(point.x-w/2,8,this.w-w-8),y=clamp(point.y-76,8,this.h-h-12);
+    c.save();c.fillStyle='rgba(5,10,21,.9)';c.strokeStyle='rgba(226,232,240,.22)';c.lineWidth=1;
+    c.beginPath();c.roundRect(x,y,w,h,9);c.fill();c.stroke();
+    c.font='700 11px DM Sans,sans-serif';c.textAlign='left';c.textBaseline='top';c.fillStyle='#f8fafc';c.fillText(node.name,x+11,y+9);
+    c.font='400 9px DM Sans,sans-serif';c.fillStyle='#aab8ca';c.fillText((node.description||'Workspace').slice(0,39),x+11,y+25);
+    c.font='600 9px DM Sans,sans-serif';c.fillStyle='#e8c66f';c.fillText('Click to enter  →',x+11,y+41);c.restore();
+  }
+
   drawSolarSun(x,y,smallest){
     const c=this.ctx,r=Math.max(19,Math.min(30,smallest*.075));
     const corona=c.createRadialGradient(x,y,r*.2,x,y,r*3.8);
@@ -367,6 +376,9 @@ export class UniverseCanvas {
     c.fillStyle=sun;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();c.restore();
     c.font='800 18px Space Grotesk,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillStyle='#633a08';c.fillText('AZ',x,y);
     c.font='600 8px DM Sans,sans-serif';c.fillStyle='rgba(255,239,190,.8)';c.fillText('AGORA ZION',x,y+r+14);
+    if(this.hovered==='universe'){
+      c.font='700 10px DM Sans,sans-serif';c.fillStyle='#f7d982';c.fillText('THE UNIVERSE · ENTER',x,y-r-17);
+    }
   }
 
   drawPlanet(node, point, active, index) {
@@ -501,6 +513,10 @@ export class UniverseCanvas {
 
     for (const item of projected) {
       this.drawPlanet(item.node, item.point, item.node.id === this.selected || item.node.id === this.hovered, item.index);
+    }
+    if(this.solarSystem&&this.hovered&&this.hovered!=='universe'){
+      const item=projected.find(entry=>entry.node.id===this.hovered);
+      if(item)this.drawWorkspaceTooltip(item.node,item.point);
     }
 
     if(this.solarSystem)this.drawSolarSun(sceneCenterX,sceneCenterY,smallest);
