@@ -134,7 +134,9 @@ test('shared galaxy engine uses deep-space rendering and elastic solar node drag
  assert.match(source,/kind: hit \? 'move' : 'orbit'/);
   assert.match(source,/this\.zoom = clamp\(this\.zoom \* Math\.exp/);
   assert.match(source,/if\(this\.zoomFocusId\)/);
-  assert.match(source,/if\(this\.hovered&&this\.hovered!==\x27universe\x27&&this\.zoomFocusId!==this\.hovered\)/);
+  assert.match(source,/const pointerTarget=this\.hitTest\(this\.coords\(event\)\)/);
+  assert.match(source,/this\.entryTimer=setTimeout/);
+  assert.match(source,/this\.cameraTarget\.x\+\=\(0-this\.cameraTarget\.x\)\*ease/);
   assert.match(source,/this\.zoom>6\.2&&!this\.entryTriggered/);
  assert.match(styles,/\.orbital-galaxy-3d\{background:.*#03050a!important/s);
 });
