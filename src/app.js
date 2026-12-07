@@ -5,6 +5,7 @@ import { UniverseCanvas, SHARED_UNIVERSE_VIEW } from './universe.js';
 import { renderConnectPage, loadConnectPage, handleConnectAction, finishConnectOAuth, updateConnectRepoSearch } from './connect.js';
 import './workspace-bridge.js';
 import { THEME_COLORS, isTheme } from './themes.js';
+import { ROUTE_LABELS, isRoute, galaxyWorkspaces } from './registry.js';
 import { PRINCE_AI_ORIGIN, buildPrinceAIEmbedURL, isPrinceAIReadyMessage, postPrinceAITheme } from './princeai-bridge.js';
 
 let state = loadState();
@@ -18,7 +19,7 @@ let toolFilter = 'all';
 const main = document.querySelector('#main');
 const dialog = document.querySelector('#editor-modal');
 const modalRoot = document.querySelector('#modal-root');
-const labels = { home: 'Overview', universe: 'The Universe', tools: 'Workspace Directory', connect: 'Agora Connect', engineering: 'Engineering Memory', 'prince-os': 'Founder OS', 'prince-ai': 'PrinceAI · SENTINEL', 'little-universe': 'Little Universe', lumen: 'LUMEN · Keepsakes', timeline: 'Time Machine', lab: 'Idea Laboratory', vault: 'Legacy Vault', settings: 'Appearance & Settings' };
+const labels = ROUTE_LABELS;
 const categoryOptions = (selected = 'creative') => Object.entries(CATEGORIES).map(([id,c])=>`<option value="${id}" ${selected===id?'selected':''}>${e(c.name)}</option>`).join('');
 const statusOptions = (selected = 'Exploring') => STATUSES.map(s=>`<option ${selected===s?'selected':''}>${e(s)}</option>`).join('');
 const stageOptions = (selected = 'spark') => IDEA_STAGES.map(s=>`<option value="${s.id}" ${selected===s.id?'selected':''}>${e(s.label)}</option>`).join('');
@@ -32,7 +33,7 @@ const INTERNAL_SPACES = [
   { id: 'prince-os-space', name: 'PRINCE OS', category: 'Productivity', icon: '✦', description: 'The Founder’s Command Center for projects, missions, manual finances, notes, AI Council briefs and your 2030 Time Capsule.', route: 'prince-os', sourceUrl: 'https://github.com/TRomeoPrince/Random1', editable: false },
   { id: 'prince-ai-space', name: 'PrinceAI / SENTINEL', category: 'AI & research', icon: '◈', description: 'Your local AI assistant and software-project intelligence workspace, sharing Agora Zion’s active appearance.', route: 'prince-ai', sourceUrl: 'https://github.com/TRomeoPrince/PrinceAI', editable: false },
 ];
-const routeName = () => { const r = location.hash.replace(/^#\/?/, '').split('?')[0]; return Object.hasOwn(labels, r) ? r : 'home'; };
+const routeName = () => { const r = location.hash.replace(/^#\/?/, '').split('?')[0]; return isRoute(r) ? r : 'home'; };
 
 function save() {
   if (!persistState(state)) toast('This browser could not save your changes. Export a backup to keep them.', 'error');
@@ -180,15 +181,7 @@ function render() {
   syncEmbeddedTheme();
   const node = main.querySelector('canvas');
   if (node && route === 'home') {
-    const workspaces = [
-      { id:'prince-os', name:'Founder OS', description:'Your founder command centre.', color:'#e8a83e', orbit:1, phase:0.2 },
-      { id:'engineering', name:'Engineering Memory', description:'Architecture, decisions and technical continuity.', color:'#38bdf8', orbit:1, phase:Math.PI },
-      { id:'lumen', name:'LUMEN · Keepsakes', description:'A quiet garden for moments worth keeping.', color:'#eee6d2', orbit:2, phase:1.1 },
-      { id:'little-universe', name:'Little Universe', description:'Friendship, gratitude and shared memories.', color:'#d58ad8', orbit:2, phase:4.2 },
-      { id:'lab', name:'Idea Laboratory', description:'Explore ideas, experiments and new possibilities.', color:'#34d399', orbit:3, phase:0.1 },
-      { id:'timeline', name:'Time Machine', description:'Revisit milestones and the story so far.', color:'#9b8cf4', orbit:3, phase:2.45 },
-      { id:'vault', name:'Legacy Vault', description:'Keep important words and archives safe.', color:'#c77c42', orbit:3, phase:4.45 },
-    ];
+    const workspaces = galaxyWorkspaces();
     canvas = new UniverseCanvas(node, workspaces, {
       compact:true, solarSystem:true, reducedMotion:state.profile.reducedMotion,
       onSelect:id=>{ if(id==='universe')location.hash='#/universe';else if(workspaces.some(space=>space.id===id))location.hash='#/'+id; },
