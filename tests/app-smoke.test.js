@@ -295,7 +295,7 @@ test('Overview receives its own cosmic surface and engineered galaxy frame',()=>
  const app=readFileSync(new URL('../src/app.js',import.meta.url),'utf8');
  const styles=readFileSync(new URL('../styles.css',import.meta.url),'utf8');
  const universe=readFileSync(new URL('../src/universe.js',import.meta.url),'utf8');
- assert.match(app,/overview-active', route === 'home'/);
+ assert.match(app,/overview-immersive', route === 'home'/);
  assert.match(app,/GALAXY NAVIGATION/);
  assert.match(styles,/background:#0B1120/);
  assert.match(styles,/rgba\(212,175,55,\.18\)/);
