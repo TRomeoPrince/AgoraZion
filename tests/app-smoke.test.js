@@ -111,17 +111,16 @@ test('direct hash loading renders the requested initial route before any navigat
 });
 test('Overview galaxy exposes hands-on motion, speed, zoom and reset controls',()=>{
   nav('home');const html=page();
-  for(const action of ['galaxy-pause','galaxy-speed-down','galaxy-speed-up','galaxy-reset']) assert.ok(html.includes('data-action="'+action+'"'),`Missing galaxy control: ${action}`);
+  assert.ok(!html.includes('galaxy-controls'),'The visible speed/pause control bar should be removed');
+  assert.match(html,/Double-tap empty space to pause/);
+  assert.match(html,/Hold right to speed up \/ left to slow down/);
   assert.match(html,/Drag the galaxy to steer/); assert.match(html,/Scroll or pinch to fly in/); assert.match(html,/Tap to enter/); assert.match(html,/class="galaxy-canvas"/);
 });
 test('Overview uses the immersive shared 3D solar-system canvas',()=>{
   nav('home');const html=page();
   assert.ok(html.includes('orbital-galaxy-3d'));
   assert.match(html,/class="galaxy-canvas"/);
-  assert.match(html,/data-action="galaxy-speed-down"/);
-  assert.match(html,/data-action="galaxy-speed-up"/);
-  assert.match(html,/data-action="galaxy-pause"/);
-  assert.match(html,/data-action="galaxy-reset"/);
+  assert.ok(!html.includes('galaxy-controls'));
   assert.ok(!html.includes('galaxy-orbit orbit-1'));
   assert.ok(!html.includes('command-centre-workspaces'));
 });
@@ -138,6 +137,10 @@ test('shared galaxy engine uses deep-space rendering and elastic solar node drag
   assert.match(source,/this\.entryTimer=setTimeout/);
   assert.match(source,/this\.cameraTarget\.x\+\=\(0-this\.cameraTarget\.x\)\*ease/);
   assert.match(source,/this\.zoom>6\.2&&!this\.entryTriggered/);
+  assert.match(source,/this\.speed = 0\.5/);
+  assert.match(source,/this\.speed=\.5;this\.paused=false/);
+  assert.match(source,/this\.lastTapAt/);
+  assert.match(source,/this\.longPressTimer=setTimeout/);
  assert.match(styles,/\.orbital-galaxy-3d\{background:.*#03050a!important/s);
 });
 test('initial landing contains the Command Centre workspace dashboard',()=>{
