@@ -390,7 +390,7 @@ function renderOrbitalGalaxy() {
     return `<div class="galaxy-orbit orbit-${level}" style="--orbit-duration:${[65,95,130][level-1]}s" aria-label="Orbit ${level}">${entries}</div>`;
   }).join('');
   return `<section class="orbital-galaxy" aria-label="Agora Zion orbital workspace navigation">
-    <div class="galaxy-nebula" aria-hidden="true"></div><div class="galaxy-starfield" aria-hidden="true">${stars}</div><div class="galaxy-shooting-star" aria-hidden="true"></div>
+    <div class="galaxy-nebula" aria-hidden="true"></div><div class="galaxy-starfield" aria-hidden="true">${stars}</div>
     <div class="galaxy-system">
       ${orbitNodes}
       <a class="galaxy-sun" href="#/universe" aria-label="Enter The Universe">
