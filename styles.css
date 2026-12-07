@@ -1031,3 +1031,14 @@ main.princeai-immersive .view-enter {
 :root[data-theme="dark"] .lumen-frame,
 :root[data-theme="continuum-dark"] .lumen-frame,
 :root[data-theme="little-universe-dark"] .lumen-frame { background:var(--canvas); }
+
+:root[data-theme="dark"] .primary-btn,
+:root[data-theme="continuum-dark"] .primary-btn,
+:root[data-theme="little-universe-dark"] .primary-btn,
+:root[data-theme="dark"] .pill-filter.active,
+:root[data-theme="continuum-dark"] .pill-filter.active,
+:root[data-theme="little-universe-dark"] .pill-filter.active {
+  background:var(--accent);
+  border-color:var(--accent);
+  color:#111827;
+}
