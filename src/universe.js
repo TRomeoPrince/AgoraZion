@@ -503,8 +503,8 @@ export class UniverseCanvas {
       this.drawPlanet(item.node, item.point, item.node.id === this.selected || item.node.id === this.hovered, item.index);
     }
 
-    this.drawCore(sceneCenterX, sceneCenterY, smallest);
     if(this.solarSystem)this.drawSolarSun(sceneCenterX,sceneCenterY,smallest);
+    else this.drawCore(sceneCenterX, sceneCenterY, smallest);
     this.lastRender = performance.now();
   }
 
@@ -517,7 +517,7 @@ export class UniverseCanvas {
 
     const elapsed = this.lastFrame ? Math.min(60, now - this.lastFrame) : 16;
     this.lastFrame = now;
-    this.t += elapsed * 0.001;
+    if (!this.solarSystem) this.t += elapsed * 0.001;
     if (!this.paused && this.solarSystem) this.t += elapsed * .00035 * this.speed;
     if (this.solarSystem && !this.drag && !this.pinch && this.pointers.size===0) {
       this.yaw += this.velocity.yaw; this.pitch=clamp(this.pitch+this.velocity.pitch,-1.18,1.18);
