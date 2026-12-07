@@ -389,14 +389,23 @@ function renderOrbitalGalaxy() {
     </a>`).join('');
     return `<div class="galaxy-orbit orbit-${level}" style="--orbit-duration:${[65,95,130][level-1]}s" aria-label="Orbit ${level}">${entries}</div>`;
   }).join('');
-  return `<section class="orbital-galaxy" aria-label="Agora Zion orbital workspace navigation">
+  return `<section class="orbital-galaxy" aria-label="Agora Zion interactive orbital workspace navigation" data-galaxy-zoom="1" data-galaxy-speed="1">
     <div class="galaxy-nebula" aria-hidden="true"></div><div class="galaxy-starfield" aria-hidden="true">${stars}</div>
+    <div class="galaxy-controls" aria-label="Galaxy controls">
+      <button type="button" data-action="galaxy-pause" aria-pressed="false" title="Pause or resume orbit motion">Ⅱ <span>Pause</span></button>
+      <button type="button" data-action="galaxy-speed" title="Change orbit speed">1× <span>Speed</span></button>
+      <span class="galaxy-control-divider" aria-hidden="true"></span>
+      <button type="button" data-action="galaxy-zoom-out" title="Zoom out">−</button>
+      <button type="button" data-action="galaxy-zoom-in" title="Zoom in">+</button>
+      <button type="button" data-action="galaxy-reset" title="Reset galaxy view">↺ <span>Reset</span></button>
+    </div>
     <div class="galaxy-system">
       ${orbitNodes}
       <a class="galaxy-sun" href="#/universe" aria-label="Enter The Universe">
         <span class="galaxy-sun-label">AZ</span><span class="galaxy-sun-hover">THE UNIVERSE · ENTER</span>
       </a>
     </div>
+    <div class="galaxy-drag-hint" aria-live="polite">Drag an empty orbit to turn it · use + / − to zoom</div>
     <div class="galaxy-caption" aria-hidden="true">AGORA ZION <span>·</span> YOUR WORKSPACES, IN ORBIT</div>
   </section>`;
 }
@@ -625,6 +634,33 @@ function handleClick(event){
    return;
  }
  if(a==='close-modal')closeModal();
+ if(a.startsWith('galaxy-')){
+   const galaxy=document.querySelector('.orbital-galaxy');if(!galaxy)return;
+   if(a==='galaxy-pause'){
+     const paused=galaxy.classList.toggle('is-paused');
+     target.setAttribute('aria-pressed',String(paused));
+     target.innerHTML=paused?'▶ <span>Resume</span>':'Ⅱ <span>Pause</span>';
+   }
+   if(a==='galaxy-speed'){
+     const speeds=[0.5,1,1.5,2],current=Number(galaxy.dataset.galaxySpeed)||1,next=speeds[(speeds.indexOf(current)+1)%speeds.length];
+     galaxy.dataset.galaxySpeed=String(next);
+     galaxy.querySelectorAll('.galaxy-orbit').forEach((orbit,index)=>orbit.style.animationDuration=( [65,95,130][index]/next)+'s');
+     target.innerHTML=next+'× <span>Speed</span>';
+   }
+   if(a==='galaxy-zoom-in'||a==='galaxy-zoom-out'){
+     const current=Number(galaxy.dataset.galaxyZoom)||1,next=Math.max(.75,Math.min(1.35,+(current+(a==='galaxy-zoom-in'?.1:-.1)).toFixed(2)));
+     galaxy.dataset.galaxyZoom=String(next);galaxy.querySelector('.galaxy-system').style.setProperty('--galaxy-zoom',next);
+   }
+   if(a==='galaxy-reset'){
+     galaxy.classList.remove('is-paused');
+     galaxy.dataset.galaxyZoom='1';galaxy.dataset.galaxySpeed='1';
+     galaxy.querySelector('.galaxy-system').style.setProperty('--galaxy-zoom','1');
+     galaxy.querySelectorAll('.galaxy-orbit').forEach((orbit,index)=>{orbit.classList.remove('is-manual');orbit.style.transform='';orbit.style.animationDuration=[65,95,130][index]+'s';});
+     const pause=galaxy.querySelector('[data-action="galaxy-pause"]');pause?.setAttribute('aria-pressed','false');if(pause)pause.innerHTML='Ⅱ <span>Pause</span>';
+     const speed=galaxy.querySelector('[data-action="galaxy-speed"]');if(speed)speed.innerHTML='1× <span>Speed</span>';
+   }
+   return;
+ }
  if(a==='universe-mode'){
    const mode=target.dataset.mode;
    if(canvas?.setMode(mode)){
@@ -719,6 +755,21 @@ function init(){
  theme();
  if(!location.hash)history.replaceState(null,'','#/home');
  window.addEventListener('hashchange',()=>{render();window.scrollTo({top:0,behavior:'instant'});});
+ document.addEventListener('pointerdown',event=>{
+   const orbit=event.target.closest('.galaxy-orbit');if(!orbit||event.target.closest('.galaxy-planet'))return;
+   const rect=orbit.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+   orbit.dataset.dragging='true';orbit.dataset.dragStartAngle=String(Math.atan2(event.clientY-cy,event.clientX-cx)*180/Math.PI);
+   orbit.dataset.dragBase=String(Number(orbit.dataset.manualAngle)||0);orbit.classList.add('is-manual');orbit.setPointerCapture?.(event.pointerId);
+ });
+ document.addEventListener('pointermove',event=>{
+   const orbit=document.querySelector('.galaxy-orbit[data-dragging="true"]');if(!orbit)return;
+   const rect=orbit.getBoundingClientRect(),cx=rect.left+rect.width/2,cy=rect.top+rect.height/2;
+   const angle=Math.atan2(event.clientY-cy,event.clientX-cx)*180/Math.PI;
+   const delta=angle-Number(orbit.dataset.dragStartAngle);
+   const value=Number(orbit.dataset.dragBase)+delta;orbit.dataset.manualAngle=String(value);orbit.style.transform=`translate(-50%,-50%) rotate(${value}deg)`;
+ });
+ document.addEventListener('pointerup',()=>document.querySelectorAll('.galaxy-orbit[data-dragging="true"]').forEach(orbit=>{delete orbit.dataset.dragging;}));
+ document.addEventListener('pointercancel',()=>document.querySelectorAll('.galaxy-orbit[data-dragging="true"]').forEach(orbit=>{delete orbit.dataset.dragging;}));
  document.addEventListener('click',handleClick);
  document.addEventListener('submit',handleSubmit);
  document.addEventListener('change',handleChange);
