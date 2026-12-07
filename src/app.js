@@ -427,11 +427,11 @@ function renderUniverse() {
     '<div class="search-box"><input class="input" id="universe-search" type="search" placeholder="Find a world..." value="' + e(universeSearch) + '" aria-label="Search projects"/></div></div>' +
     '<section class="universe-layout"><div class="star-field">' +
     '<span class="field-count" id="universe-count">' + list.length + ' WORLDS</span>' +
-    '<canvas aria-label="Interactive 3D project galaxy. Drag planets to move them, drag empty space to turn the galaxy, and tap a planet to open its project." role="application" tabindex="0"></canvas>' +
+    '<canvas aria-label="Interactive 3D project galaxy. Drag planets to move them, drag empty space to turn the galaxy, scroll or pinch toward a planet to fly in, and tap a planet to open its project." role="application" tabindex="0"></canvas>' +
     '</div><div class="project-roster"><div class="roster-head"><h2>Your constellation</h2><p>Open any world to see its story.</p></div>' +
     '<div class="roster-scroll" id="roster-scroll">' + roster + '</div>' +
     '<div class="roster-footer">' + list.length + ' of ' + state.projects.length + ' worlds &nbsp; · &nbsp; Yours to shape</div></div></section>' +
-    '<p class="universe-hint">✦ &nbsp; Your seed constellation includes selected projects from your journey. Add, edit or remove anything.</p>';
+    '<p class="universe-hint">✦ &nbsp; Scroll or pinch toward any planet to fly into its world · Tap to enter instantly · Drag planets to move them. Your constellation is yours to shape.</p>';
 }
 function updateUniverseSearch() {
   const list = filteredProjects();
