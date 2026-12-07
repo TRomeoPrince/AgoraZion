@@ -402,14 +402,6 @@ function renderOrbitalGalaxy() {
 }
 
 function renderHome() {
-  const workspaces = [
-    { icon:'⌘', title:'Engineering Memory', description:'Architecture logs, schematics, and technical systems.', route:'engineering' },
-    { icon:'✦', title:'Founder OS', description:'Execution roadmaps, ventures, and operational playbooks.', route:'prince-os' },
-    { icon:'✧', title:'Little Universe', description:'Personal world-building, people, and constellations.', route:'little-universe' },
-    { icon:'✳', title:'LUMEN · Keepsakes', description:'Memories, victories, and letters to your future self.', route:'lumen' },
-    { icon:'⌁', title:'Idea Laboratory', description:'Raw concepts, experiments, and research sparks.', route:'lab' },
-    { icon:'▤', title:'Legacy Vault', description:'Long-term archives, milestones, and portable backups.', route:'vault' },
-  ];
   return `
     <section class="command-centre-home" aria-labelledby="command-centre-title">
       <header class="command-centre-hero">
@@ -418,23 +410,12 @@ function renderHome() {
         <p>Your local-first personal operating system for engineering notes, founder systems, ideas, and keepsakes.</p>
       </header>
       ${renderOrbitalGalaxy()}
-      <section class="command-centre-workspaces" aria-label="Primary workspaces">
-        ${workspaces.map(space => `
-          <a class="command-centre-card" href="#/${space.route}">
-            <span class="command-centre-card-icon" aria-hidden="true">${space.icon}</span>
-            <span class="command-centre-card-copy"><strong>${space.title}</strong><span>${space.description}</span></span>
-            <span class="command-centre-card-arrow" aria-hidden="true">↗</span>
-          </a>`).join('')}
-      </section>
-      <section class="command-centre-status surface-card" aria-label="Local storage and quick links">
+      <section class="command-centre-status surface-card" aria-label="Local storage and backup">
         <div class="command-centre-storage"><span class="command-centre-status-dot" aria-hidden="true"></span><span>Active · Stored locally in browser</span></div>
-        <nav class="command-centre-quicklinks" aria-label="More command centre destinations">
-          <a href="#/universe">The Universe <span aria-hidden="true">↗</span></a>
-          <a href="#/timeline">Time Machine <span aria-hidden="true">↗</span></a>
-          <a href="#/connect">Agora Connect <span aria-hidden="true">↗</span></a>
+        <div class="command-centre-quicklinks">
+          <span class="command-centre-galaxy-hint">Select a planet to navigate your Agora Zion workspaces</span>
           <button class="command-centre-export" type="button" data-action="export">Export Backup <span aria-hidden="true">↓</span></button>
-          <a class="command-centre-vault" href="#/vault">Open Legacy Vault <span aria-hidden="true">↗</span></a>
-        </nav>
+        </div>
       </section>
     </section>`;
 }
