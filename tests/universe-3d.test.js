@@ -108,3 +108,9 @@ test('compact Overview galaxy restores its own saved 3D positions at compact sca
   assert.equal(layout[0].rotation, 0.7);
   assert.equal(layout[0].tilt, 0.2);
 });
+
+test('Overview solar system uses the shared 3D canvas engine with seven routed worlds',()=>{
+  const source=readFileSync(new URL('../src/app.js',import.meta.url),'utf8');
+  assert.match(source,/solarSystem:true/);
+  for(const route of ['prince-os','engineering','lumen','little-universe','lab','timeline','vault']) assert.ok(source.includes("id:'"+route+"'"));
+});
