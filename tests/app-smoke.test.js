@@ -108,7 +108,7 @@ test('direct hash loading renders the requested initial route before any navigat
   assert.match(page(),/Bring the work/);
   assert.equal(document.title,'Founder OS — Agora Zion');
 });
-test('Overview includes an accessible immersive orbital galaxy above the workspace directory',()=>{
+test('Overview makes the orbiting planets its primary workspace navigation',()=>{
   nav('home');
   const html=page();
   assert.ok(html.includes('orbital-galaxy'));
@@ -127,8 +127,9 @@ test('initial landing contains the Command Centre workspace dashboard',()=>{
   assert.equal(document.title,'Overview — Agora Zion');
   assert.match(page(),/COMMAND CENTRE · OVERVIEW/);
   assert.match(page(),/Where builders/);
-  for(const label of ['Engineering Memory','Founder OS','Little Universe','LUMEN · Keepsakes','Idea Laboratory','Legacy Vault']) assert.ok(page().includes(label),`Missing workspace card: ${label}`);
-  for(const route of ['engineering','prince-os','little-universe','lumen','lab','vault','universe','timeline','connect']) assert.ok(page().includes(`#/${route}`),`Missing Command Centre route: ${route}`);
+  for(const label of ['Engineering Memory','Founder OS','Little Universe','LUMEN · Keepsakes','Idea Laboratory','Legacy Vault']) assert.ok(page().includes(label),`Missing orbital navigation planet: ${label}`);
+  assert.ok(!page().includes('command-centre-workspaces'),'Duplicate workspace cards should not replace orbital navigation');
+  for(const route of ['engineering','prince-os','little-universe','lumen','lab','vault','universe','timeline']) assert.ok(page().includes(`#/${route}`),`Missing Command Centre route: ${route}`);
   assert.match(page(),/Active · Stored locally in browser/);
   assert.match(page(),/data-action="export"/);
   assert.match(page(),/href="#\/vault"/);
