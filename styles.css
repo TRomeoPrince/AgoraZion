@@ -1059,13 +1059,10 @@ main.princeai-immersive .view-enter {
 }
 .galaxy-nebula{position:absolute;inset:-20%;z-index:-1;pointer-events:none;opacity:.8;filter:blur(25px);background:radial-gradient(ellipse at 38% 48%,rgba(49,46,129,.16),transparent 35%),radial-gradient(ellipse at 72% 62%,rgba(15,118,110,.1),transparent 32%),radial-gradient(ellipse at 52% 34%,rgba(212,175,55,.07),transparent 30%);animation:nebula-drift 34s ease-in-out infinite alternate}
 .galaxy-starfield{position:absolute;inset:0;pointer-events:none;overflow:hidden}
-.galaxy-star{position:absolute;left:var(--x);top:var(--y);width:var(--star-size);height:var(--star-size);border-radius:50%;background:#eaf2ff;opacity:.35;transform:translate(-50%,-50%)}
+.galaxy-star{display:block!important;position:absolute!important;left:var(--x);top:var(--y);width:var(--star-size);height:var(--star-size);min-width:0;min-height:0;padding:0;margin:0;border:0;border-radius:50%;background:#eaf2ff;opacity:.35;transform:translate(-50%,-50%);box-shadow:none;pointer-events:none}
 .galaxy-star.dust{opacity:.3;box-shadow:0 0 2px rgba(190,211,255,.3)}
 .galaxy-star.mid{opacity:.66;background:#f4f4ff;box-shadow:0 0 4px rgba(219,229,255,.45);animation:twinkle var(--twinkle) ease-in-out var(--delay) infinite alternate}
-.galaxy-star.hero{opacity:.9;background:#fff8df;box-shadow:0 0 7px 1px rgba(255,238,181,.8);animation:twinkle var(--twinkle) ease-in-out var(--delay) infinite alternate}
-.galaxy-star.hero:before,.galaxy-star.hero:after{content:"";position:absolute;left:50%;top:50%;background:linear-gradient(transparent,rgba(255,248,223,.75),transparent);transform:translate(-50%,-50%);border-radius:100%}
-.galaxy-star.hero:before{width:1px;height:12px}.galaxy-star.hero:after{width:12px;height:1px}
-.galaxy-shooting-star{position:absolute;top:16%;left:-18%;width:110px;height:1px;opacity:0;background:linear-gradient(90deg,transparent,rgba(210,225,255,.9),transparent);transform:rotate(25deg);animation:shooting-star 16s linear 5s infinite;pointer-events:none}
+.galaxy-star.hero{opacity:.9;background:#fff8df;box-shadow:0 0 4px 1px rgba(255,238,181,.55);animation:twinkle var(--twinkle) ease-in-out var(--delay) infinite alternate}
 .galaxy-system{position:absolute;width:min(76%,650px);height:min(100%,430px);left:50%;top:50%;transform:translate(-50%,-50%);display:grid;place-items:center}
 .galaxy-orbit{position:absolute;left:50%;top:50%;border:1px solid rgba(255,255,255,.065);border-radius:50%;transform:translate(-50%,-50%);animation:orbit-spin var(--orbit-duration) linear infinite;will-change:transform}
 .galaxy-orbit.orbit-1{width:31%;height:31%}.galaxy-orbit.orbit-2{width:61%;height:61%}.galaxy-orbit.orbit-3{width:92%;height:92%}
@@ -1096,7 +1093,16 @@ main.princeai-immersive .view-enter {
 @keyframes twinkle{0%{opacity:.28;filter:brightness(.8)}100%{opacity:1;filter:brightness(1.7)}}
 @keyframes sun-breathe{0%,100%{transform:scale(1);box-shadow:0 0 25px rgba(250,204,21,.48),0 0 65px rgba(217,119,6,.25)}50%{transform:scale(1.045);box-shadow:0 0 32px rgba(250,204,21,.65),0 0 78px rgba(217,119,6,.34)}}
 @keyframes nebula-drift{to{transform:translate3d(2%,-1%,0) scale(1.05)}}
-@keyframes shooting-star{0%,75%{opacity:0;transform:translate(0,0) rotate(25deg)}78%{opacity:.85}84%{opacity:0;transform:translate(125vw,45vh) rotate(25deg)}100%{opacity:0}}
 @media(max-width:700px){.orbital-galaxy{height:340px;margin-bottom:24px}.galaxy-system{width:94%;height:320px}.galaxy-orbit.orbit-1{width:34%;height:34%}.galaxy-orbit.orbit-2{width:65%;height:65%}.galaxy-orbit.orbit-3{width:96%;height:96%}.galaxy-sun{width:60px;height:60px}.galaxy-tooltip{width:156px}.galaxy-caption{font-size:7px;letter-spacing:.14em}}
-@media(prefers-reduced-motion:reduce){.galaxy-orbit,.galaxy-planet-counter,.galaxy-star,.galaxy-nebula,.galaxy-shooting-star,.galaxy-sun{animation:none!important}.galaxy-planet-core,.galaxy-tooltip{transition:none!important}}
+@media(prefers-reduced-motion:reduce){.galaxy-orbit,.galaxy-planet-counter,.galaxy-star,.galaxy-nebula,.galaxy-sun{animation:none!important}.galaxy-planet-core,.galaxy-tooltip{transition:none!important}}
 :root[data-reduced-motion="true"] .galaxy-orbit,:root[data-reduced-motion="true"] .galaxy-planet-counter,:root[data-reduced-motion="true"] .galaxy-star,:root[data-reduced-motion="true"] .galaxy-nebula,:root[data-reduced-motion="true"] .galaxy-shooting-star,:root[data-reduced-motion="true"] .galaxy-sun{animation:none!important}
+
+/* Galaxy polish: pin-point stars only; no long flare streaks */
+.orbital-galaxy .galaxy-starfield{z-index:0;overflow:hidden}
+.orbital-galaxy .galaxy-star{contain:strict}
+.orbital-galaxy .galaxy-star.hero::before,
+.orbital-galaxy .galaxy-star.hero::after{content:none!important;display:none!important}
+.orbital-galaxy .galaxy-system{z-index:1}
+.orbital-galaxy .galaxy-orbit{border-color:rgba(205,218,239,.075);box-shadow:none}
+.orbital-galaxy .galaxy-orbit:focus-within,
+.orbital-galaxy .galaxy-orbit:has(.galaxy-planet:hover){border-color:rgba(212,175,55,.34);box-shadow:0 0 14px rgba(212,175,55,.035)}
