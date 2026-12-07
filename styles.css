@@ -1162,3 +1162,6 @@ main.princeai-immersive .view-enter {
 .orbital-galaxy-3d .galaxy-controls{z-index:5}
 .galaxy-speed-readout{min-width:28px;text-align:center;color:#f4d987;font:600 11px 'DM Sans',sans-serif}
 .orbital-galaxy-3d .galaxy-drag-hint{z-index:4}
+
+/* Cinematic fly-through entry for the Overview solar system. */
+.orbital-galaxy{perspective:900px}.galaxy-canvas{transform:translateZ(0);transition:transform .52s cubic-bezier(.18,.72,.18,1),filter .52s ease,opacity .52s ease}.galaxy-canvas.is-entering{transform:scale(1.65);filter:brightness(1.9) saturate(1.35);opacity:.12}
