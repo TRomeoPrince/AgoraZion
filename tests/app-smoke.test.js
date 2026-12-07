@@ -111,7 +111,7 @@ test('direct hash loading renders the requested initial route before any navigat
 test('Overview galaxy exposes hands-on motion, speed, zoom and reset controls',()=>{
   nav('home');const html=page();
   for(const action of ['galaxy-pause','galaxy-speed-down','galaxy-speed-up','galaxy-reset']) assert.ok(html.includes('data-action="'+action+'"'),`Missing galaxy control: ${action}`);
-  assert.match(html,/Drag to rotate/); assert.match(html,/class="galaxy-canvas"/);
+  assert.match(html,/Drag the galaxy to steer/); assert.match(html,/Alt \+ drag to move/); assert.match(html,/class="galaxy-canvas"/);
 });
 test('Overview uses the immersive shared 3D solar-system canvas',()=>{
   nav('home');const html=page();
