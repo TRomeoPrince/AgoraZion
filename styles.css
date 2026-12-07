@@ -1110,3 +1110,26 @@ main.princeai-immersive .view-enter {
 
 .command-centre-galaxy-hint{font-size:11px;color:var(--muted);letter-spacing:.02em}
 @media(max-width:650px){.command-centre-galaxy-hint{font-size:10px;max-width:190px;line-height:1.4}}
+
+/* Persistent workspace names: the orbiting planets are self-labelled navigation */
+.orbital-galaxy .galaxy-planet-name{
+  position:absolute;top:50%;width:max-content;max-width:132px;
+  transform:translateY(-50%);padding:4px 8px;border-radius:7px;
+  color:#e8edf6;background:rgba(5,10,21,.76);
+  border:1px solid rgba(214,224,240,.12);
+  box-shadow:0 3px 12px rgba(0,0,0,.2);
+  font:600 10px/1.25 'DM Sans',sans-serif;letter-spacing:.01em;
+  white-space:nowrap;pointer-events:none;z-index:2;
+  text-shadow:0 1px 2px rgba(0,0,0,.7);
+}
+.orbital-galaxy .galaxy-planet.label-right .galaxy-planet-name{left:32px;text-align:left}
+.orbital-galaxy .galaxy-planet.label-left .galaxy-planet-name{right:32px;text-align:right}
+.orbital-galaxy .galaxy-planet:hover .galaxy-planet-name,
+.orbital-galaxy .galaxy-planet:focus-visible .galaxy-planet-name{
+  color:#f7d982;border-color:rgba(212,175,55,.42);background:rgba(5,10,21,.94)
+}
+@media(max-width:700px){
+  .orbital-galaxy .galaxy-planet-name{font-size:9px;padding:3px 5px;max-width:105px}
+  .orbital-galaxy .galaxy-planet.label-right .galaxy-planet-name{left:29px}
+  .orbital-galaxy .galaxy-planet.label-left .galaxy-planet-name{right:29px}
+}
