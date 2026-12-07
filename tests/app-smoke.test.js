@@ -120,11 +120,6 @@ test('Overview includes an accessible immersive orbital galaxy above the workspa
   }
   assert.match(html,/aria-label="Enter The Universe"/);
 });
-test('initial landing contains the Command Centre workspace dashboard',()=>{')+'"'));
-    assert.ok(html.includes('#/'+route));
-  }
-  assert.match(html,/aria-label="Enter The Universe"/);
-});
 test('initial landing contains the Command Centre workspace dashboard',()=>{
   nav('home');
   assert.equal(document.title,'Overview — Agora Zion');
