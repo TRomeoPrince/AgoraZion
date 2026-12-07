@@ -1070,7 +1070,7 @@ main.princeai-immersive .view-enter {
 .galaxy-orbit{position:absolute;left:50%;top:50%;border:1px solid rgba(255,255,255,.065);border-radius:50%;transform:translate(-50%,-50%);animation:orbit-spin var(--orbit-duration) linear infinite;will-change:transform}
 .galaxy-orbit.orbit-1{width:31%;height:31%}.galaxy-orbit.orbit-2{width:61%;height:61%}.galaxy-orbit.orbit-3{width:92%;height:92%}
 .galaxy-orbit:focus-within,.galaxy-orbit:has(.galaxy-planet:hover){animation-play-state:paused;border-color:rgba(212,175,55,.42);box-shadow:0 0 18px rgba(212,175,55,.055)}
-.galaxy-planet{position:absolute;left:50%;top:50%;width:44px;height:44px;display:grid;place-items:center;transform:translate(-50%,-50%) rotate(var(--angle)) translateY(calc(var(--orbit-radius, 50%) * -1)) rotate(calc(var(--angle) * -1));border-radius:50%;text-decoration:none;z-index:3}
+.galaxy-planet{position:absolute;left:50%;top:50%;width:44px;height:44px;display:grid;place-items:center;transform:translate(-50%,-50%);border-radius:50%;text-decoration:none;z-index:3}
 .orbit-1 .galaxy-planet{--orbit-radius:50%}.orbit-2 .galaxy-planet{--orbit-radius:50%}.orbit-3 .galaxy-planet{--orbit-radius:50%}
 .galaxy-planet-counter{width:100%;height:100%;display:grid;place-items:center;animation:orbit-counter var(--orbit-duration) linear infinite;position:relative}
 .galaxy-planet-core{width:var(--planet-size);height:var(--planet-size);display:block;border-radius:50%;position:relative;transition:transform .25s ease,filter .25s ease;box-shadow:0 0 13px var(--planet-glow),inset -4px -4px 7px rgba(0,0,0,.55),inset 2px 2px 5px rgba(255,255,255,.75)}
