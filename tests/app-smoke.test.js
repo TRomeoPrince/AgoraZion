@@ -132,7 +132,10 @@ test('shared galaxy engine uses deep-space rendering and elastic solar node drag
  assert.match(source,/nodeDragVelocity/);
  assert.match(source,/neighbor\.offset/);
  assert.match(source,/kind: hit \? 'move' : 'orbit'/);
- assert.match(source,/this\.zoom = clamp\(this\.zoom \* Math\.exp/);\n  assert.match(source,/if\(this\.zoomFocusId\)/);\n  assert.match(source,/if\(this\.hovered&&this\.hovered!==\x27universe\x27&&this\.zoomFocusId!==this\.hovered\)/);\n  assert.match(source,/this\.zoom>6\.2&&!this\.entryTriggered/);
+  assert.match(source,/this\.zoom = clamp\(this\.zoom \* Math\.exp/);
+  assert.match(source,/if\(this\.zoomFocusId\)/);
+  assert.match(source,/if\(this\.hovered&&this\.hovered!==\x27universe\x27&&this\.zoomFocusId!==this\.hovered\)/);
+  assert.match(source,/this\.zoom>6\.2&&!this\.entryTriggered/);
  assert.match(styles,/\.orbital-galaxy-3d\{background:.*#03050a!important/s);
 });
 test('initial landing contains the Command Centre workspace dashboard',()=>{
