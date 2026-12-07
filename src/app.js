@@ -163,6 +163,7 @@ function render() {
   destroyCanvas(); theme();
   const route = routeName();
   main.classList.toggle('princeai-immersive', route === 'prince-ai');
+  document.body.classList.toggle('overview-active', route === 'home');
   document.querySelector('#page-label').textContent = labels[route];
   document.title = `${labels[route]} — Agora Zion`;
   document.querySelector('#today-date').textContent = niceDate();
@@ -378,6 +379,7 @@ function updateToolDirectory() {
 
 function renderOrbitalGalaxy() {
   return `<section class="orbital-galaxy orbital-galaxy-3d" aria-label="Interactive three-dimensional Agora Zion solar system">
+    <div class="galaxy-frame-header"><span>GALAXY NAVIGATION</span><span>· TAP A PLANET TO ENTER</span></div>
     <canvas class="galaxy-canvas" aria-label="Drag empty space to rotate and tilt the solar system. Scroll or pinch to zoom. Select a planet to open its workspace."></canvas>
 
     <div class="galaxy-drag-hint">Drag the galaxy to steer · Double-tap empty space to pause · Hold right to speed up / left to slow down · Scroll or pinch to fly in · Tap to enter</div>
