@@ -115,7 +115,12 @@ test('Overview includes an accessible immersive orbital galaxy above the workspa
   assert.match(html,/galaxy-starfield/);
   assert.equal((html.match(/class="galaxy-star /g)||[]).length,224);
   for(const [name,route] of [['Founder OS','prince-os'],['Engineering Memory','engineering'],['LUMEN · Keepsakes','lumen'],['Little Universe','little-universe'],['Idea Laboratory','lab'],['Time Machine','timeline'],['Legacy Vault','vault']]){
-    assert.match(html,new RegExp('aria-label="Open '+name.replace(/[.*+?^${}()|[\]\\]/g,'\\test('initial landing contains the Command Centre workspace dashboard',()=>{')+'"'));
+    assert.ok(html.includes('aria-label="Open '+name+'"'),`Missing accessible planet: ${name}`);
+    assert.ok(html.includes('#/'+route),`Missing planet route: ${route}`);
+  }
+  assert.match(html,/aria-label="Enter The Universe"/);
+});
+test('initial landing contains the Command Centre workspace dashboard',()=>{')+'"'));
     assert.ok(html.includes('#/'+route));
   }
   assert.match(html,/aria-label="Enter The Universe"/);
