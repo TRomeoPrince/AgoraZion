@@ -386,7 +386,7 @@ function renderOrbitalGalaxy() {
       <button type="button" data-action="galaxy-speed-up" title="Faster orbital speed">+</button>
       <button type="button" data-action="galaxy-reset" title="Reset camera and simulation">↺ <span>Reset View</span></button>
     </div>
-    <div class="galaxy-drag-hint">Drag to rotate · Shift + drag to pan · Scroll to zoom · Select a planet to enter</div>
+    <div class="galaxy-drag-hint">Drag the galaxy to steer · Drag a planet to spin · Alt + drag to move · Scroll or pinch to fly in · Tap to enter</div>
     <div class="galaxy-caption" aria-hidden="true">AGORA ZION <span>·</span> YOUR WORKSPACES, IN ORBIT</div>
   </section>`;
 }
