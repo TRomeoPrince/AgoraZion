@@ -111,7 +111,9 @@ test('direct hash loading renders the requested initial route before any navigat
 test('Overview includes an accessible immersive orbital galaxy above the workspace directory',()=>{
   nav('home');
   const html=page();
-  assert.ok(html.indexOf('orbital-galaxy')<html.indexOf('command-centre-workspaces'));
+  assert.ok(html.includes('orbital-galaxy'));
+  assert.ok(!html.includes('command-centre-workspaces'));
+  assert.match(html,/Select a planet to navigate your Agora Zion workspaces/);
   assert.match(html,/galaxy-starfield/);
   assert.equal((html.match(/class="galaxy-star /g)||[]).length,224);
   for(const [name,route] of [['Founder OS','prince-os'],['Engineering Memory','engineering'],['LUMEN · Keepsakes','lumen'],['Little Universe','little-universe'],['Idea Laboratory','lab'],['Time Machine','timeline'],['Legacy Vault','vault']]){
