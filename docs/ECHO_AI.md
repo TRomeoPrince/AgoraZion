@@ -1,52 +1,40 @@
 # ECHO AI Gateway
 
-ECHO AI is the shared inference gateway for Agora Zion and its connected workspaces. The current provider is Groq, accessed only from the Cloudflare Worker. The Groq API key is stored as a Cloudflare Worker secret and is never sent to the browser.
+ECHO AI has two deliberately separated access tiers. Groq inference and the API key remain on the Cloudflare Worker; no provider credential is exposed to the browser.
 
 ## Endpoints
 
-- `GET /health` — public, non-sensitive service status.
-- `GET /v1/models` — authenticated model routing information.
-- `POST /v1/chat` — authenticated chat completion.
+- `GET /health` — public service status.
+- `POST /v1/public/chat` — no account; company information and limited customer-care assistant.
+- `GET /v1/models` — Agora Connect session required.
+- `POST /v1/chat` — Agora Connect session required; private assistant.
 
-Base URL: `https://echo-ai-gateway.echo-hub-romeo.workers.dev`
+## Public assistant
 
-## Authentication
+Public visitors can ask about Agora Zion, its publicly documented projects, product orientation, partnerships and basic support. The server supplies a fixed public-only instruction and rejects client-supplied system messages. Public mode has a smaller context/output budget and always uses the economical model route. It must not access internal workspaces, private documents, account records, payment data or administrative tools.
 
-The gateway accepts the short-lived bearer session issued by Agora Connect. It validates that session by calling the existing Echo Connect `/api/auth/me` endpoint. It does not accept a public app-wide API key, and CORS is not treated as authentication.
+It can guide troubleshooting and help draft a support request. It cannot currently submit or store a ticket, email a team member, modify accounts, issue refunds or perform external actions. Those capabilities require separately authenticated, audited integrations.
 
-The browser client reads the existing `echo-connect:session:v1` value from sessionStorage. A user must sign in through Agora Connect before using chat or model lookup.
+## Private assistant
+
+Private ECHO AI uses the short-lived bearer session issued by Agora Connect. The gateway validates that session with the existing Echo Connect API. Private chat/model lookup are unavailable without that session.
 
 ## Model routing
 
-- Auto/default: `openai/gpt-oss-20b`
-- Advanced: `openai/gpt-oss-120b`
-- Fast mode: requests the 20B model.
-- Deep mode: requests the 120B model.
+- Default/fast: `openai/gpt-oss-20b`
+- Advanced private route: `openai/gpt-oss-120b`
+- Public mode uses the 20B route only, with fallback disabled unless configured server-side.
 
-Auto mode escalates longer or complexity-marked requests to the 120B model. If the selected model encounters a rate limit or temporary server/network failure, the gateway attempts the other model once. It does not retry ordinary client errors.
-
-## Request example
-
-```js
-import { echoAIChat } from './echo-ai.js';
-
-const result = await echoAIChat([
-  { role: 'user', content: 'Explain this concept simply.' },
-], { mode: 'auto' });
-
-console.log(result.content, result.model, result.fallback_used);
-```
-
-## Current safeguards and limits
+## Safeguards
 
 - Groq credentials remain server-side.
-- Every chat/model request requires a valid Agora Connect session.
-- Browser origins are allowlisted; local development uses port 8001.
-- A request accepts at most 30 messages, 12,000 characters per message and 30,000 characters total.
-- The gateway caps generated output at 2,048 tokens.
-- Chat request contents are not intentionally written to application logs.
-- Provider usage metadata is returned to the caller for future usage accounting.
+- Public requests accept only user/assistant turns; system instructions are set by the server.
+- Public requests have stricter message/context/output limits and IP-based rate limiting.
+- Private endpoints require a valid Agora Connect session.
+- Browser origins are allowlisted; CORS is not authentication.
+- Chat history remains in browser memory for the current tab; request content is not intentionally written to application logs.
+- No public-facing route can invoke private workspace tools.
 
-## Current scope
+## Scope and limitations
 
-The gateway, browser client and first-party ECHO AI chat panel are implemented. The panel is opened from the Agora Zion top bar and uses the signed-in user's Echo Connect session. The panel keeps conversation history in memory for the current tab only. Adoption by embedded workspaces such as PrinceAI is a later integration step. Usage quotas, per-user budget controls, streaming responses, and durable conversation storage are not implemented yet.
+The public customer-care agent is informational and can prepare a support-request draft in the conversation. A persistent ticketing handoff, human inbox integration, per-user spend dashboard, and audited transactional actions are not yet connected. Do not represent these as live capabilities until implemented.

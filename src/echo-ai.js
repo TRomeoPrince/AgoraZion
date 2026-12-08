@@ -2,82 +2,39 @@ export const ECHO_AI_API_BASE = 'https://echo-ai-gateway.echo-hub-romeo.workers.
 const SESSION_KEY = 'echo-connect:session:v1';
 
 export class EchoAIError extends Error {
-  constructor(message, status = 0) {
-    super(message);
-    this.name = 'EchoAIError';
-    this.status = status;
-  }
+  constructor(message, status = 0) { super(message); this.name = 'EchoAIError'; this.status = status; }
 }
-
 export function getEchoAISessionToken() {
-  try {
-    return globalThis.sessionStorage?.getItem(SESSION_KEY) || '';
-  } catch {
-    return '';
-  }
+  try { return globalThis.sessionStorage?.getItem(SESSION_KEY) || ''; } catch { return ''; }
 }
-
 async function request(path, { method = 'GET', body, auth = true, signal } = {}) {
-  if (typeof globalThis.fetch !== 'function') {
-    throw new EchoAIError('ECHO AI is not reachable in this environment.');
-  }
-
+  if (typeof globalThis.fetch !== 'function') throw new EchoAIError('ECHO AI is not reachable in this environment.');
   const headers = new Headers();
   if (body !== undefined) headers.set('Content-Type', 'application/json');
-
   if (auth) {
     const token = getEchoAISessionToken();
-    if (!token) throw new EchoAIError('Sign in with GitHub through Agora Connect to use ECHO AI.', 401);
+    if (!token) throw new EchoAIError('Sign in through Agora Connect to use private ECHO AI.', 401);
     headers.set('Authorization', 'Bearer ' + token);
   }
-
   let response;
-  try {
-    response = await globalThis.fetch(ECHO_AI_API_BASE + path, {
-      method,
-      headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
-      signal,
-      cache: 'no-store',
-    });
-  } catch {
-    throw new EchoAIError('ECHO AI could not be reached. Check your connection and try again.');
-  }
-
+  try { response = await globalThis.fetch(ECHO_AI_API_BASE + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal, cache: 'no-store' }); }
+  catch { throw new EchoAIError('ECHO AI could not be reached. Check your connection and try again.'); }
   const payload = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    throw new EchoAIError(
-      typeof payload.error === 'string' ? payload.error : 'ECHO AI could not complete the request.',
-      response.status,
-    );
-  }
+  if (!response.ok) throw new EchoAIError(typeof payload.error === 'string' ? payload.error : 'ECHO AI could not complete the request.', response.status);
   return payload;
 }
-
-export function echoAIHealth(options = {}) {
-  return request('/health', { ...options, auth: false });
+export function echoAIHealth(options = {}) { return request('/health', { ...options, auth: false }); }
+export function echoAIModels(options = {}) { return request('/v1/models', options); }
+export async function echoAIPublicChat(messages, { signal } = {}) {
+  if (!Array.isArray(messages) || !messages.length) throw new EchoAIError('Add a message before sending.');
+  const result = await request('/v1/public/chat', { method: 'POST', auth: false, body: { messages }, signal });
+  if (typeof result.content !== 'string' || !result.content.trim()) throw new EchoAIError('ECHO AI returned an empty response.');
+  return result;
 }
-
-export function echoAIModels(options = {}) {
-  return request('/v1/models', options);
-}
-
 export async function echoAIChat(messages, { mode = 'auto', signal } = {}) {
-  if (!Array.isArray(messages) || messages.length === 0) {
-    throw new EchoAIError('Add a message before sending.');
-  }
-  if (!['auto', 'fast', 'deep'].includes(mode)) {
-    throw new EchoAIError('Choose a valid ECHO AI response mode.');
-  }
-
-  const result = await request('/v1/chat', {
-    method: 'POST',
-    body: { messages, mode },
-    signal,
-  });
-
-  if (typeof result.content !== 'string' || !result.content.trim()) {
-    throw new EchoAIError('ECHO AI returned an empty response.');
-  }
+  if (!Array.isArray(messages) || !messages.length) throw new EchoAIError('Add a message before sending.');
+  if (!['auto', 'fast', 'deep'].includes(mode)) throw new EchoAIError('Choose a valid ECHO AI response mode.');
+  const result = await request('/v1/chat', { method: 'POST', body: { messages, mode }, signal });
+  if (typeof result.content !== 'string' || !result.content.trim()) throw new EchoAIError('ECHO AI returned an empty response.');
   return result;
 }
