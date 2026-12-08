@@ -4,6 +4,7 @@
 export const THEMES = Object.freeze([
   'light',
   'dark',
+  'cosmic',
   'continuum-light',
   'continuum-dark',
   'little-universe-light',
@@ -16,6 +17,7 @@ export const DEFAULT_THEME = 'light';
 export const THEME_COLORS = Object.freeze({
   light: '#f7f6f2',
   dark: '#121a27',
+  cosmic: '#0b1120',
   'continuum-light': '#f5f7f3',
   'continuum-dark': '#0e1916',
   'little-universe-light': '#faf8f3',
