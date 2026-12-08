@@ -1324,3 +1324,30 @@ main.overview-immersive .command-centre-status-dot{background:#D4AF37;box-shadow
 /* The Overview route sets a near-white page text colour; keep the sidebar on the theme's own ink so the wordmark stays legible on light sidebars. */
 .sidebar{color:var(--ink)}
 .idea-actions{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+/* ===== Notification centre ===== */
+.notify-button{position:relative;display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;margin-right:10px;border:1px solid var(--border);border-radius:999px;background:var(--surface);color:var(--soft-ink)}
+.notify-button:hover{border-color:var(--accent);color:var(--ink)}
+.notify-count{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:999px;background:var(--accent);color:#0b1120;font:700 11px/18px 'DM Sans',system-ui,sans-serif;text-align:center}
+.notify-count[hidden]{display:none}
+.notify .notify-head{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--border)}
+.notify .notify-head h2{margin:0;font-size:16px}
+.notify-list{list-style:none;margin:0;padding:6px;overflow-y:auto;max-height:46vh}
+.notify-item{display:grid;gap:2px;width:100%;text-align:left;padding:10px 12px;border:0;border-radius:10px;background:transparent;color:var(--ink);cursor:pointer}
+.notify-item:hover,.notify-item:focus-visible{background:var(--nav-active)}
+.notify-item.is-unread{box-shadow:inset 3px 0 0 var(--accent)}
+.notify-item.is-attention .notify-kind{color:var(--ink);font-weight:700}
+.notify-kind{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft-ink)}
+.notify-title{font-weight:600}
+.notify-detail{font-size:12px;color:var(--soft-ink)}
+.notify-empty{padding:22px 14px;text-align:center;color:var(--soft-ink)}
+.notify-prefs{margin:0;padding:10px 18px 14px;border:0;border-top:1px solid var(--border);display:grid;gap:6px;font-size:13px;color:var(--soft-ink)}
+.notify-prefs legend{float:left;width:100%;padding:0 0 4px;font-size:11px;letter-spacing:.12em;text-transform:uppercase}
+.notify-prefs legend+label{clear:both}
+.notify-prefs label{display:flex;gap:8px;align-items:center}
+.visually-hidden{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+@media (max-width:700px){.notify-button{margin-right:6px;width:34px;height:34px}}
+/* Phones: keep the topbar inside the viewport now that it holds Search and Notifications. The status pill collapses to its dot (its text stays available to assistive tech). */
+@media (max-width:560px){.topbar-actions{gap:0;flex-shrink:0}.local-tag{font-size:0;gap:0;padding:8px 10px;min-width:0}.local-tag .online-dot{width:8px;height:8px}.search-button{margin-right:6px}.notify-button{margin-right:6px}.topbar-divider{display:none}}
+@media (max-width:380px){.breadcrumb-home,.breadcrumb-slash{display:none}}
+@media (max-width:700px){.search-button{width:34px;height:34px;padding:0;justify-content:center}}
+.notify .notify-head .ghost-btn{color:var(--ink)}

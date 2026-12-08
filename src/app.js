@@ -9,6 +9,7 @@ import { ROUTE_LABELS, isRoute, galaxyWorkspaces } from './registry.js';
 import { loadActivity, persistActivity, snapshotState, diffSnapshots, appendActivity } from './activity.js';
 import { sanitizeExternalEntries } from './search.js';
 import { initCommandPalette } from './command-ui.js';
+import { initNotifications } from './notifications-ui.js';
 import { PRINCE_AI_ORIGIN, buildPrinceAIEmbedURL, isPrinceAIReadyMessage, postPrinceAITheme } from './princeai-bridge.js';
 
 let state = loadState();
@@ -46,6 +47,7 @@ function handleSearchIndexMessage(event) {
   const result = sanitizeExternalEntries(route, event.data);
   if (result.ok) externalSearchIndex.set(route, result.entries);
 }
+let notifications = { refresh() {}, recordExport() {} };
 let activityLog = [];
 let activitySnapshot = null;
 const externalSearchIndex = new Map();
@@ -58,6 +60,7 @@ function trackActivity() {
     if (!events.length) return;
     activityLog = appendActivity(activityLog, events);
     persistActivity(localStorage, activityLog);
+    notifications.refresh();
   } catch { /* activity must never block saving */ }
 }
 function save() {
@@ -602,6 +605,7 @@ function exportBackup(){
  const data=JSON.stringify({ ...state, exportedAt:new Date().toISOString(), format:'Project Echo portable backup' },null,2);
  const blob=new Blob([data],{type:'application/json'});const url=URL.createObjectURL(blob);
  const a=document.createElement('a');a.href=url;a.download=`echo-backup-${todayISO()}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ notifications.recordExport();
  toast('Your universe is in the downloaded backup.');
 }
 async function importBackup(file){
@@ -758,6 +762,17 @@ function init(){
    getState: () => state,
    getActivity: () => activityLog,
    getExternal: () => [...externalSearchIndex.values()].flat(),
+   go: route => { location.hash = '/' + route; },
+   invoke: (action, dataset = {}) => {
+     const trigger = document.createElement('button');
+     trigger.dataset.action = action;
+     for (const [key, value] of Object.entries(dataset)) trigger.dataset[key] = value;
+     handleClick({ target: trigger });
+   }
+ });
+ notifications = initNotifications({
+   getActivity: () => activityLog,
+   getLetters: () => state.letters,
    go: route => { location.hash = '/' + route; },
    invoke: (action, dataset = {}) => {
      const trigger = document.createElement('button');
