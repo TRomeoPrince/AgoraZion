@@ -83,7 +83,7 @@ async function submitMessage(event) {
   try {
     const result = await echoAIChat([
       { role: 'system', content: SYSTEM_PROMPT },
-      ...messages,
+      ...messages.slice(-28),
     ], { mode });
     messages.push({ role: 'assistant', content: result.content });
     const modelName = result.model === 'openai/gpt-oss-120b' ? 'GPT-OSS 120B' : 'GPT-OSS 20B';
