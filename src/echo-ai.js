@@ -7,10 +7,10 @@ export class EchoAIError extends Error {
 export function getEchoAISessionToken() {
   try { return globalThis.sessionStorage?.getItem(SESSION_KEY) || ''; } catch { return ''; }
 }
-async function request(path, { method = 'GET', body, auth = true, signal } = {}) {
+async function request(path, { method = 'GET', body, auth = true, simple = false, signal } = {}) {
   if (typeof globalThis.fetch !== 'function') throw new EchoAIError('ECHO AI is not reachable in this environment.');
   const headers = new Headers();
-  if (body !== undefined) headers.set('Content-Type', 'application/json');
+  if (body !== undefined) headers.set('Content-Type', simple ? 'text/plain;charset=UTF-8' : 'application/json');
   if (auth) {
     const token = getEchoAISessionToken();
     if (!token) throw new EchoAIError('Sign in through Agora Connect to use private ECHO AI.', 401);
@@ -27,7 +27,7 @@ export function echoAIHealth(options = {}) { return request('/health', { ...opti
 export function echoAIModels(options = {}) { return request('/v1/models', options); }
 export async function echoAIPublicChat(messages, { signal } = {}) {
   if (!Array.isArray(messages) || !messages.length) throw new EchoAIError('Add a message before sending.');
-  const result = await request('/v1/public/chat', { method: 'POST', auth: false, body: { messages }, signal });
+  const result = await request('/v1/public/chat', { method: 'POST', auth: false, simple: true, body: { messages }, signal });
   if (typeof result.content !== 'string' || !result.content.trim()) throw new EchoAIError('ECHO AI returned an empty response.');
   return result;
 }
