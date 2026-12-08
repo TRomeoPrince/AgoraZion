@@ -33,12 +33,14 @@ export const MARKERS = {
   mobile: ['      <!-- registry:mobile:start -->', '      <!-- registry:mobile:end -->']
 };
 
-/* Replace the generated regions of an index.html string. */
+/* Replace the generated regions of an index.html string, keeping the file's own
+   line endings (git on Windows checks files out with CRLF). */
 export function applyNav(html) {
+  const eol = html.includes('\r\n') ? '\r\n' : '\n';
   const swap = (source, [start, end], body) => {
     const a = source.indexOf(start), b = source.indexOf(end);
     if (a < 0 || b < a) throw new Error(`Missing markers ${start.trim()} … ${end.trim()}`);
-    return source.slice(0, a + start.length) + '\n' + body + '\n' + source.slice(b);
+    return source.slice(0, a + start.length) + eol + body.replace(/\n/g, eol) + eol + source.slice(b);
   };
   return swap(swap(html, MARKERS.sidebar, renderSidebarNav()), MARKERS.mobile, renderMobileNav());
 }

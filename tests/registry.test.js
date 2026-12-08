@@ -51,6 +51,14 @@ test('index.html navigation is generated from the registry (run: npm run sync-na
   assert.equal(applyNav(html), html, 'index.html navigation is out of date; run npm run sync-nav');
 });
 
+test('navigation sync keeps CRLF and LF files stable (Windows checkouts use CRLF)', () => {
+  const lf = read('../index.html').replace(/\r\n/g, '\n');
+  const crlf = lf.replace(/\n/g, '\r\n');
+  assert.equal(applyNav(lf), lf, 'LF file changed by sync');
+  assert.equal(applyNav(crlf), crlf, 'CRLF file changed by sync');
+  assert.ok(!applyNav(crlf).replace(/\r\n/g, '').includes('\n'), 'sync introduced a bare LF into a CRLF file');
+});
+
 test('every registered route has a view renderer in app.js', () => {
   const app = read('../src/app.js');
   const views = app.slice(app.indexOf('const views = {'), app.indexOf('}', app.indexOf('const views = {')));

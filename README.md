@@ -29,10 +29,17 @@ Agora Zion is a handmade, personal, **local-first web app with an optional secur
 No build step or dependencies needed. You **must** use a local server, not open `index.html` directly, because it uses JavaScript modules and a service worker.
 
 ```bash
-python3 -m http.server 8000
+npm start
 ```
 
-Open **http://localhost:8000/**.
+Open **http://localhost:8000/**. This uses a small Node server (`scripts/serve.mjs`), so it works the same on Windows, macOS and Linux with no Python. Any static server also works (for example `python3 -m http.server 8000`).
+
+To use another port (PrinceAI uses `127.0.0.1:8000`, so run Agora Zion on a different port when testing it):
+
+```bash
+PORT=8001 npm start            # macOS / Linux / Git Bash
+$env:PORT=8001; npm start        # Windows PowerShell
+```
 
 To run tests (Node.js 20+):
 
