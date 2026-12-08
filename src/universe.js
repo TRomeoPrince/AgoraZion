@@ -97,6 +97,42 @@ export function movePointInCameraDepth(point, delta, yaw, pitch) {
  * It uses a perspective-projected 3D scene on Canvas 2D, so Echo stays fast,
  * dependency-free, and usable offline.
  */
+/* Greedy label placement for the solar-system Overview. Pure so it can be tested.
+   specs: [{ id, x, y, r, w, h, priority, force }]  (planet centre, radius, label size)
+   Tries below, above, right, left, then further out; skips candidates that leave the
+   canvas or overlap other labels, other planets, avoid rects (sun label, hint band) or
+   avoid circles (the sun). A label that fits nowhere is hidden, except forced ones
+   (hovered or selected), which fall back to the default spot. */
+export function placeLabels(specs, { width, height, avoidRects = [], avoidCircles = [] } = {}) {
+  const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  const hitCircle = (r, c) => {
+    const nx = Math.max(r.x, Math.min(c.x, r.x + r.w)), ny = Math.max(r.y, Math.min(c.y, r.y + r.h));
+    return (nx - c.x) ** 2 + (ny - c.y) ** 2 < c.r * c.r;
+  };
+  const placed = [];
+  const out = new Map();
+  const ordered = [...specs].sort((a, b) => (b.priority || 0) - (a.priority || 0));
+  for (const s of ordered) {
+    const others = specs.filter(o => o.id !== s.id).map(o => ({ x: o.x, y: o.y, r: o.r + 5 }));
+    const candidates = [[0, s.r + 16], [0, -(s.r + 14)], [s.w / 2 + s.r + 8, 0], [-(s.w / 2 + s.r + 8), 0], [0, s.r + 30], [0, -(s.r + 28)]];
+    const rectFor = (dx, dy) => {
+      const cx = Math.min(Math.max(s.x + dx, s.w / 2 + 4), width - s.w / 2 - 4), cy = s.y + dy;
+      return { cx, cy, rect: { x: cx - s.w / 2, y: cy - s.h / 2, w: s.w, h: s.h } };
+    };
+    let chosen = null;
+    for (const [dx, dy] of candidates) {
+      const c = rectFor(dx, dy);
+      if (c.rect.y < 2 || c.rect.y + c.rect.h > height - 2) continue;
+      if (placed.some(p => hit(c.rect, p)) || avoidRects.some(a => hit(c.rect, a))
+        || avoidCircles.some(a => hitCircle(c.rect, a)) || others.some(a => hitCircle(c.rect, a))) continue;
+      chosen = c; break;
+    }
+    if (!chosen && s.force) chosen = rectFor(0, s.r + 16);
+    if (chosen) { placed.push(chosen.rect); out.set(s.id, { x: chosen.cx, y: chosen.cy }); }
+  }
+  return out;
+}
+
 export class UniverseCanvas {
   constructor(canvas, projects, { compact = false, solarSystem = false, onSelect = null, onTransform = null, reducedMotion = false } = {}) {
     this.canvas = canvas;
@@ -389,7 +425,7 @@ export class UniverseCanvas {
     }
   }
 
-  drawPlanet(node, point, active, index) {
+  drawPlanet(node, point, active, index, labels) {
     const c = this.ctx;
     const color = node.color || CATEGORIES[node.category]?.color || '#c6dfb2';
     const radius = node.radius * clamp(point.scale, 0.58, 1.55) + (active ? 3.2 : 0);
@@ -441,32 +477,45 @@ export class UniverseCanvas {
     }
 
     if (!this.compact || this.w > 350) {
-      const shortLabels = {
-        engineering: 'Engineering', 'prince-os': 'Founder OS', lumen: 'LUMEN',
-        'little-universe': 'Little Universe', lab: 'Idea Lab', timeline: 'Timeline', vault: 'Vault'
-      };
-      const title = this.solarSystem && this.w < 640
-        ? (shortLabels[node.id] || node.name)
-        : (node.name.length > 23 ? node.name.slice(0, 21) + '…' : node.name);
-      const labelY = point.y < this.h / 2 - 25 ? point.y - r - 14 : point.y + r + 16;
-      c.save();
-      c.font = (active ? '700 ' : '500 ') + (this.solarSystem && this.w < 640 ? 8 : this.compact ? 9 : 10) + 'px DM Sans, sans-serif';
-      c.textAlign = 'center';
-      c.textBaseline = 'middle';
-      const textWidth = c.measureText(title).width;
-      if (this.solarSystem && this.w < 640) {
-        const pillWidth = textWidth + 12;
-        c.fillStyle = 'rgba(5, 8, 17, 0.72)';
-        c.beginPath();
-        c.roundRect(point.x - pillWidth / 2, labelY - 7, pillWidth, 14, 6);
-        c.fill();
-      }
-      c.fillStyle = active ? '#ffffff' : '#d1dae4';
-      c.shadowColor = 'rgba(5,12,22,.95)';
-      c.shadowBlur = 5;
-      c.fillText(title, point.x, labelY);
-      c.restore();
+      const spec = this.prepareLabel(node, point, r, active);
+      if (labels) labels.push(spec);
+      else this.drawPlanetLabel(spec, point.x, point.y < this.h / 2 - 25 ? point.y - r - 14 : point.y + r + 16);
     }
+  }
+
+  prepareLabel(node, point, r, active) {
+    const c = this.ctx;
+    const shortLabels = {
+      engineering: 'Engineering', 'prince-os': 'Founder OS', lumen: 'LUMEN',
+      'little-universe': 'Little Universe', lab: 'Idea Lab', timeline: 'Timeline', vault: 'Vault'
+    };
+    const small = this.solarSystem && this.w < 640;
+    const title = small ? (shortLabels[node.id] || node.name) : (node.name.length > 23 ? node.name.slice(0, 21) + '…' : node.name);
+    const font = (active ? '700 ' : '500 ') + (small ? 8 : this.compact ? 9 : 10) + 'px DM Sans, sans-serif';
+    c.save();
+    c.font = font;
+    const w = c.measureText(title).width + (small ? 12 : 6);
+    c.restore();
+    return { id: node.id, x: point.x, y: point.y, r, w, h: small ? 14 : 13, title, font, active, small, priority: (active ? 1000 : 0) + point.scale, force: active };
+  }
+
+  drawPlanetLabel(spec, x, y) {
+    const c = this.ctx;
+    c.save();
+    c.font = spec.font;
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    if (spec.small) {
+      c.fillStyle = 'rgba(5, 8, 17, 0.72)';
+      c.beginPath();
+      c.roundRect(x - spec.w / 2, y - 7, spec.w, 14, 6);
+      c.fill();
+    }
+    c.fillStyle = spec.active ? '#ffffff' : '#d1dae4';
+    c.shadowColor = 'rgba(5,12,22,.95)';
+    c.shadowBlur = 5;
+    c.fillText(spec.title, x, y);
+    c.restore();
   }
 
   render() {
@@ -537,16 +586,34 @@ export class UniverseCanvas {
       c.stroke();
     }
 
-    for (const item of projected) {
-      this.drawPlanet(item.node, item.point, item.node.id === this.selected || item.node.id === this.hovered, item.index);
+    const isActive = item => item.node.id === this.selected || item.node.id === this.hovered;
+    if (this.solarSystem) {
+      // Draw the sun at its true depth: farther planets first, then the sun, then nearer planets.
+      // Labels are collected and placed afterwards so none is hidden by the sun or overlaps another.
+      const labels = [];
+      for (const item of projected.filter(entry => entry.point.z <= center.z)) this.drawPlanet(item.node, item.point, isActive(item), item.index, labels);
+      this.drawSolarSun(center.x, center.y, smallest);
+      for (const item of projected.filter(entry => entry.point.z > center.z)) this.drawPlanet(item.node, item.point, isActive(item), item.index, labels);
+      const sunR = Math.max(19, Math.min(30, smallest * .075));
+      const c2 = this.ctx;
+      c2.save(); c2.font = '600 8px DM Sans,sans-serif'; const sunLabelW = c2.measureText('AGORA ZION').width + 8; c2.restore();
+      const placements = placeLabels(labels, {
+        width: w, height: h,
+        avoidCircles: [{ x: center.x, y: center.y, r: sunR * 1.25 }],
+        avoidRects: [
+          { x: center.x - sunLabelW / 2, y: center.y + sunR + 6, w: sunLabelW, h: 16 },
+          { x: 0, y: h - 62, w, h: 62 }
+        ]
+      });
+      for (const spec of labels) { const spot = placements.get(spec.id); if (spot) this.drawPlanetLabel(spec, spot.x, spot.y); }
+      if (this.hovered && this.hovered !== 'universe') {
+        const item = projected.find(entry => entry.node.id === this.hovered);
+        if (item) this.drawWorkspaceTooltip(item.node, item.point);
+      }
+    } else {
+      for (const item of projected) this.drawPlanet(item.node, item.point, isActive(item), item.index);
+      this.drawCore(sceneCenterX, sceneCenterY, smallest);
     }
-    if(this.solarSystem&&this.hovered&&this.hovered!=='universe'){
-      const item=projected.find(entry=>entry.node.id===this.hovered);
-      if(item)this.drawWorkspaceTooltip(item.node,item.point);
-    }
-
-    if(this.solarSystem)this.drawSolarSun(center.x,center.y,smallest);
-    else this.drawCore(sceneCenterX, sceneCenterY, smallest);
     this.lastRender = performance.now();
   }
 
