@@ -47,3 +47,8 @@ test('service worker precaches the theme registry', () => {
   const sw = fs.readFileSync(new URL('../sw.js', import.meta.url), 'utf8');
   assert.ok(sw.includes('./src/themes.js'));
 });
+
+test('sidebar text follows the theme ink so the wordmark stays legible on every route', () => {
+  const css = fs.readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  assert.match(css, /\.sidebar\{color:var\(--ink\)\}/);
+});
