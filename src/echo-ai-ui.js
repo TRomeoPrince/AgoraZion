@@ -39,7 +39,7 @@ function setBusy(value) {
 function showWelcome() {
   const list = document.querySelector('#echo-ai-messages');
   if (!list) return;
-  list.replaceChildren();
+  list.textContent = '';
   const welcome = document.createElement('div');
   welcome.className = 'echo-ai-welcome';
   const heading = document.createElement('h3');
