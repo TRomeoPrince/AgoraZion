@@ -70,7 +70,7 @@ async function submitMessage(event) {
     const context = messages.slice(-20);
     const result = access === 'private'
       ? await echoAIChat([{ role: 'system', content: 'You are ECHO AI, the private shared intelligence assistant for Agora Zion. Be accurate and practical. Never claim access to systems or data not supplied to you.' }, ...context], { mode })
-      : await echoAIPublicChat([{ role: 'system', content: PUBLIC_PROMPT }, ...context]);
+      : await echoAIPublicChat(context);
     messages.push({ role: 'assistant', content: result.content });
     const modelName = result.model === 'openai/gpt-oss-120b' ? 'GPT-OSS 120B' : 'GPT-OSS 20B';
     addMessage('assistant', result.content, access === 'public' ? 'Public customer assistant · ' + modelName : modelName + (result.fallback_used ? ' · fallback route' : ' · private'));
