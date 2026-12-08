@@ -517,10 +517,13 @@ function openLetter(id) {
 }
 function formData(form) {return Object.fromEntries(new FormData(form).entries());}
 function handleSubmit(event) {
- const form=event.target;if(!form.id)return;event.preventDefault();const d=formData(form);
- if(form.id==='intention-form'){const text=(d.intention||'').trim();if(!text)return;state.intentions[todayISO()]=text;save();render();toast('Your next step is saved. You’ve got this.');return;}
- if(form.id==='profile-form'){state.profile.name=d.name.trim();state.profile.github=d.github.trim();save();render();toast('This space feels a little more like you.');return;}
- if(form.id==='tool-form'){
+ const form=event.target;
+ // Read the attribute, not the property: editor forms contain <input name="id">, and browsers then expose that input as form.id, shadowing the form's real id.
+ const formId=typeof form.getAttribute==='function'?form.getAttribute('id'):form.id;
+ if(!formId)return;event.preventDefault();const d=formData(form);
+ if(formId==='intention-form'){const text=(d.intention||'').trim();if(!text)return;state.intentions[todayISO()]=text;save();render();toast('Your next step is saved. You’ve got this.');return;}
+ if(formId==='profile-form'){state.profile.name=d.name.trim();state.profile.github=d.github.trim();save();render();toast('This space feels a little more like you.');return;}
+ if(formId==='tool-form'){
    const name=d.name?.trim(), launchRaw=d.launchUrl?.trim()||'', sourceRaw=d.sourceUrl?.trim()||'';
    const launchUrl=safeUrl(launchRaw), sourceUrl=safeUrl(sourceRaw);
    if(!name){toast('Give this tool a name first.','error');return;}
@@ -531,22 +534,22 @@ function handleSubmit(event) {
    state.tools=current?state.tools.map(t=>t.id===current.id?item:t):[...state.tools,item];
    save();closeModal();render();toast(current?'Tool connection updated.':'Your tool has been added to Echo.');return;
  }
- if(form.id==='project-form'){
+ if(formId==='project-form'){
    const name=d.name?.trim(), year=d.year;if(!name||!/^[0-9]{4}$/.test(year))return;
    const url=d.url?.trim()||'';if(url && !safeUrl(url)){toast('Please use a full http:// or https:// link.','error');return;}
    const existing=state.projects.find(p=>p.id===d.id);
    const item={...(existing||{}),id:d.id||uniqueId(),name,description:d.description||'',category:d.category,status:d.status,url:safeUrl(url),year,featured:d.featured==='on'};
    state.projects=d.id?state.projects.map(p=>p.id===d.id?item:p):[...state.projects,item];save();closeModal();render();toast(d.id?'Project updated.':'A new star joined your universe.');return;
  }
- if(form.id==='milestone-form'){
+ if(formId==='milestone-form'){
    const item={id:d.id||uniqueId(),title:d.title.trim(),date:d.date,description:d.description||'',category:d.category,projectId:d.projectId||'',createdBy:'you'};
    state.milestones=d.id?state.milestones.map(m=>m.id===d.id?item:m):[...state.milestones,item];save();closeModal();render();toast('A moment worth remembering, kept.');return;
  }
- if(form.id==='idea-form'){
+ if(formId==='idea-form'){
    const item={id:d.id||uniqueId(),title:d.title.trim(),description:d.description||'',stage:d.stage,tag:d.tag||'',source:'From you'};
    state.ideas=d.id?state.ideas.map(i=>i.id===d.id?item:i):[...state.ideas,item];save();closeModal();render();toast('Good ideas deserve a home.');return;
  }
- if(form.id==='letter-form'){
+ if(formId==='letter-form'){
    const current=state.letters.find(x=>x.id===d.id);if(current && !isUnlocked(current)){toast('Sealed letters can’t be edited before their opening day.','error');return;}
    const item={id:d.id||uniqueId(),title:d.title.trim(),date:current?.date||todayISO(),unlockAt:d.unlockAt,from:'From you',text:d.text.trim(),createdBy:'you'};
    state.letters=d.id?state.letters.map(l=>l.id===d.id?item:l):[...state.letters,item];save();closeModal();render();toast('Your words have been saved for another day.');
