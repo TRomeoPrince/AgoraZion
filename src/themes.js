@@ -24,4 +24,15 @@ export const THEME_COLORS = Object.freeze({
   'little-universe-dark': '#10182c'
 });
 
+/* Display names, shared by Settings-style pickers and the command palette. */
+export const THEME_LABELS = Object.freeze({
+  light: 'Agora Light',
+  dark: 'Agora Night',
+  cosmic: 'Agora Cosmic',
+  'continuum-light': 'CONTINUUM Light',
+  'continuum-dark': 'CONTINUUM Dark',
+  'little-universe-light': 'Little Universe Daylight',
+  'little-universe-dark': 'Little Universe Midnight'
+});
+
 export const isTheme = theme => typeof theme === 'string' && THEMES.includes(theme);

@@ -6,6 +6,9 @@ import { renderConnectPage, loadConnectPage, handleConnectAction, finishConnectO
 import './workspace-bridge.js';
 import { THEME_COLORS, isTheme } from './themes.js';
 import { ROUTE_LABELS, isRoute, galaxyWorkspaces } from './registry.js';
+import { loadActivity, persistActivity, snapshotState, diffSnapshots, appendActivity } from './activity.js';
+import { sanitizeExternalEntries } from './search.js';
+import { initCommandPalette } from './command-ui.js';
 import { PRINCE_AI_ORIGIN, buildPrinceAIEmbedURL, isPrinceAIReadyMessage, postPrinceAITheme } from './princeai-bridge.js';
 
 let state = loadState();
@@ -35,8 +38,31 @@ const INTERNAL_SPACES = [
 ];
 const routeName = () => { const r = location.hash.replace(/^#\/?/, '').split('?')[0]; return isRoute(r) ? r : 'home'; };
 
+function handleSearchIndexMessage(event) {
+  if (event.origin !== location.origin) return;
+  const frame = [...document.querySelectorAll('iframe')].find(item => item.contentWindow === event.source);
+  if (!frame) return;
+  const route = routeName();
+  const result = sanitizeExternalEntries(route, event.data);
+  if (result.ok) externalSearchIndex.set(route, result.entries);
+}
+let activityLog = [];
+let activitySnapshot = null;
+const externalSearchIndex = new Map();
+function trackActivity() {
+  try {
+    if (!activitySnapshot) { activitySnapshot = snapshotState(state); return; }
+    const next = snapshotState(state);
+    const events = diffSnapshots(activitySnapshot, next);
+    activitySnapshot = next;
+    if (!events.length) return;
+    activityLog = appendActivity(activityLog, events);
+    persistActivity(localStorage, activityLog);
+  } catch { /* activity must never block saving */ }
+}
 function save() {
   if (!persistState(state)) toast('This browser could not save your changes. Export a backup to keep them.', 'error');
+  trackActivity();
 }
 function saveProjectTransform(id, transform) {
   const project = state.projects.find(item => item.id === id);
@@ -675,6 +701,7 @@ function init(){
   }catch{}
  });
  window.addEventListener('message',event=>{
+  if(event.data?.type==='agora:search-index'){handleSearchIndexMessage(event);return;}
   const frames=[...document.querySelectorAll('iframe[data-module], #engineering-frame')];
   const princeFrame=frames.find(item=>item.dataset.module==='prince-ai');
   if(princeFrame && isPrinceAIReadyMessage(event,princeFrame.contentWindow)){
@@ -718,6 +745,19 @@ function init(){
  });
  document.addEventListener('pointerup',()=>document.querySelectorAll('.galaxy-orbit[data-dragging="true"]').forEach(orbit=>{delete orbit.dataset.dragging;}));
  document.addEventListener('pointercancel',()=>document.querySelectorAll('.galaxy-orbit[data-dragging="true"]').forEach(orbit=>{delete orbit.dataset.dragging;}));
+ try { activityLog = loadActivity(localStorage); activitySnapshot = snapshotState(state); } catch { activityLog = []; }
+ initCommandPalette({
+   getState: () => state,
+   getActivity: () => activityLog,
+   getExternal: () => [...externalSearchIndex.values()].flat(),
+   go: route => { location.hash = '/' + route; },
+   invoke: (action, dataset = {}) => {
+     const trigger = document.createElement('button');
+     trigger.dataset.action = action;
+     for (const [key, value] of Object.entries(dataset)) trigger.dataset[key] = value;
+     handleClick({ target: trigger });
+   }
+ });
  document.addEventListener('click',handleClick);
  document.addEventListener('submit',handleSubmit);
  document.addEventListener('change',handleChange);

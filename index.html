@@ -64,7 +64,7 @@
       <div class="workspace">
         <header class="topbar">
           <div class="topbar-breadcrumb"><span class="breadcrumb-home">YOUR SPACE</span><span class="breadcrumb-slash">/</span><strong id="page-label">Overview</strong></div>
-          <div class="topbar-actions"><span class="topbar-date" id="today-date"></span><span class="topbar-divider"></span><span class="local-tag"><span class="online-dot" aria-hidden="true"></span> LOCAL FIRST</span><button class="avatar" id="avatar-button" aria-label="Open settings">P</button></div>
+          <div class="topbar-actions"><button type="button" class="search-button" id="search-button" aria-label="Search and commands (Ctrl+K)" aria-haspopup="dialog"><span aria-hidden="true">⌕</span><span class="search-button-label">Search</span><kbd aria-hidden="true">Ctrl K</kbd></button><span class="topbar-date" id="today-date"></span><span class="topbar-divider"></span><span class="local-tag"><span class="online-dot" aria-hidden="true"></span> LOCAL FIRST</span><button class="avatar" id="avatar-button" aria-label="Open settings">P</button></div>
         </header>
         <main id="main" tabindex="-1"></main>
       </div>
@@ -85,6 +85,13 @@
       <a href="#/settings" data-nav="settings" aria-label="Appearance and Settings">⚙<small>Settings</small></a>
       <!-- registry:mobile:end -->
     </nav>
+    <dialog class="palette" id="command-palette" aria-label="Search and commands">
+      <div class="palette-box">
+        <input id="palette-input" type="text" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" aria-label="Search records or type a command" placeholder="Search your universe or type a command…" autocomplete="off" autocapitalize="off" spellcheck="false">
+        <ul id="palette-list" role="listbox" aria-label="Results"></ul>
+        <p class="palette-foot" id="palette-status" aria-live="polite"></p>
+      </div>
+    </dialog>
     <dialog class="modal" id="editor-modal" aria-labelledby="modal-title"><div id="modal-root"></div></dialog>
     <div id="toasts" class="toasts" role="status" aria-live="polite" aria-atomic="true"></div>
   </body>
