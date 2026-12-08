@@ -5,6 +5,7 @@ import { UniverseCanvas, SHARED_UNIVERSE_VIEW } from './universe.js';
 import { renderConnectPage, loadConnectPage, handleConnectAction, finishConnectOAuth, updateConnectRepoSearch } from './connect.js';
 import './workspace-bridge.js';
 import { THEME_COLORS, isTheme } from './themes.js';
+import { initEchoAI } from './echo-ai-ui.js';
 import { ROUTE_LABELS, isRoute, galaxyWorkspaces } from './registry.js';
 import { loadActivity, persistActivity, snapshotState, diffSnapshots, appendActivity } from './activity.js';
 import { sanitizeExternalEntries } from './search.js';
@@ -701,6 +702,7 @@ function handleChange(event){
 }
 function handleInput(event) {if(event.target.id==='universe-search'){universeSearch=event.target.value;updateUniverseSearch();}if(event.target.id==='tool-search'){toolSearch=event.target.value;updateToolDirectory();}if(event.target.id==='connect-repo-search'){updateConnectRepoSearch(main,event.target.value);}}
 function init(){
+ initEchoAI();
  window.addEventListener('storage',event=>{
   if(event.key!==STORAGE_KEY || !event.newValue)return;
   try{
