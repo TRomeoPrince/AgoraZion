@@ -64,7 +64,7 @@
       <div class="workspace">
         <header class="topbar">
           <div class="topbar-breadcrumb"><span class="breadcrumb-home">YOUR SPACE</span><span class="breadcrumb-slash">/</span><strong id="page-label">Overview</strong></div>
-          <div class="topbar-actions"><button type="button" class="search-button" id="search-button" aria-label="Search and commands (Ctrl+K)" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Zm5.5-2 5 5"/></svg><span class="search-button-label">Search</span><kbd aria-hidden="true">Ctrl K</kbd></button><button type="button" class="notify-button" id="notify-button" aria-label="Notifications" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Zm4 10.5a2.2 2.2 0 0 0 4 0"/></svg><span class="notify-count" id="notify-count" hidden>0</span></button><span class="topbar-date" id="today-date"></span><span class="topbar-divider"></span><span class="local-tag" title="Local first: your data stays in this browser"><span class="online-dot" aria-hidden="true"></span> LOCAL FIRST</span><button class="avatar" id="avatar-button" aria-label="Open settings">P</button></div>
+          <div class="topbar-actions"><button type="button" class="echo-ai-launch" id="echo-ai-button" aria-haspopup="dialog" aria-controls="echo-ai-dialog"><span aria-hidden="true">✦</span><span class="echo-ai-launch-label">Ask ECHO</span></button><button type="button" class="search-button" id="search-button" aria-label="Search and commands (Ctrl+K)" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" d="M10.5 18a7.5 7.5 0 1 1 0-15 7.5 7.5 0 0 1 0 15Zm5.5-2 5 5"/></svg><span class="search-button-label">Search</span><kbd aria-hidden="true">Ctrl K</kbd></button><button type="button" class="notify-button" id="notify-button" aria-label="Notifications" aria-haspopup="dialog"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" focusable="false"><path fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" d="M6 9a6 6 0 1 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9Zm4 10.5a2.2 2.2 0 0 0 4 0"/></svg><span class="notify-count" id="notify-count" hidden>0</span></button><span class="topbar-date" id="today-date"></span><span class="topbar-divider"></span><span class="local-tag" title="Local first: your data stays in this browser"><span class="online-dot" aria-hidden="true"></span> LOCAL FIRST</span><button class="avatar" id="avatar-button" aria-label="Open settings">P</button></div>
         </header>
         <main id="main" tabindex="-1"></main>
       </div>
@@ -101,6 +101,19 @@
           <label><input type="checkbox" data-pref="letter"> Letters that unlock</label>
           <label><input type="checkbox" data-pref="backup"> Backup reminders</label>
         </fieldset>
+      </div>
+    </dialog>
+    <dialog class="palette echo-ai-dialog" id="echo-ai-dialog" aria-labelledby="echo-ai-title">
+      <div class="echo-ai-shell">
+        <header class="echo-ai-header">
+          <div><span class="eyebrow">AGORA ZION / SHARED INTELLIGENCE</span><h2 id="echo-ai-title">ECHO AI</h2><p>One intelligence layer across the universe.</p></div>
+          <div class="echo-ai-header-actions"><select id="echo-ai-mode" aria-label="Response mode"><option value="auto">Auto route</option><option value="fast">Fast · 20B</option><option value="deep">Deep · 120B</option></select><button type="button" class="ghost-btn" data-echo-ai-new>New chat</button><button type="button" class="ghost-btn" data-echo-ai-close aria-label="Close ECHO AI">✕</button></div>
+        </header>
+        <div class="echo-ai-messages" id="echo-ai-messages" role="log" aria-live="polite" aria-relevant="additions"></div>
+        <form class="echo-ai-form" id="echo-ai-form">
+          <textarea id="echo-ai-input" rows="2" maxlength="12000" placeholder="Ask ECHO anything…" aria-label="Message ECHO AI"></textarea>
+          <div class="echo-ai-form-footer"><span>Groq inference · Your chat stays in this tab</span><button class="primary-btn" id="echo-ai-send" type="submit">Send</button></div>
+        </form>
       </div>
     </dialog>
     <dialog class="modal" id="editor-modal" aria-labelledby="modal-title"><div id="modal-root"></div></dialog>
