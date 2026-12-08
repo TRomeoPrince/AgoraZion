@@ -303,3 +303,26 @@ test('Overview receives its own cosmic surface and engineered galaxy frame',()=>
  assert.match(universe,/shortLabels/);
  assert.match(universe,/rgba\(5, 8, 17, 0\.72\)/);
 });
+test('an idea can be promoted to a project and moves to In motion; plain projects leave ideas alone',()=>{
+ nav('lab');
+ submit('idea-form',{id:'',title:'Promo Idea',description:'Worth building',stage:'spark',tag:'Test'});
+ const stageOf=title=>{const html=page();const at=html.indexOf(title);const inMotion=html.indexOf('In motion'),madeReal=html.indexOf('Made real');return at<0?'missing':at<inMotion?'spark':at<madeReal?'building':'shipped';};
+ assert.equal(stageOf('Promo Idea'),'spark');
+ const card=page().split('</article>').find(chunk=>chunk.includes('<h3>Promo Idea</h3>'));
+ const id=card?.match(/data-action="promote-idea" data-id="([^"]+)"/)?.[1];
+ assert.ok(id,'promote button exists for a Someday idea');
+ click('promote-idea',id);
+ assert.ok(getNode('#editor-modal').open);
+ assert.match(getNode('#modal-root').innerHTML,/ready to become a real project/);
+ assert.ok(getNode('#modal-root').innerHTML.includes(`name="promoteIdea" value="${id}"`),'promotion marker carries the idea id');
+ assert.match(getNode('#modal-root').innerHTML,/value="Promo Idea"/);
+ nav('universe');
+ submit('project-form',{id:'',promoteIdea:'',name:'Plain Project',description:'',category:'creative',status:'Exploring',url:'',year:'2026'});
+ nav('lab');
+ assert.equal(stageOf('Promo Idea'),'spark','a plain project must not move ideas');
+ nav('universe');
+ submit('project-form',{id:'',promoteIdea:id,name:'Promo Idea',description:'Worth building',category:'creative',status:'Exploring',url:'',year:'2026'});
+ assert.match(page(),/Promo Idea/);
+ nav('lab');
+ assert.equal(stageOf('Promo Idea'),'building','promoted idea moves to In motion');
+});

@@ -1323,3 +1323,4 @@ main.overview-immersive .command-centre-status-dot{background:#D4AF37;box-shadow
 @media (prefers-reduced-motion:no-preference){.palette[open]{animation:paletteIn .14s ease-out}@keyframes paletteIn{from{opacity:0;transform:translateY(-6px) scale(.985)}to{opacity:1;transform:none}}}
 /* The Overview route sets a near-white page text colour; keep the sidebar on the theme's own ink so the wordmark stays legible on light sidebars. */
 .sidebar{color:var(--ink)}
+.idea-actions{display:inline-flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
