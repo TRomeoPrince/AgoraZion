@@ -49,4 +49,4 @@ console.log(result.content, result.model, result.fallback_used);
 
 ## Current scope
 
-The gateway and browser client are implemented. The next integration step is a visible ECHO AI experience inside Agora Zion and adoption by embedded workspaces such as PrinceAI. Usage quotas, per-user budget controls, streaming responses, and durable conversation storage are not implemented yet. Conversation history remains the responsibility of each client.
+The gateway, browser client and first-party ECHO AI chat panel are implemented. The panel is opened from the Agora Zion top bar and uses the signed-in user's Echo Connect session. The panel keeps conversation history in memory for the current tab only. Adoption by embedded workspaces such as PrinceAI is a later integration step. Usage quotas, per-user budget controls, streaming responses, and durable conversation storage are not implemented yet.
