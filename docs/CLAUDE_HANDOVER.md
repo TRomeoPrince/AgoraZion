@@ -1,22 +1,24 @@
 # Claude handover — Agora Zion / PROJECT ECHO
 
-**Current baseline:** Phase 4.3 merged to `main`  
-**Merge commit:** `41d17f54de1e16d3aa784813252df3e0b0b1c9e9`
+**Current baseline:** Phase 4.3 merged; staging configuration isolation merged  
+**Latest main commit:** `3da02b5f087c10f74de096e8c582d2651eab5fd3`
 
-Phase 4.2 and Phase 4.3 are merged. The staging Worker `echo-ai-gateway-staging` has the Phase 4.3 module graph and D1 binding (deployment ID `74a94f874f114cb28798d01feee0c6b2`). D1 database `echo-ai-usage-staging` has its `usage_events` schema and indexes applied and verified.
+## Delivered
+- PR #18: Phase 4.2 ECHO AI routing and request policy.
+- PR #19: Phase 4.3 persistent usage telemetry, D1 migration, hashed private actor identifiers and authenticated rolling 30-day `GET /v1/usage`.
+- PR #20: Wrangler D1 binding moved under `[env.staging]`; production root config no longer points at the staging database.
+- PR #20 quality run #397 passed all checks.
+- GitHub Pages deploy workflow #23 succeeded for latest main commit.
+- Staging Worker `echo-ai-gateway-staging` and D1 database `echo-ai-usage-staging` are provisioned. workers.dev is enabled at `https://echo-ai-gateway-staging.echo-hub-romeo.workers.dev`.
 
-## Phase 4.3 delivered
-- Persist successful request metadata to D1.
-- Hash private Connect account IDs with SHA-256; public events contain no IP/user identifier.
-- Store no prompts, completions, bearer tokens or arbitrary provider payloads.
-- Authenticated `GET /v1/usage` returns rolling 30-day per-account aggregates.
-- Telemetry failures do not break chat; responses report `usage_persisted`.
-- PR #19 quality run #392 passed syntax checks, unit tests, source validation and service-worker cache guard.
+## Current blocker
+Cloudflare's secret listing for the staging Worker is empty. `GROQ_API_KEY` is not configured, so no real provider inference test has been completed. Add it as a Cloudflare Worker secret; never commit it or paste it into chat.
 
 ## Next exact actions
-1. Configure staging Worker secret `GROQ_API_KEY` securely in Cloudflare. The secret is currently absent.
-2. Test health, public chat, authenticated models/chat and `GET /v1/usage`; validate CORS, Connect auth, routing and fallback.
-3. After successful staging verification, promote the exact tested module graph and D1 binding to production Worker `echo-ai-gateway`.
-4. Add budget enforcement and globally consistent rate limiting only after limits and concurrency-safe design are specified.
+1. Add staging secret `GROQ_API_KEY` in Cloudflare Dashboard → Workers & Pages → `echo-ai-gateway-staging` → Settings → Variables and Secrets.
+2. Test `GET /health`, public chat, authenticated `GET /v1/models`, authenticated `POST /v1/chat`, and authenticated `GET /v1/usage`.
+3. Validate CORS, Echo Connect auth, economical/advanced model routing, fallback and telemetry persistence.
+4. Promote only after those tests pass; keep production secrets and D1 resources separate.
+5. Treat budget enforcement and globally consistent rate limiting as a separately designed next phase.
 
-Production Worker and production secret remain unchanged. No hard spend caps or distributed rate limiting have been implemented. Never commit credentials.
+Production Worker `echo-ai-gateway` has not been changed by these steps. Usage telemetry is not a hard spend cap.
