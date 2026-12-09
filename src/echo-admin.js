@@ -96,11 +96,12 @@ export function initEchoAdminPanel(root = document) {
   const period = panel.querySelector('[data-admin-period]');
   const refresh = panel.querySelector('[data-admin-refresh]');
   const setStatus = message => { status.textContent = message; };
+  let readiness = {};
   async function load() {
     refresh.disabled = true; setStatus('Loading operational metrics…');
     try {
       const result = await echoAIAdminUsage(Number(period.value));
-      renderMetrics(body, result.analytics, access.readiness);
+      renderMetrics(body, result.analytics, readiness);
       setStatus('Updated ' + new Date(result.analytics.generated_at * 1000).toLocaleString() + '.');
     } catch (error) {
       body.replaceChildren();
@@ -111,6 +112,7 @@ export function initEchoAdminPanel(root = document) {
   period.addEventListener('change', load);
   setStatus('Checking administrator access…');
   echoAIAdminAccess().then(({access}) => {
+    readiness = access.readiness || {};
     if (access.is_admin) {
       panel.dataset.authorized = 'true';
       refresh.hidden = false; period.hidden = false;
