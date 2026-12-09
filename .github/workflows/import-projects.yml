@@ -101,32 +101,30 @@ jobs:
           skipped_private_text="$(printf '%s\n' "${skipped_private[@]:-}")"
           skipped_existing_text="$(printf '%s\n' "${skipped_existing[@]:-}")"
 
-          body="$(cat <<EOF
-          ## Standalone project import
-
-          This PR imports source repositories into `projects/` using Git subtree, retaining their commit histories.
-
-          **Imported**
-          ```
-          $imported_text
-          ```
-
-          **Skipped private repositories (token missing)**
-          ```
-          $skipped_private_text
-          ```
-
-          **Skipped because destination already exists**
-          ```
-          $skipped_existing_text
-          ```
-
-          - Original repositories were not modified.
-          - No production deployments, databases, or secrets were migrated.
-          - Review source history, licenses, submodules, deployment configuration, and secrets before merging.
-          - This PR is intentionally not auto-merged. The repository owner must review and approve it.
-          EOF
-          )"
+          body="$(printf '%s\\n' \
+            '## Standalone project import' \
+            '' \
+            'This PR imports source repositories into `projects/` using Git subtree, retaining their commit histories.' \
+            '' \
+            '**Imported**' \
+            '\`\`\`' \
+            "$imported_text" \
+            '\`\`\`' \
+            '' \
+            '**Skipped private repositories (token missing)**' \
+            '\`\`\`' \
+            "$skipped_private_text" \
+            '\`\`\`' \
+            '' \
+            '**Skipped because destination already exists**' \
+            '\`\`\`' \
+            "$skipped_existing_text" \
+            '\`\`\`' \
+            '' \
+            '- Original repositories were not modified.' \
+            '- No production deployments, databases, or secrets were migrated.' \
+            '- Review source history, licenses, submodules, deployment configuration, and secrets before merging.' \
+            '- This PR is intentionally not auto-merged. The repository owner must review and approve it.')"
 
           gh pr create \
             --base main \
