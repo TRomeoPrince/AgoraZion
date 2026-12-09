@@ -51,4 +51,11 @@ export function registerWorkspaceContextProvider(provider) {
   publishWorkspaceContext();
 }
 export function refreshWorkspaceContext() { publishWorkspaceContext(); }
+
+/* Only a generic workspace-change signal crosses the iframe boundary. Record titles,
+   notes, letters, task contents and other private payloads are never included. */
+export function publishWorkspaceActivity() {
+  if (!embedded) return;
+  window.parent.postMessage({ type: 'agora:workspace-activity', version: 1, action: 'updated' }, location.origin);
+}
 export { embedded };
