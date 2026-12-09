@@ -15,8 +15,8 @@
 - Main quality run #48257739228 and Pages deployment #48257739294 succeeded.
 - Staging Worker Phase 4.5 deployment ID: `f6c4860b452f4430aa79cd459a84764a`.
 - PR #23 merge commit `d76ae7058772a00bcd65941496a72398ba9ea2f9`; PR CI #48259363116 and main quality #48259457992 passed; Pages deployment #48259457988 succeeded.
-- Staging D1 migration `0003_daily_token_budgets.sql` applied; table verified.
-- Staging Worker Phase 4.6 deployment ID: `073eb41d32fa43a6bb3e0a5ec23d1310`.
+- Staging D1 migration `0003_daily_token_budgets.sql` applied; table verified. Real D1 reservation/settlement SQL probe passed; temporary probe rows were deleted.
+- Staging Worker Phase 4.6 deployment ID: `73132e67e7bd4f54a2d8005e7c33cc49`.
 - Migration `0002_rate_limit_windows.sql` applied to staging D1; table and atomic upsert/returning probe verified; probe row deleted.
 - Staging Worker `echo-ai-gateway-staging` deployed, deployment ID `be472eb3cca641b1a5df61287eebc441`.
 - Staging D1 ID: `7846a13a-0688-499e-8c5f-f068147236ea`.
