@@ -66,15 +66,20 @@ mainNode.querySelector=selector=>{
   return null;
 };
 const engineeringFrame=makeFrame('continuum');
+const embeddedWorkspaceFrames=['prince-os','little-universe','lumen'].map(makeFrame);
 globalThis.document={
   documentElement:{dataset:{}},body:{},
   querySelector:getNode,
   querySelectorAll:selector=>{
     if(selector!=='iframe[data-module], #engineering-frame')return [];
     const html=getNode('#main').innerHTML;
-    if(html.includes('data-module="prince-ai"'))return [princeFrame];
-    if(html.includes('id="engineering-frame"'))return [engineeringFrame];
-    return [];
+    const frames=[];
+    if(html.includes('data-module="prince-ai"'))frames.push(princeFrame);
+    for(const frame of embeddedWorkspaceFrames){
+      if(html.includes('data-module="'+frame.dataset.module+'"'))frames.push(frame);
+    }
+    if(html.includes('id="engineering-frame"'))frames.push(engineeringFrame);
+    return frames;
   },
   createElement:()=>mkNode(),addEventListener(name,handler){listeners[name]=handler;}
 };
@@ -346,4 +351,29 @@ test('embedded workspaces share a consistent responsive shell with truthful load
   assert.match(styles, /\.embedded-workspace-shell\[data-frame-state="error"\]/);
   assert.match(styles, /scroll-snap-type:\s*x proximity/);
   assert.match(styles, /env\(safe-area-inset-left\)/);
+});
+
+
+test('all four embedded workspaces receive the active theme through their preserved bridge identities', () => {
+  const routes = [
+    ['engineering', 'continuum'],
+    ['prince-os', 'prince-os'],
+    ['little-universe', 'little-universe'],
+    ['lumen', 'lumen']
+  ];
+  const themes = ['light', 'dark', 'cosmic', 'continuum-light', 'continuum-dark', 'little-universe-light', 'little-universe-dark'];
+  for (const theme of themes) {
+    nav('settings');
+    click('set-theme', null, { theme });
+    for (const [route, module] of routes) {
+      nav(route);
+      const latest = frameMessages.at(-1);
+      assert.equal(latest.module, module, route + ' frame identity');
+      assert.equal(latest.message.type, 'agora:theme', route + ' theme event');
+      assert.equal(latest.message.theme, theme, route + ' active theme');
+      assert.equal(latest.origin, 'http://127.0.0.1:8001');
+    }
+  }
+  nav('settings');
+  click('set-theme', null, { theme: 'light' });
 });
