@@ -44,15 +44,15 @@ jobs:
               continue
             fi
             echo "Importing $repo -> $prefix"
-            git subtree add --prefix="$prefix" "https://github.com/\${repo}.git" "$ref" -m "Import $repo into Agora Zion"
+            git subtree add --prefix="$prefix" "https://github.com/${repo}.git" "$ref" -m "Import $repo into Agora Zion"
             imported+=("$repo")
           done
-          if (( \${#imported[@]} == 0 )); then
+          if (( ${#imported[@]} == 0 )); then
             echo "No repositories were imported. Check destinations and source access."
             exit 0
           fi
           git push origin "$branch"
-          imported_text="$(printf '%s\n' "\${imported[@]}")"
-          skipped_existing_text="$(printf '%s\n' "\${skipped_existing[@]:-}")"
+          imported_text="$(printf '%s\n' "${imported[@]}")"
+          skipped_existing_text="$(printf '%s\n' "${skipped_existing[@]:-}")"
           body="$(printf '%s\n' 'Selected project import' '' 'Imported using Git subtree; original repositories remain untouched.' '' 'Imported:' "$imported_text" '' 'Skipped because destination already exists:' "$skipped_existing_text" '' 'SPARK and its child project are excluded.' 'Bible AI, Prince AI, and older unrelated projects are excluded.' 'rand0 is excluded because it contains a nested spark/ project.' 'No deployments, databases, or secrets were migrated.' 'The owner must review and merge this PR.')"
           gh pr create --base main --head "$branch" --title "Import selected projects into Agora Zion" --body "$body"
