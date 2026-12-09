@@ -72,6 +72,7 @@ async function submitMessage(event) {
   if (busy) return;
   const input = document.querySelector('#echo-ai-input');
   const mode = document.querySelector('#echo-ai-mode')?.value || 'auto';
+  updateContextStatus();
   const content = input?.value.trim() || '';
   if (!content) return;
   if (access === 'private' && !getEchoAISessionToken()) {
@@ -115,7 +116,7 @@ export function initEchoAI(options = {}) {
     accessSelect.addEventListener('change', () => setAccess(accessSelect.value));
   }
   setAccess('public');
-  launcher.addEventListener('click', () => { if (!dialog.open) dialog.showModal(); input?.focus(); });
+  launcher.addEventListener('click', () => { updateContextStatus(); if (!dialog.open) dialog.showModal(); input?.focus(); });
   close?.addEventListener('click', () => dialog.close());
   fresh?.addEventListener('click', resetConversation);
   form.addEventListener('submit', submitMessage);
