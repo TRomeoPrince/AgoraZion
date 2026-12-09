@@ -391,3 +391,13 @@ window.addEventListener('agora:appearance', event => {
   document.documentElement.dataset.theme = /dark$/.test(event.detail.theme) ? 'night' : 'day';
   render();
 });
+
+
+window.addEventListener("message", event => {
+  if (event.origin !== location.origin || event.source !== window.parent) return;
+  if (event.data?.type !== "agora:open-record" || event.data.version !== 1 || typeof event.data.key !== "string") return;
+  const memory = archive.memories.find(item => item.id === event.data.key && item.starter !== true);
+  if (!memory) return;
+  selectMemory(memory.id);
+  document.querySelector(".observatory")?.scrollIntoView({ behavior: "auto", block: "center" });
+});
