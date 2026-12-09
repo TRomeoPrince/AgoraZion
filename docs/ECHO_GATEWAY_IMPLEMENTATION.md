@@ -20,6 +20,8 @@ The staging D1 database `echo-ai-usage-staging` is bound as `USAGE_DB`. Usage re
 - When D1 is configured but unavailable, requests fail closed with 503 rather than silently bypassing the distributed limit. Local in-memory fallback remains for environments without D1.
 - This is request-count protection, not a monetary spend cap. Token-cost budgets and concurrency-aware spend enforcement remain separate work.
 
+## Phase 4.5 — rate-limit response feedback
+Add rate-limit response feedback: successful chat responses include RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset. Requests blocked with 429 include the same limit metadata plus Retry-After so clients can pause instead of retrying blindly. Headers are calculated from the active fixed-minute window; this does not change the existing thresholds or constitute a spend cap.
 ## Deployment
 - PR #18: Phase 4.2 model routing and request policy.
 - PR #19: Phase 4.3 D1 usage telemetry.

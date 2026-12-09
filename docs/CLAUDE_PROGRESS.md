@@ -22,6 +22,11 @@
 - Old rate-limit windows pruned hourly; 24-hour retention.
 - This is request-count limiting, not monetary budget enforcement.
 
+## Phase 4.5 — rate-limit feedback
+- Added standard `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` response headers to successful public/private chat requests.
+- 429 responses now include the same metadata plus `Retry-After`, allowing clients to wait for the current fixed-minute window to reset.
+- Thresholds remain public 6/minute and private 30/minute; no monetary quota is implied.
+
 ## Remaining blockers
 - Staging secret `GROQ_API_KEY` remains absent. Live inference tests cannot run.
 - Production Worker and production secret remain unchanged.
