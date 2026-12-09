@@ -12,6 +12,7 @@ import { renderFinance } from '../src/pages/finance.js';
 import { renderVault } from '../src/pages/vault.js';
 import { renderCouncil } from '../src/pages/council.js';
 import { renderCapsule } from '../src/pages/capsule.js';
+import { renderShell } from '../src/layout.js';
 
 test('starts with curated project examples but no fictitious financial activity', () => {
   const d = starterData();
@@ -125,4 +126,23 @@ test('every major page renders meaningful starter UI without browser-only librar
   assert.match(pages[0], /Build what/);
   assert.match(pages[3], /No imaginary profits/);
   assert.match(pages[6], /symbolic, not encryption/i);
+});
+
+
+test('workspace shell provides a skip link, named navigation and correctly announced feedback', () => {
+  const data = starterData();
+  const baseUi = {
+    page: 'overview', sidebarOpen: false, modalContent: '', modalTitle: '',
+    commandOpen: false, commandQuery: '', toast: '', toastKind: ''
+  };
+  const markup = renderShell(data, baseUi, '<h1>Overview</h1>');
+  assert.match(markup, /class='skip-link' href='#main-content'/);
+  assert.match(markup, /<main id='main-content' tabindex='-1'/);
+  assert.match(markup, /<nav class='sidebar-nav' aria-label='Primary navigation'>/);
+  assert.match(markup, /aria-label='Open settings'/);
+
+  const success = renderShell(data, { ...baseUi, toast: 'Saved', toastKind: 'success' }, '');
+  assert.match(success, /role='status' aria-atomic='true'/);
+  const error = renderShell(data, { ...baseUi, toast: 'Storage unavailable', toastKind: 'error' }, '');
+  assert.match(error, /role='alert' aria-atomic='true'/);
 });
