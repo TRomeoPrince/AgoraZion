@@ -8,6 +8,13 @@ compatibility_date = "2026-12-08"
 [env.staging]
 name = "echo-ai-gateway-staging"
 
+[env.staging.vars]
+BUDGET_ENFORCEMENT = "true"
+PUBLIC_DAILY_TOKEN_LIMIT = "30000"
+PRIVATE_DAILY_TOKEN_LIMIT = "150000"
+GLOBAL_PUBLIC_DAILY_TOKEN_LIMIT = "250000"
+GLOBAL_PRIVATE_DAILY_TOKEN_LIMIT = "1000000"
+
 [[env.staging.d1_databases]]
 binding = "USAGE_DB"
 database_name = "echo-ai-usage-staging"

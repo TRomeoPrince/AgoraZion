@@ -27,6 +27,14 @@ Add rate-limit response feedback: successful chat responses include RateLimit-Li
 - Rate-limited responses include `Retry-After` and zero remaining quota.
 - This improves client backoff behavior without changing the existing 6/minute public and 30/minute private thresholds.
 
+## Phase 4.6 — daily token budgets
+- Staging-only enforcement is enabled with `BUDGET_ENFORCEMENT=true`; production root config does not enable it.
+- Before each provider call, the Worker reserves estimated prompt tokens plus the selected route's maximum output tokens. It reserves against both the actor's daily allowance and a shared access-tier ceiling using atomic D1 upserts.
+- After the provider responds, reservations are settled to reported token usage; if usage is missing, the reservation amount is charged conservatively. Failed provider routes release reservations.
+- Default staging ceilings: public visitor 30,000 tokens/day and public service 250,000/day; private account 150,000/day and private service 1,000,000/day. All reset at 00:00 UTC and can be changed with staging environment variables.
+- Authenticated `GET /v1/usage` includes the current account's daily limit, used, reserved and remaining tokens.
+- These are token ceilings, not exact currency spend caps; actual cost depends on provider pricing and model mix. Reservations can temporarily remain consumed for the day if a Worker is terminated before settlement.
+
 ## Deployment
 - PR #18: Phase 4.2 model routing and request policy.
 - PR #19: Phase 4.3 D1 usage telemetry.

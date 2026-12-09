@@ -183,7 +183,7 @@ test("private usage endpoint returns authenticated account's 30-day aggregates",
  globalThis.fetch=async()=>response({user:{id:"private-user-42"}});
  const req=new Request("https://echo.test/v1/usage",{headers:{Authorization:"Bearer "+"d".repeat(48)}});
  const res=await worker.fetch(req,{...env,USAGE_DB:db}),body=await res.json();
- assert.equal(res.status,200);assert.deepEqual(body.usage,{period_days:30,requests:4,prompt_tokens:20,completion_tokens:10,total_tokens:30});
+ assert.equal(res.status,200);assert.deepEqual(body.usage,{period_days:30,requests:4,prompt_tokens:20,completion_tokens:10,total_tokens:30,daily_budget:null});
  assert.equal(bound[0].length,64);assert.notEqual(bound[0],"private-user-42");
 });
 
@@ -214,4 +214,48 @@ test("D1 rate-limit failures fail closed instead of bypassing request protection
  const req=new Request("https://echo.test/v1/public/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:"Hello"}]})});
  const res=await worker.fetch(req,{...env,USAGE_DB:{prepare(){throw new Error("D1 unavailable")}}});
  assert.equal(res.status,503);
+});
+
+
+test("daily token budget reserves before provider use and settles actual usage", async () => {
+  let reservationArgs, settlementArgs, providerCalled=false;
+  const db={prepare(sql){return{bind(...args){if(sql.includes("INSERT INTO rate_limit_windows"))return{async first(){return{request_count:1}}};if(sql.includes("INSERT INTO ai_budget_windows")){reservationArgs=args;return{async first(){return{reserved_tokens:700,used_tokens:0}}}}if(sql.includes("UPDATE ai_budget_windows")){settlementArgs=args;return{async run(){return{success:true}}}}if(sql.includes("INSERT INTO usage_events"))return{async run(){return{success:true}}};if(sql.startsWith("DELETE FROM rate_limit_windows"))return{async run(){return{success:true}}};throw new Error("Unexpected SQL: "+sql)}}}};
+  globalThis.fetch=async()=>{providerCalled=true;return response({model:"openai/gpt-oss-20b",choices:[{message:{content:"Budgeted answer."}}],usage:{prompt_tokens:10,completion_tokens:8,total_tokens:18}})};
+  const req=new Request("https://echo.test/v1/public/chat",{method:"POST",headers:{"Content-Type":"application/json","CF-Connecting-IP":"198.51.100.8"},body:JSON.stringify({messages:[{role:"user",content:"Explain Agora Zion"}]})});
+  const res=await worker.fetch(req,{...env,BUDGET_ENFORCEMENT:"true",PUBLIC_DAILY_TOKEN_LIMIT:"5000",USAGE_DB:db});
+  const body=await res.json();
+  assert.equal(res.status,200);assert.equal(providerCalled,true);
+  assert.equal(reservationArgs[1],"public");assert.equal(reservationArgs[0].length,64);assert.notEqual(reservationArgs[0],"198.51.100.8");
+  assert.equal(settlementArgs[1],18);assert.equal(settlementArgs[0],reservationArgs[3]);
+  assert.equal(body.usage.totalTokens,18);
+});
+
+test("daily token budget blocks requests before calling Groq when allowance is exhausted", async () => {
+  let providerCalled=false;
+  const db={prepare(sql){return{bind(){if(sql.includes("rate_limit_windows"))return{async first(){return{request_count:1}}};if(sql.includes("INSERT INTO ai_budget_windows"))return{async first(){return null}};if(sql.startsWith("DELETE FROM rate_limit_windows"))return{async run(){return{success:true}}};throw new Error("Unexpected SQL: "+sql)}}}};
+  globalThis.fetch=async()=>{providerCalled=true;return response({});};
+  const req=new Request("https://echo.test/v1/public/chat",{method:"POST",headers:{"Content-Type":"application/json","CF-Connecting-IP":"198.51.100.9"},body:JSON.stringify({messages:[{role:"user",content:"Explain Agora Zion"}]})});
+  const res=await worker.fetch(req,{...env,BUDGET_ENFORCEMENT:"true",PUBLIC_DAILY_TOKEN_LIMIT:"5000",USAGE_DB:db});
+  const body=await res.json();
+  assert.equal(res.status,429);assert.match(body.error,/daily token budget is exhausted/);assert.equal(providerCalled,false);
+  assert.ok(Number(res.headers.get("Retry-After"))>0);
+});
+
+test("daily budget enforcement fails closed when its database binding is missing", async () => {
+  let providerCalled=false;
+  globalThis.fetch=async()=>{providerCalled=true;return response({});};
+  const req=new Request("https://echo.test/v1/public/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:"Hello"}]})});
+  const res=await worker.fetch(req,{...env,BUDGET_ENFORCEMENT:"true"});
+  assert.equal(res.status,503);assert.equal(providerCalled,false);
+});
+
+
+test("global daily token ceiling rolls back actor reservation and blocks provider access", async () => {
+  let budgetWrites=0,rollback=false,providerCalled=false;
+  const db={prepare(sql){return{bind(...args){if(sql.includes("rate_limit_windows"))return{async first(){return{request_count:1}}};if(sql.includes("INSERT INTO ai_budget_windows")){budgetWrites++;return{async first(){return budgetWrites===1?{reserved_tokens:900,used_tokens:0}:null}}}if(sql.includes("UPDATE ai_budget_windows")){rollback=true;return{async run(){return{success:true}}}}if(sql.startsWith("DELETE FROM rate_limit_windows"))return{async run(){return{success:true}}};throw new Error("Unexpected SQL: "+sql)}}}};
+  globalThis.fetch=async()=>{providerCalled=true;return response({});};
+  const req=new Request("https://echo.test/v1/public/chat",{method:"POST",headers:{"Content-Type":"application/json","CF-Connecting-IP":"198.51.100.10"},body:JSON.stringify({messages:[{role:"user",content:"Hello"}]})});
+  const res=await worker.fetch(req,{...env,BUDGET_ENFORCEMENT:"true",PUBLIC_DAILY_TOKEN_LIMIT:"5000",GLOBAL_PUBLIC_DAILY_TOKEN_LIMIT:"5000",USAGE_DB:db});
+  assert.equal(res.status,429);assert.match((await res.json()).error,/Agora Zion has reached/);
+  assert.equal(budgetWrites,2);assert.equal(rollback,true);assert.equal(providerCalled,false);
 });
