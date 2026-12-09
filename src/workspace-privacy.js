@@ -1,4 +1,3 @@
-import { WORKSPACES } from './registry.js';
 
 export const PRIVACY_STORAGE_KEY = 'agora-zion:privacy:v1';
 export const CONTEXT_LIMIT_PER_WORKSPACE = 6000;
@@ -47,7 +46,7 @@ export function setPrivacyPermission(settings, route, capability, enabled) {
   return next;
 }
 export function sanitizeWorkspacePayload(route, payload, permissions) {
-  if (!allowedRoutes.has(route) || !payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
+  if (!allowedRoutes.has(route) || !payload || typeof payload !== 'object' || Array.isArray(payload) || payload.type !== 'agora:workspace-context' || payload.version !== 1) return null;
   const permission = normalizePrivacySettings(permissions)[route];
   const searchEntries = [];
   if (permission.search && Array.isArray(payload.searchEntries)) {
