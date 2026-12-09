@@ -183,7 +183,7 @@ test("private usage endpoint returns authenticated account's 30-day aggregates",
  globalThis.fetch=async()=>response({user:{id:"private-user-42"}});
  const req=new Request("https://echo.test/v1/usage",{headers:{Authorization:"Bearer "+"d".repeat(48)}});
  const res=await worker.fetch(req,{...env,USAGE_DB:db}),body=await res.json();
- assert.equal(res.status,200);assert.deepEqual(body.usage,{period_days:30,requests:4,prompt_tokens:20,completion_tokens:10,total_tokens:30});
+ assert.equal(res.status,200);assert.deepEqual(body.usage,{period_days:30,requests:4,prompt_tokens:20,completion_tokens:10,total_tokens:30,daily_budget:null});
  assert.equal(bound[0].length,64);assert.notEqual(bound[0],"private-user-42");
 });
 
@@ -237,7 +237,7 @@ test("daily token budget blocks requests before calling Groq when allowance is e
   const req=new Request("https://echo.test/v1/public/chat",{method:"POST",headers:{"Content-Type":"application/json","CF-Connecting-IP":"198.51.100.9"},body:JSON.stringify({messages:[{role:"user",content:"Explain Agora Zion"}]})});
   const res=await worker.fetch(req,{...env,BUDGET_ENFORCEMENT:"true",PUBLIC_DAILY_TOKEN_LIMIT:"5000",USAGE_DB:db});
   const body=await res.json();
-  assert.equal(res.status,429);assert.match(body.error,/Daily token budget exhausted/);assert.equal(providerCalled,false);
+  assert.equal(res.status,429);assert.match(body.error,/daily token budget is exhausted/);assert.equal(providerCalled,false);
   assert.ok(Number(res.headers.get("Retry-After"))>0);
 });
 
