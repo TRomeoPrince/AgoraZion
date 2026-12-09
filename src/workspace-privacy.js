@@ -100,22 +100,35 @@ export function workspaceRouteForFrame(frame) {
 export function buildWorkspaceIntelligenceContext(contexts, permissions, activityLog = [], now = Date.now()) {
   const settings = normalizePrivacySettings(permissions);
   const base = buildAIContext(contexts, settings);
-  const cutoff = now - 30 * 86400000;
+  const cutoff = now - 90 * 86400000;
+  const recentCutoff = now - 14 * 86400000;
   const summaries = [];
+  const attention = [];
   for (const { route, label } of SHAREABLE_WORKSPACES) {
     if (!settings[route].ai) continue;
     const events = (Array.isArray(activityLog) ? activityLog : [])
       .filter(item => item && item.kind === 'workspace' && item.action === 'updated'
         && item.workspace === route && Number.isFinite(Date.parse(item.at))
-        && Date.parse(item.at) >= cutoff)
+        && Date.parse(item.at) >= cutoff && Date.parse(item.at) <= now)
       .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
       .slice(0, 6);
-    if (!events.length) continue;
-    const latest = new Date(events[0].at).toISOString();
-    summaries.push(label + ': ' + events.length + ' recorded workspace update(s) in the last 30 days; most recent ' + latest + '.');
+    if (!events.length) {
+      attention.push(label + ': no workspace activity is recorded in the last 90 days. Check whether activity tracking is connected before inferring inactivity.');
+      continue;
+    }
+    const latestTime = Date.parse(events[0].at);
+    const latest = new Date(latestTime).toISOString();
+    summaries.push(label + ': ' + events.length + ' recorded workspace update(s) in the last 90 days; most recent ' + latest + '.');
+    if (latestTime < recentCutoff) {
+      const days = Math.floor((now - latestTime) / 86400000);
+      attention.push(label + ': last recorded update was ' + days + ' days ago. This is an attention signal, not proof that a project is stalled; ask whether there is an external blocker or an update that was not captured.');
+    }
   }
   const activity = summaries.length
     ? '## Recent workspace activity (metadata only)\n' + summaries.join('\n')
     : '';
-  return [base, activity].filter(Boolean).join('\n\n').slice(0, CONTEXT_LIMIT_TOTAL + 1200);
+  const review = attention.length
+    ? '## Workspace attention signals (not verified blockers)\n' + attention.join('\n')
+    : '';
+  return [base, activity, review].filter(Boolean).join('\n\n').slice(0, CONTEXT_LIMIT_TOTAL + 3600);
 }
