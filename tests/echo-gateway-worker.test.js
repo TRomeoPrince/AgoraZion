@@ -317,7 +317,7 @@ test("admin access endpoint returns only the signed-in user's own allowlist stat
   const res=await worker.fetch(req,{...env,ADMIN_USER_IDS:"admin-user"});
   const body=await res.json();
   assert.equal(res.status,200);
-  assert.deepEqual(body.access,{is_admin:true,configuration_required:false,user_id:"admin-user",readiness:{inference_configured:false,usage_storage_configured:false,budget_enforcement_enabled:false,admin_allowlist_configured:true}});
+  assert.deepEqual(body.access,{is_admin:true,configuration_required:false,user_id:"admin-user",readiness:{inference_configured:Boolean(env.GROQ_API_KEY),usage_storage_configured:false,budget_enforcement_enabled:false,admin_allowlist_configured:true}});
 });
 
 
