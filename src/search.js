@@ -1,7 +1,7 @@
 /* ECHO Search: a pure index over data the shell owns, plus a validated contract
    for other workspaces to publish entries. It never reads another workspace's
    storage. Locked letters are excluded entirely (same rule LUMEN applies). */
-import { WORKSPACES, isRoute } from './registry.js';
+import { WORKSPACES, isRoute, workspaceCatalogEntry } from './registry.js';
 import { isUnlocked } from './storage.js';
 
 export const EXTERNAL_TYPES = ['note', 'memory', 'document', 'repository', 'task', 'other'];
@@ -18,7 +18,8 @@ export function buildIndex(state, { today } = {}) {
     entries.push({ id: `${type}:${id}`, type, title: clip(title, 120), subtitle: clip(subtitle, 160), route, open, keywords: fold(keywords) });
   };
   for (const w of WORKSPACES) {
-    if (w.nav || w.mobile) add('workspace', w.route, w.label, 'Workspace', w.route, null, `${w.route} ${w.nav?.label || ''}`);
+    const catalog = workspaceCatalogEntry(w.route);
+    if (catalog && catalog.navigable) add('workspace', w.route, w.label, catalog.description, w.route, null, `${w.route} ${catalog.category} ${catalog.capabilities.join(' ')}`);
   }
   for (const p of state?.projects || []) add('project', p.id, p.name, [p.category, p.status, p.year].filter(Boolean).join(' · '), 'universe', { action: 'project-detail', id: p.id }, `${p.description || ''} ${p.category || ''}`);
   for (const i of state?.ideas || []) add('idea', i.id, i.title, `Idea · ${i.stage || ''}`, 'lab', null, `${i.description || ''} ${i.tag || ''}`);
