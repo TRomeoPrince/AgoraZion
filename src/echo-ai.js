@@ -38,3 +38,9 @@ export async function echoAIChat(messages, { mode = 'auto', signal } = {}) {
   if (typeof result.content !== 'string' || !result.content.trim()) throw new EchoAIError('ECHO AI returned an empty response.');
   return result;
 }
+
+export function echoAIAdminAccess(options = {}) { return request("/v1/admin/access", options); }
+export function echoAIAdminUsage(days = 30, options = {}) {
+  const period = days === 7 ? 7 : 30;
+  return request("/v1/admin/usage?days=" + period, options);
+}

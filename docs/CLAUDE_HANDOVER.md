@@ -58,3 +58,4 @@ Cloudflare staging secret listing currently returns no secrets, including `GROQ_
 4. Design token-cost and monetary budget enforcement separately.
 
 Production Worker `echo-ai-gateway` remains unchanged.
+\n## Phase 4.7 — ECHO AI administration and monitoring (implementation branch)\n- Adds allowlist-protected `/v1/admin/access` and `/v1/admin/usage` APIs. The allowlist is `ADMIN_USER_IDS`, a comma-separated Worker variable; missing configuration denies admin analytics.\n- Admin dashboard added to Settings with aggregate usage, daily activity, model routing/fallbacks, shared token budgets and pseudonymous top-account usage.\n- Analytics never expose prompt/completion content, raw account IDs, emails or bearer tokens.\n- Configure the founder's Connect user ID in the staging Worker variable `ADMIN_USER_IDS` after it is copied from the Settings panel.\n- Staging deployment and CI are pending. Production gateway remains untouched.\n

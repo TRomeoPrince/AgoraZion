@@ -66,3 +66,4 @@
 3. Verify rate-limit thresholds against the deployed Worker.
 4. Design explicit token/spend budgets before adding monetary enforcement.
 5. Promote to production only after staging verification and explicit approval.
+\n## Phase 4.7 — ECHO AI administration and monitoring (implementation branch)\n- Adds allowlist-protected `/v1/admin/access` and `/v1/admin/usage` APIs. The allowlist is `ADMIN_USER_IDS`, a comma-separated Worker variable; missing configuration denies admin analytics.\n- Admin dashboard added to Settings with aggregate usage, daily activity, model routing/fallbacks, shared token budgets and pseudonymous top-account usage.\n- Analytics never expose prompt/completion content, raw account IDs, emails or bearer tokens.\n- Configure the founder's Connect user ID in the staging Worker variable `ADMIN_USER_IDS` after it is copied from the Settings panel.\n- Staging deployment and CI are pending. Production gateway remains untouched.\n
