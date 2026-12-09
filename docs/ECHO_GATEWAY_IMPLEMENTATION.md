@@ -1,6 +1,6 @@
 # ECHO AI Gateway — implementation foundation
 
-**Status:** Phases 4.2–4.5 merged. Phase 4.5 is deployed to the separate Cloudflare staging Worker. Live Groq inference verification remains blocked by the missing staging secret.
+**Status:** Phases 4.2–4.6 merged. Phase 4.6 daily token budgets are deployed to the separate Cloudflare staging Worker. Live Groq inference verification remains blocked by the missing staging secret.
 
 ## Architecture
 - Groq models: economical `openai/gpt-oss-20b`; advanced private `openai/gpt-oss-120b`.
@@ -41,6 +41,11 @@ Add rate-limit response feedback: successful chat responses include RateLimit-Li
 - PR #20: isolated staging D1 binding from production Wrangler configuration.
 - PR #21: Phase 4.4 distributed rate limiting, merged as `ab4e28f484d3ad2cbfb665233d7da0bfacc3a1f8`.
 - PR #22: Phase 4.5 rate-limit response feedback, merged as `b810efafa021d18ea67a88a263fbaed48104359f`.
+- PR #23: Phase 4.6 daily token budgets, merged as `d76ae7058772a00bcd65941496a72398ba9ea2f9`.
+- PR #23 quality run #48259363116 passed syntax, unit tests, source validation and service-worker cache guard.
+- Main quality run #48259457992 and GitHub Pages deployment #48259457988 both succeeded.
+- Staging D1 migration `0003_daily_token_budgets.sql` applied; `ai_budget_windows` table verified.
+- Staging Worker deployed with Phase 4.6 code, D1 binding and budget vars; deployment ID `073eb41d32fa43a6bb3e0a5ec23d1310`.
 - PR #22 quality run #48257676048 passed syntax, unit, source validation and service-worker cache checks.
 - Main quality run #48257739228 and GitHub Pages deploy #48257739294 both succeeded.
 - Staging Worker updated with Phase 4.5 code; deployment ID `f6c4860b452f4430aa79cd459a84764a`.
@@ -48,7 +53,7 @@ Add rate-limit response feedback: successful chat responses include RateLimit-Li
 - Migration `0002_rate_limit_windows.sql` applied to staging D1; table existence and atomic upsert/returning behavior were verified, then the probe row was removed.
 - Staging Worker `echo-ai-gateway-staging` updated with Phase 4.4 code and D1 binding (deployment ID `be472eb3cca641b1a5df61287eebc441`).
 - Staging URL: `https://echo-ai-gateway-staging.echo-hub-romeo.workers.dev`.
-- Cloudflare secret listing still shows no `GROQ_API_KEY`; live inference cannot yet be tested.
+- Cloudflare staging secret listing currently returns no secrets, including `GROQ_API_KEY`; live inference cannot yet be tested.
 - Production Worker `echo-ai-gateway` and its secret remain unchanged.
 
 ## Remaining verification
