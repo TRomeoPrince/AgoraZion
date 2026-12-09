@@ -4,16 +4,17 @@ import { buildCommands, rankCommands } from './command.js';
 import { buildIndex, search } from './search.js';
 import { describeActivity } from './activity.js';
 import { e } from './ui.js';
-import { ROUTE_LABELS } from './registry.js';
+import { SHAREABLE_WORKSPACES } from './workspace-privacy.js';
 
 const TYPE_LABEL = { workspace: 'Workspace', project: 'Project', idea: 'Idea', milestone: 'Milestone', tool: 'Tool', letter: 'Letter', external: 'Record' };
+const WORKSPACE_SOURCE_LABELS = Object.freeze(Object.fromEntries(SHAREABLE_WORKSPACES.map(item => [item.route, item.label])));
 
 /* External results are always attributed to their registered source workspace.
    The source label is derived from the shell registry, never trusted from iframe data. */
 export function resultMeta(entry) {
   const kind = TYPE_LABEL[entry?.type] || 'Record';
   if (entry?.type === 'external') {
-    const source = ROUTE_LABELS[entry.route] || 'Workspace';
+    const source = WORKSPACE_SOURCE_LABELS[entry.route] || 'Workspace';
     const detail = entry.subtitle && !entry.subtitle.startsWith(source) ? entry.subtitle : '';
     return [source, detail].filter(Boolean).join(' · ');
   }
