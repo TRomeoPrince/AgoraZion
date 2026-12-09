@@ -97,8 +97,18 @@ async function submitMessage(event) {
       ? await echoAIChat([{ role: 'system', content: privateSystem }, ...reference, ...context], { mode })
       : await echoAIPublicChat(context);
     messages.push({ role: 'assistant', content: result.content });
-    addMessage('assistant', result.content);
-  } catch (error) { addMessage('notice', error.message || 'ECHO AI could not complete that request.'); }
+    const rate = result.rate_limit;
+    const rateMeta = rate && rate.remaining !== null && rate.limit !== null
+      ? `${rate.remaining} of ${rate.limit} requests remaining this minute`
+      : '';
+    const modelMeta = result.model || '';
+    addMessage('assistant', result.content, [modelMeta, rateMeta].filter(Boolean).join(' · '));
+  } catch (error) {
+    const retryMeta = Number.isFinite(error.retryAfterSeconds) && error.retryAfterSeconds > 0
+      ? `Try again in ${Math.ceil(error.retryAfterSeconds)} seconds.`
+      : error.status === 429 ? 'Please wait before sending another message.' : '';
+    addMessage('notice', error.message || 'ECHO AI could not complete that request.', retryMeta);
+  }
   finally { setBusy(false); input?.focus(); }
 }
 export function initEchoAI(options = {}) {

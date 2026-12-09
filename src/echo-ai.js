@@ -3,7 +3,7 @@ export const ECHO_AI_ADMIN_API_BASE = 'https://echo-ai-gateway-staging.echo-hub-
 const SESSION_KEY = 'echo-connect:session:v1';
 
 export class EchoAIError extends Error {
-  constructor(message, status = 0) { super(message); this.name = 'EchoAIError'; this.status = status; }
+  constructor(message, status = 0, details = {}) { super(message); this.name = 'EchoAIError'; this.status = status; this.retryAfterSeconds = details.retryAfterSeconds ?? null; this.rateLimit = details.rateLimit ?? null; }
 }
 export function getEchoAISessionToken() {
   try { return globalThis.sessionStorage?.getItem(SESSION_KEY) || ''; } catch { return ''; }
@@ -21,7 +21,27 @@ async function request(path, { method = 'GET', body, auth = true, simple = false
   try { response = await globalThis.fetch(baseUrl + path, { method, mode: 'cors', credentials: 'omit', headers, body: body === undefined ? undefined : JSON.stringify(body), signal, cache: 'no-store', redirect: 'error' }); }
   catch { throw new EchoAIError('ECHO AI could not be reached. Check your connection and try again.'); }
   const payload = await response.json().catch(() => ({}));
-  if (!response.ok) throw new EchoAIError(typeof payload.error === 'string' ? payload.error : 'ECHO AI could not complete the request.', response.status);
+  const readHeader = name => {
+    const value = response.headers.get(name);
+    if (value === null || value === '') return null;
+    const parsed = Number(value);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+  };
+  const rateLimit = {
+    limit: readHeader('RateLimit-Limit'),
+    remaining: readHeader('RateLimit-Remaining'),
+    resetSeconds: readHeader('RateLimit-Reset')
+  };
+  const hasRateLimit = Object.values(rateLimit).some(value => value !== null);
+  if (!response.ok) {
+    const retryAfterSeconds = readHeader('Retry-After');
+    throw new EchoAIError(
+      typeof payload.error === 'string' ? payload.error : 'ECHO AI could not complete the request.',
+      response.status,
+      { retryAfterSeconds, rateLimit: hasRateLimit ? rateLimit : null }
+    );
+  }
+  if (hasRateLimit) payload.rate_limit = rateLimit;
   return payload;
 }
 export function echoAIHealth(options = {}) { return request('/health', { ...options, auth: false }); }

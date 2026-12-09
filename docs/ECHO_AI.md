@@ -48,3 +48,8 @@ Private ECHO AI receives only workspace context explicitly enabled under Setting
 ## Evidence-based attention signals
 
 Private ECHO may receive a metadata-only 90-day activity window for AI-enabled workspaces. If the latest recorded update is older than 14 days, ECHO is given an attention signal and asked to verify whether work is waiting on a blocker or whether tracking missed an update. If no activity is recorded, ECHO must say that no activity was recorded and must not infer inactivity. These signals are not project health scores, overdue-task detections, or proof of a stalled project. ECHO must not invent owners, deadlines, blockers, or completion status.
+
+
+## Rate-limit feedback in the assistant
+
+Successful public and private chat responses may include the gateway's `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset` headers. The browser displays the remaining request allowance beneath ECHO's response when those headers are available. A `429` response may include `Retry-After`; the interface presents that wait guidance without automatically retrying or resending a prompt. This metadata is transient and is not stored in conversation history or analytics.

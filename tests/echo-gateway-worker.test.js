@@ -42,6 +42,7 @@ test("public chat always uses the economical model and returns token counters on
   assert.deepEqual(body.usage, { promptTokens: 10, completionTokens: 8, totalTokens: 18 });
   assert.equal(Object.hasOwn(body.usage, "prompt"), false);
   assert.equal(res.headers.get("Access-Control-Allow-Origin"), "https://tromeoprince.github.io");
+  assert.equal(res.headers.get("Access-Control-Expose-Headers"), "RateLimit-Limit, RateLimit-Remaining, RateLimit-Reset, Retry-After");
   assert.equal(res.headers.get("RateLimit-Limit"), "6");
   assert.equal(res.headers.get("RateLimit-Remaining"), "5");
   assert.ok(Number(res.headers.get("RateLimit-Reset")) >= 1);
