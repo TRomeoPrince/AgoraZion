@@ -1,0 +1,88 @@
+import { WORKSPACES } from './registry.js';
+
+export const PRIVACY_STORAGE_KEY = 'agora-zion:privacy:v1';
+export const CONTEXT_LIMIT_PER_WORKSPACE = 6000;
+export const CONTEXT_LIMIT_TOTAL = 18000;
+
+export const SHAREABLE_WORKSPACES = Object.freeze([
+  { route: 'engineering', label: 'CONTINUUM' },
+  { route: 'prince-os', label: 'PRINCE OS' },
+  { route: 'lumen', label: 'LUMEN' },
+  { route: 'little-universe', label: 'Little Universe' }
+]);
+const allowedRoutes = new Set(SHAREABLE_WORKSPACES.map(item => item.route));
+const cleanText = (value, limit) => typeof value === 'string'
+  ? value.replace(/[\u0000-\u0008\u000B\u000C-\u001F\u007F]/g, ' ').trim().slice(0, limit)
+  : '';
+
+export function defaultPrivacySettings() {
+  return Object.fromEntries(SHAREABLE_WORKSPACES.map(({ route }) => [route, { search: false, ai: false }]));
+}
+export function normalizePrivacySettings(input) {
+  const clean = defaultPrivacySettings();
+  if (!input || typeof input !== 'object' || Array.isArray(input)) return clean;
+  for (const route of allowedRoutes) {
+    const value = input[route];
+    if (!value || typeof value !== 'object') continue;
+    clean[route] = { search: value.search === true, ai: value.ai === true };
+  }
+  return clean;
+}
+export function loadPrivacySettings(storage = globalThis.localStorage) {
+  try {
+    const raw = storage?.getItem(PRIVACY_STORAGE_KEY);
+    return raw ? normalizePrivacySettings(JSON.parse(raw)) : defaultPrivacySettings();
+  } catch { return defaultPrivacySettings(); }
+}
+export function savePrivacySettings(settings, storage = globalThis.localStorage) {
+  try {
+    storage.setItem(PRIVACY_STORAGE_KEY, JSON.stringify(normalizePrivacySettings(settings)));
+    return true;
+  } catch { return false; }
+}
+export function setPrivacyPermission(settings, route, capability, enabled) {
+  if (!allowedRoutes.has(route) || !['search', 'ai'].includes(capability)) return normalizePrivacySettings(settings);
+  const next = normalizePrivacySettings(settings);
+  next[route][capability] = enabled === true;
+  return next;
+}
+export function sanitizeWorkspacePayload(route, payload, permissions) {
+  if (!allowedRoutes.has(route) || !payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
+  const permission = normalizePrivacySettings(permissions)[route];
+  const searchEntries = [];
+  if (permission.search && Array.isArray(payload.searchEntries)) {
+    const seen = new Set();
+    for (const item of payload.searchEntries.slice(0, 250)) {
+      const key = cleanText(item?.key, 64);
+      const title = cleanText(item?.title, 120);
+      if (!key || !title || seen.has(key)) continue;
+      seen.add(key);
+      searchEntries.push({
+        key, title,
+        subtitle: cleanText(item.subtitle, 140),
+        kind: ['note','memory','document','repository','task','other'].includes(item.kind) ? item.kind : 'other'
+      });
+    }
+  }
+  const aiContext = permission.ai ? cleanText(payload.aiContext, CONTEXT_LIMIT_PER_WORKSPACE) : '';
+  return { searchEntries, aiContext };
+}
+export function buildAIContext(contexts, permissions) {
+  const settings = normalizePrivacySettings(permissions);
+  let remaining = CONTEXT_LIMIT_TOTAL;
+  const sections = [];
+  for (const { route, label } of SHAREABLE_WORKSPACES) {
+    if (!settings[route].ai || remaining <= 0) continue;
+    const value = cleanText(contexts?.[route]?.aiContext, CONTEXT_LIMIT_PER_WORKSPACE).slice(0, remaining);
+    if (!value) continue;
+    sections.push('## ' + label + '\n' + value);
+    remaining -= value.length;
+  }
+  return sections.join('\n\n');
+}
+export function workspaceRouteForFrame(frame) {
+  if (!frame) return null;
+  if (frame.id === 'engineering-frame') return 'engineering';
+  const route = frame.dataset?.module;
+  return allowedRoutes.has(route) ? route : null;
+}
