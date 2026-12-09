@@ -17,7 +17,7 @@ Make Agora Zion and its embedded workspaces feel like one coherent application w
 5. Consistent mobile navigation behavior with horizontal scrolling, snap alignment, and safe-area spacing.
 6. Preserve theme token synchronization across all seven registered Agora themes.
 7. Preserve keyboard focus and reduced-motion behavior in the shared shell and embedded workspaces.
-8. Automated regression coverage for workspace rendering, frame identity, shell actions, responsive styles, and accessibility contracts.
+8. Automated regression coverage for workspace rendering, frame identity, shell actions, responsive styles, accessibility contracts, and theme delivery to all four embedded workspaces across all seven registered themes.
 
 ## Implementation batch
 
@@ -33,6 +33,7 @@ Make Agora Zion and its embedded workspaces feel like one coherent application w
 - Shared shell surfaces use the existing active theme tokens rather than introducing another palette.
 - Added reduced-motion overrides for the new shared shell.
 - Retained the seven existing theme definitions and the existing theme-token handshake with embedded workspaces.
+- Added smoke coverage proving that CONTINUUM, PRINCE OS, Little Universe and LUMEN all receive each of the seven registered themes through their existing bridge identities.
 
 ### Safety and preservation
 - No workspace data schemas, storage keys, authentication, secrets, external services, or production Workers changed.
