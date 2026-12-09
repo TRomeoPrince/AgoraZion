@@ -1,0 +1,12 @@
+{
+  "id": "./",
+  "name": "LUMEN — Your Little Universe",
+  "short_name": "LUMEN",
+  "description": "Keep your memories, ideas, victories and letters to tomorrow in one quiet place.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f6f1",
+  "theme_color": "#f7f6f1",
+  "icons": [{"src":"./icons/lumen.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
