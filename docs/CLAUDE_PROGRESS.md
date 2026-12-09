@@ -67,3 +67,12 @@
 4. Design explicit token/spend budgets before adding monetary enforcement.
 5. Promote to production only after staging verification and explicit approval.
 \n## Phase 4.7 — ECHO AI administration and monitoring (implementation branch)\n- Adds allowlist-protected `/v1/admin/access` and `/v1/admin/usage` APIs. The allowlist is `ADMIN_USER_IDS`, a comma-separated Worker variable; missing configuration denies admin analytics.\n- Admin dashboard added to Settings with aggregate usage, daily activity, model routing/fallbacks, shared token budgets and pseudonymous top-account usage.\n- Analytics never expose prompt/completion content, raw account IDs, emails or bearer tokens.\n- Configure the founder's Connect user ID in the staging Worker variable `ADMIN_USER_IDS` after it is copied from the Settings panel.\n- Staging deployment and CI are pending. Production gateway remains untouched.\n
+## Phase 4.7 — ECHO AI operations dashboard (merged; staging gateway deployed)
+- PR #24 merged as `ed9c009d3ab63e8bdd80f9d85ab654368a660ffa`; CI #48260621216 passed; Pages deployment #48260621073 succeeded.
+- PR #25 merged as `4773ba8190e9f96a82d87eef9ea525875c262c33`; CI #48260788518 passed.
+- Staging Worker admin API deployment ID: `515264a3f80c43b5a0dfa192aad8df08`.
+- Admin endpoints use Echo Connect auth and a fail-closed `ADMIN_USER_IDS` allowlist. Dashboard lives in Settings and calls staging only; standard ECHO chat continues to use production.
+- Features: tier totals, daily activity, model routing, fallback usage, shared daily budgets, pseudonymous top private accounts.
+- No prompts, completions, raw account IDs, emails or bearer tokens exposed.
+- Remaining setup: copy signed-in Connect user ID from Settings → ECHO AI Operations and add to staging Worker variable `ADMIN_USER_IDS`. Until then the API correctly returns non-admin.
+- Direct HTTP probe from Cloudflare execution environment returned upstream Forbidden; browser verification still required. Production gateway remains unchanged.
