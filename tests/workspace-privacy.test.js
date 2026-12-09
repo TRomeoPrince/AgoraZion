@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import {
   SHAREABLE_WORKSPACES, defaultPrivacySettings, normalizePrivacySettings,
   loadPrivacySettings, savePrivacySettings, setPrivacyPermission,
-  sanitizeWorkspacePayload, buildAIContext, workspaceRouteForFrame,
+  sanitizeWorkspacePayload, buildAIContext, buildWorkspaceIntelligenceContext, workspaceRouteForFrame,
   PRIVACY_STORAGE_KEY
 } from '../src/workspace-privacy.js';
 
@@ -100,4 +100,29 @@ test('Little Universe shares only authored memories, never its private gift lett
   assert.match(shared.aiContext, /A kind afternoon/);
   assert.doesNotMatch(shared.aiContext, /personal letter|Private recipient|Private sender|Starter prompt/);
   assert.doesNotMatch(JSON.stringify(shared.searchEntries), /personal letter|Private recipient|Private sender|Starter prompt/);
+});
+
+
+test('ECHO workspace intelligence includes activity only for AI-enabled workspaces', () => {
+  const settings = setPrivacyPermission(defaultPrivacySettings(), 'engineering', 'ai', true);
+  const contexts = {
+    engineering: { aiContext: 'Architecture overview' },
+    lumen: { aiContext: 'Private keepsake notes' }
+  };
+  const activity = [
+    { kind: 'workspace', action: 'updated', workspace: 'engineering', at: '2026-12-09T08:00:00.000Z', subject: 'spoofed label', detail: 'private payload' },
+    { kind: 'workspace', action: 'updated', workspace: 'lumen', at: '2026-12-09T08:01:00.000Z' },
+    { kind: 'project', action: 'updated', workspace: 'universe', at: '2026-12-09T08:02:00.000Z' }
+  ];
+  const brief = buildWorkspaceIntelligenceContext(contexts, settings, activity, Date.parse('2026-12-09T09:00:00.000Z'));
+  assert.match(brief, /Architecture overview/);
+  assert.match(brief, /CONTINUUM: 1 recorded workspace update/);
+  assert.doesNotMatch(brief, /spoofed label|private payload|Private keepsake notes|LUMEN|spoofed/);
+});
+
+test('ECHO workspace intelligence excludes stale activity and all activity when AI sharing is off', () => {
+  const settings = defaultPrivacySettings();
+  const activity = [{ kind: 'workspace', action: 'updated', workspace: 'engineering', at: '2026-10-01T08:00:00.000Z' }];
+  const brief = buildWorkspaceIntelligenceContext({}, settings, activity, Date.parse('2026-12-09T09:00:00.000Z'));
+  assert.equal(brief, '');
 });

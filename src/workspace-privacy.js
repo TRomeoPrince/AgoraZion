@@ -93,3 +93,29 @@ export function workspaceRouteForFrame(frame) {
   const route = frame.dataset?.module;
   return allowedRoutes.has(route) ? route : null;
 }
+
+
+/* Build a private-only, metadata-level activity brief from explicitly AI-enabled workspaces.
+   No record bodies or event-supplied labels/details are forwarded. */
+export function buildWorkspaceIntelligenceContext(contexts, permissions, activityLog = [], now = Date.now()) {
+  const settings = normalizePrivacySettings(permissions);
+  const base = buildAIContext(contexts, settings);
+  const cutoff = now - 30 * 86400000;
+  const summaries = [];
+  for (const { route, label } of SHAREABLE_WORKSPACES) {
+    if (!settings[route].ai) continue;
+    const events = (Array.isArray(activityLog) ? activityLog : [])
+      .filter(item => item && item.kind === 'workspace' && item.action === 'updated'
+        && item.workspace === route && Number.isFinite(Date.parse(item.at))
+        && Date.parse(item.at) >= cutoff)
+      .sort((a, b) => Date.parse(b.at) - Date.parse(a.at))
+      .slice(0, 6);
+    if (!events.length) continue;
+    const latest = new Date(events[0].at).toISOString();
+    summaries.push(label + ': ' + events.length + ' recorded workspace update(s) in the last 30 days; most recent ' + latest + '.');
+  }
+  const activity = summaries.length
+    ? '## Recent workspace activity (metadata only)\n' + summaries.join('\n')
+    : '';
+  return [base, activity].filter(Boolean).join('\n\n').slice(0, CONTEXT_LIMIT_TOTAL + 1200);
+}
