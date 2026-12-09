@@ -563,8 +563,19 @@ window.addEventListener("hashchange", () => {
 });
 el("todayLabel").textContent = new Date().toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }).toUpperCase();
 window.addEventListener("message", event => {
-  if (event.origin !== location.origin || event.source !== window.parent || event.data?.type !== "agora:theme") return;
-  if (!isEchoTheme(event.data.theme)) return;
+  if (event.origin !== location.origin || event.source !== window.parent) return;
+  if (event.data?.type === "agora:open-record" && event.data.version === 1 && typeof event.data.key === "string") {
+    const key = event.data.key;
+    const projectMatch = key.match(/^project:([a-zA-Z0-9_-]{1,100})$/);
+    const capsuleMatch = key.match(/^capsule:([a-zA-Z0-9_-]{1,100}):([a-zA-Z0-9_-]{1,100})$/);
+    const projectId = projectMatch?.[1] || capsuleMatch?.[1];
+    if (projectId && state.projects.some(project => project.id === projectId)) {
+      chooseProject(projectId);
+      showView(capsuleMatch ? "vault" : "projects");
+    }
+    return;
+  }
+  if (event.data?.type !== "agora:theme" || !isEchoTheme(event.data.theme)) return;
   window.__agoraTheme = event.data.theme;
   window.__agoraThemeTokens = event.data.tokens && typeof event.data.tokens === "object" ? event.data.tokens : null;
   render();
