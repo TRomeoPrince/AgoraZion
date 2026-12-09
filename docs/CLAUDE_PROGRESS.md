@@ -26,7 +26,7 @@
 - Added `backend/echo-ai-gateway/policy.js` with a model registry, public/private access policy, conversation validation, automatic routing, private fallback selection and safe token-usage normalization.
 - Added policy tests.
 - Added `backend/echo-ai-gateway/worker.js`, derived from the live deployed Worker, importing the central policy module while preserving the existing endpoint paths and Echo Connect session validation.
-- Added Worker integration tests with mocked Groq and Connect calls. CI run #378 caught an extra closing brace in the new private-chat handler; this was corrected in commit `222d3d48e1c23cf900f6c9a846e57c85921a79f1`. Awaiting a fresh CI run on the corrected head.
+- Added Worker integration tests with mocked Groq and Connect calls. CI run #378 caught an extra closing brace in the new private-chat handler; this was corrected in commit `222d3d48e1c23cf900f6c9a846e57c85921a79f1`. GitHub Actions run #382 completed successfully: syntax checks, all unit tests, manifest/source validation and service-worker cache-version guard passed.
 - Added `backend/echo-ai-gateway/wrangler.toml` without any credentials.
 - Corrected the sanitizer regex in `src/relations.js`. CI exposed that the prior double-escaped regex was stripping ordinary characters from titles and URLs.
 - Updated `docs/ECHO_GATEWAY_IMPLEMENTATION.md`.
