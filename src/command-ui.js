@@ -4,8 +4,21 @@ import { buildCommands, rankCommands } from './command.js';
 import { buildIndex, search } from './search.js';
 import { describeActivity } from './activity.js';
 import { e } from './ui.js';
+import { ROUTE_LABELS } from './registry.js';
 
-const TYPE_LABEL = { workspace: 'Workspace', project: 'Project', idea: 'Idea', milestone: 'Milestone', tool: 'Tool', letter: 'Letter', external: 'Workspace record' };
+const TYPE_LABEL = { workspace: 'Workspace', project: 'Project', idea: 'Idea', milestone: 'Milestone', tool: 'Tool', letter: 'Letter', external: 'Record' };
+
+/* External results are always attributed to their registered source workspace.
+   The source label is derived from the shell registry, never trusted from iframe data. */
+export function resultMeta(entry) {
+  const kind = TYPE_LABEL[entry?.type] || 'Record';
+  if (entry?.type === 'external') {
+    const source = ROUTE_LABELS[entry.route] || 'Workspace';
+    const detail = entry.subtitle && !entry.subtitle.startsWith(source) ? entry.subtitle : '';
+    return [source, detail].filter(Boolean).join(' · ');
+  }
+  return [kind, entry?.subtitle && entry.type !== 'workspace' ? entry.subtitle.replace(/^[A-Za-z ]+ · /, '') : ''].filter(Boolean).join(' · ');
+}
 
 export function initCommandPalette({ getState, getActivity = () => [], getExternal = () => [], go, invoke }) {
   const dialog = document.querySelector('#command-palette');
@@ -26,7 +39,7 @@ export function initCommandPalette({ getState, getActivity = () => [], getExtern
     if (q) {
       // Workspaces are already offered as "Open …" commands, so keep them out of record results.
       const records = search([...buildIndex(getState()).filter(r => r.type !== 'workspace'), ...getExternal()], q, 8).map(r => ({
-        key: r.id, title: r.title, meta: `${TYPE_LABEL[r.type] || 'Record'}${r.subtitle && r.type !== 'workspace' ? ' · ' + r.subtitle.replace(/^[A-Za-z ]+ · /, '') : ''}`,
+        key: r.id, title: r.title, meta: resultMeta(r),
         run: () => { go(r.route); if (r.open) requestAnimationFrame(() => invoke(r.open.action, { id: r.open.id })); }
       }));
       if (cmds.length) sections.push(['Commands', cmds]);
