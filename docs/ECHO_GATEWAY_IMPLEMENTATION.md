@@ -1,6 +1,6 @@
 # ECHO AI Gateway — implementation foundation
 
-**Status:** Phases 4.2–4.4 merged. Phase 4.4 is deployed to the separate Cloudflare staging Worker. Live Groq inference verification remains blocked by the missing staging secret.
+**Status:** Phases 4.2–4.5 merged. Phase 4.5 is deployed to the separate Cloudflare staging Worker. Live Groq inference verification remains blocked by the missing staging secret.
 
 ## Architecture
 - Groq models: economical `openai/gpt-oss-20b`; advanced private `openai/gpt-oss-120b`.
@@ -22,11 +22,20 @@ The staging D1 database `echo-ai-usage-staging` is bound as `USAGE_DB`. Usage re
 
 ## Phase 4.5 — rate-limit response feedback
 Add rate-limit response feedback: successful chat responses include RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset. Requests blocked with 429 include the same limit metadata plus Retry-After so clients can pause instead of retrying blindly. Headers are calculated from the active fixed-minute window; this does not change the existing thresholds or constitute a spend cap.
+## Phase 4.5 — rate-limit response feedback
+- Successful public/private chat responses include `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset`.
+- Rate-limited responses include `Retry-After` and zero remaining quota.
+- This improves client backoff behavior without changing the existing 6/minute public and 30/minute private thresholds.
+
 ## Deployment
 - PR #18: Phase 4.2 model routing and request policy.
 - PR #19: Phase 4.3 D1 usage telemetry.
 - PR #20: isolated staging D1 binding from production Wrangler configuration.
 - PR #21: Phase 4.4 distributed rate limiting, merged as `ab4e28f484d3ad2cbfb665233d7da0bfacc3a1f8`.
+- PR #22: Phase 4.5 rate-limit response feedback, merged as `b810efafa021d18ea67a88a263fbaed48104359f`.
+- PR #22 quality run #48257676048 passed syntax, unit, source validation and service-worker cache checks.
+- Main quality run #48257739228 and GitHub Pages deploy #48257739294 both succeeded.
+- Staging Worker updated with Phase 4.5 code; deployment ID `f6c4860b452f4430aa79cd459a84764a`.
 - PR #21 quality run #48256987257 passed syntax checks, all unit tests, source validation and service-worker cache guard.
 - Migration `0002_rate_limit_windows.sql` applied to staging D1; table existence and atomic upsert/returning behavior were verified, then the probe row was removed.
 - Staging Worker `echo-ai-gateway-staging` updated with Phase 4.4 code and D1 binding (deployment ID `be472eb3cca641b1a5df61287eebc441`).
