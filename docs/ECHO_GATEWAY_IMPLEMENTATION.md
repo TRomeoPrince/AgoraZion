@@ -1,6 +1,6 @@
 # ECHO AI Gateway — implementation foundation
 
-**Status:** Phases 4.2–4.4 implemented in source. Phase 4.4 adds D1-backed atomic per-minute request limits; deployment and runtime verification are tracked separately.
+**Status:** Phases 4.2–4.4 merged. Phase 4.4 is deployed to the separate Cloudflare staging Worker. Live Groq inference verification remains blocked by the missing staging secret.
 
 ## Architecture
 - Groq models: economical `openai/gpt-oss-20b`; advanced private `openai/gpt-oss-120b`.
@@ -12,7 +12,7 @@
 The staging D1 database `echo-ai-usage-staging` is bound as `USAGE_DB`. Usage records contain request ID, hashed actor identity, access tier, served/routed model, fallback flag, token counters and timestamp. Prompts, completions, bearer tokens and raw IP addresses are not stored. Authenticated `GET /v1/usage` returns rolling 30-day account aggregates.
 
 ## Phase 4.4 — distributed rate limits
-- Public: 6 requests per actor per rolling fixed 60-second window.
+- Public: 6 requests per actor per fixed 60-second window.
 - Private: 30 requests per authenticated account per fixed 60-second window.
 - D1 upsert with `RETURNING request_count` performs an atomic increment across Worker instances.
 - Actor keys are SHA-256 hashes; raw IP/account IDs are not written to the rate-limit table.
@@ -20,7 +20,20 @@ The staging D1 database `echo-ai-usage-staging` is bound as `USAGE_DB`. Usage re
 - When D1 is configured but unavailable, requests fail closed with 503 rather than silently bypassing the distributed limit. Local in-memory fallback remains for environments without D1.
 - This is request-count protection, not a monetary spend cap. Token-cost budgets and concurrency-aware spend enforcement remain separate work.
 
-## Deployment safety
-- D1 binding is configured only under Wrangler `[env.staging]`; production root config does not point to staging D1.
-- Staging Worker is `echo-ai-gateway-staging`; production Worker remains `echo-ai-gateway`.
-- Staging `GROQ_API_KEY` was absent at last verification. Do not promote until configured and runtime routes are tested.
+## Deployment
+- PR #18: Phase 4.2 model routing and request policy.
+- PR #19: Phase 4.3 D1 usage telemetry.
+- PR #20: isolated staging D1 binding from production Wrangler configuration.
+- PR #21: Phase 4.4 distributed rate limiting, merged as `ab4e28f484d3ad2cbfb665233d7da0bfacc3a1f8`.
+- PR #21 quality run #48256987257 passed syntax checks, all unit tests, source validation and service-worker cache guard.
+- Migration `0002_rate_limit_windows.sql` applied to staging D1; table existence and atomic upsert/returning behavior were verified, then the probe row was removed.
+- Staging Worker `echo-ai-gateway-staging` updated with Phase 4.4 code and D1 binding (deployment ID `be472eb3cca641b1a5df61287eebc441`).
+- Staging URL: `https://echo-ai-gateway-staging.echo-hub-romeo.workers.dev`.
+- Cloudflare secret listing still shows no `GROQ_API_KEY`; live inference cannot yet be tested.
+- Production Worker `echo-ai-gateway` and its secret remain unchanged.
+
+## Remaining verification
+1. Add staging `GROQ_API_KEY` securely in Cloudflare.
+2. Test staging health, public chat, authenticated models/chat, usage telemetry, rate-limit thresholds, CORS and fallback.
+3. Only after successful staging runtime verification, consider production promotion with separate production resources/secrets.
+4. Design explicit monetary budgets separately; request-count limits are not spend caps.
