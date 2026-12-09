@@ -1,4 +1,4 @@
-import { registerWorkspaceContextProvider, refreshWorkspaceContext } from '../src/workspace-bridge.js';
+import { registerWorkspaceContextProvider, refreshWorkspaceContext, publishWorkspaceActivity } from '../src/workspace-bridge.js';
 import { isTheme } from '../src/themes.js';
 import { addDays, CATEGORIES, dailySpark, daysUntil, escapeHtml, exportBackup, filterRecords, isUnlocked, localDate, makeRecord, mergeImport, normalizeRecord, SPARKS, stats } from './src/core.mjs';
 
@@ -36,7 +36,7 @@ let records = loadRecords();
 registerWorkspaceContextProvider(() => {
   const visible = records.filter(record => isUnlocked(record));
   return {
-    searchEntries: visible.map(record => ({ key: record.id, title: record.title, subtitle: record.kind === 'moment' ? record.category : 'Opened letter', kind: record.kind === 'moment' ? 'memory' : 'document' })),
+    searchEntries: visible.map(record => ({ key: record.id, title: record.title, subtitle: record.kind === 'moment' ? record.category : 'Opened letter', keywords: record.body, kind: record.kind === 'moment' ? 'memory' : 'document' })),
     aiContext: visible.map(record => (record.kind === 'moment' ? 'Moment' : 'Opened letter') + ': ' + record.title + '\n' + record.body).join('\n\n').slice(0, 6000)
   };
 });
@@ -62,7 +62,7 @@ function loadRecords() {
 }
 
 function persist() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); refreshWorkspaceContext(); return true; }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); refreshWorkspaceContext(); publishWorkspaceActivity(); return true; }
   catch { notify('Storage is unavailable. Export a backup to keep your changes.'); return false; }
 }
 

@@ -78,7 +78,7 @@ export function sanitizeExternalEntries(workspaceRoute, message) {
     if (!raw || typeof raw !== 'object' || !key || !title || seen.has(key) || entries.length >= EXTERNAL_LIMIT) { rejected += 1; continue; }
     seen.add(key);
     const kind = EXTERNAL_TYPES.includes(raw.kind) ? raw.kind : 'other';
-    entries.push({ id: `external:${workspaceRoute}:${key}`, type: 'external', title, subtitle: clip(raw.subtitle || `${workspace.label} · ${kind}`, 160), route: workspaceRoute, open: null, keywords: '' });
+    entries.push({ id: `external:${workspaceRoute}:${key}`, type: 'external', title, subtitle: clip(raw.subtitle || `${workspace.label} · ${kind}`, 160), route: workspaceRoute, open: null, keywords: fold(clip(raw.keywords, 600)) });
   }
   return { entries, rejected, ok: true };
 }

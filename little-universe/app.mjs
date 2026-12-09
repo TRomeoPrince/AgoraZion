@@ -1,4 +1,4 @@
-import { registerWorkspaceContextProvider, refreshWorkspaceContext } from '../src/workspace-bridge.js';
+import { registerWorkspaceContextProvider, refreshWorkspaceContext, publishWorkspaceActivity } from '../src/workspace-bridge.js';
 import {
   STORE_KEY, MAX_MEMORIES, CATEGORY_LABELS, CATEGORIES,
   freshArchive, normalizeArchive, newMemory, starPosition, escapeHtml, cleanText, selectNext
@@ -22,7 +22,7 @@ let searchTerm = "";
 let editingId = null;
 let toastTimer = 0;
 registerWorkspaceContextProvider(() => ({
-  searchEntries: archive.memories.map(memory => ({ key: memory.id, title: memory.title, subtitle: CATEGORY_LABELS[memory.category] || memory.category, kind: 'memory' })),
+  searchEntries: archive.memories.map(memory => ({ key: memory.id, title: memory.title, subtitle: CATEGORY_LABELS[memory.category] || memory.category, keywords: memory.note, kind: 'memory' })),
   aiContext: [
     'For: ' + archive.to,
     'From: ' + archive.from,
@@ -43,6 +43,7 @@ function persist(successMessage = "") {
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify(archive));
     refreshWorkspaceContext();
+    publishWorkspaceActivity();
     if (successMessage) announce(successMessage);
     return true;
   } catch {

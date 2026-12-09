@@ -21,12 +21,13 @@ function boot() {
     dispatchEvent(event) { dispatched.push(event); }
   };
   const location = { search: "?embed=1", origin: "https://agora.example", pathname: "/continuum/index.html" };
-  vm.runInNewContext(source, {
+  const sandbox = {
     window, location, isTheme, document: { documentElement: root },
     URLSearchParams,
     CustomEvent: function CustomEvent(type, options) { this.type = type; this.detail = options.detail; }
-  });
-  return { listeners, dispatched, parentMessages, parent, root, window };
+  };
+  vm.runInNewContext(source + '\nthis.__publishWorkspaceActivity = publishWorkspaceActivity;', sandbox);
+  return { listeners, dispatched, parentMessages, parent, root, window, publishWorkspaceActivity: sandbox.__publishWorkspaceActivity };
 }
 
 test("same-origin workspace bridge announces readiness to its exact parent origin", () => {
@@ -62,4 +63,14 @@ test("rejects messages from other origins, other windows and unknown themes", ()
   });
   assert.equal(app.window.__agoraTheme, undefined);
   assert.equal(app.dispatched.length, 0);
+});
+
+test("workspace activity bridge publishes only a generic same-origin update signal", () => {
+  const app = boot();
+  app.publishWorkspaceActivity();
+  assert.equal(app.parentMessages.length, 2);
+  assert.equal(app.parentMessages[1].targetOrigin, "https://agora.example");
+  assert.deepEqual(JSON.parse(JSON.stringify(app.parentMessages[1].message)), {
+    type: "agora:workspace-activity", version: 1, action: "updated"
+  });
 });

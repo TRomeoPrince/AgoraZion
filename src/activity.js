@@ -8,9 +8,10 @@ export const ACTIVITY_LIMIT = 200;
 export const BULK_THRESHOLD = 8;
 export const COALESCE_MS = 10 * 60 * 1000;
 
-const KINDS = ['project', 'idea', 'milestone', 'letter', 'tool', 'bulk'];
+const KINDS = ['project', 'idea', 'milestone', 'letter', 'tool', 'bulk', 'workspace'];
 const ACTIONS = ['created', 'updated', 'deleted', 'moved', 'bulk'];
 const WORKSPACE_FOR = { project: 'universe', idea: 'lab', milestone: 'timeline', letter: 'vault', tool: 'tools', bulk: 'settings' };
+const WORKSPACE_ROUTES = new Set(['engineering', 'prince-os', 'lumen', 'little-universe']);
 
 const clip = (value, max) => String(value ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
 
@@ -62,13 +63,17 @@ export function normalizeActivity(raw) {
     if (!item || !KINDS.includes(item.kind) || !ACTIONS.includes(item.action)) continue;
     const time = Date.parse(item.at);
     if (!Number.isFinite(time)) continue;
+    const workspace = item.kind === 'workspace'
+      ? (WORKSPACE_ROUTES.has(item.workspace) ? item.workspace : '')
+      : WORKSPACE_FOR[item.kind];
+    if (!workspace) continue;
     out.push({
       id: clip(item.id, 60) || `${time}-${out.length}`,
       kind: item.kind, action: item.action,
       subject: item.kind === 'letter' ? '' : clip(item.subject, 80),
       detail: clip(item.detail, 120),
       at: new Date(time).toISOString(),
-      workspace: WORKSPACE_FOR[item.kind],
+      workspace,
       source: 'auto'
     });
   }
@@ -91,6 +96,7 @@ export function appendActivity(log, events, nextId = () => Math.random().toStrin
 }
 
 export function describeActivity(entry) {
+  if (entry.kind === 'workspace') return `${entry.subject || 'A workspace'} was updated`;
   const noun = { project: 'project', idea: 'idea', milestone: 'milestone', letter: 'letter', tool: 'tool' }[entry.kind];
   if (entry.kind === 'bulk') return entry.detail || 'Many records changed at once';
   if (entry.kind === 'letter') return { created: 'A letter was sealed', updated: 'A letter was edited', deleted: 'A letter was removed' }[entry.action] || 'A letter changed';

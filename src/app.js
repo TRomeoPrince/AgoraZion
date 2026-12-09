@@ -7,7 +7,7 @@ import './workspace-bridge.js';
 import { THEME_COLORS, isTheme } from './themes.js';
 import { initEchoAI } from './echo-ai-ui.js';
 import { ROUTE_LABELS, isRoute, galaxyWorkspaces } from './registry.js';
-import { loadActivity, persistActivity, snapshotState, diffSnapshots, appendActivity } from './activity.js';
+import { loadActivity, persistActivity, snapshotState, diffSnapshots, appendActivity, describeActivity } from './activity.js';
 import { sanitizeExternalEntries } from './search.js';
 import { loadPrivacySettings, savePrivacySettings, setPrivacyPermission, sanitizeWorkspacePayload, workspaceRouteForFrame, buildAIContext, SHAREABLE_WORKSPACES } from './workspace-privacy.js';
 import { createUnifiedBackup, validateUnifiedBackup, restoreUnifiedBackup } from './workspace-backup.js';
@@ -54,6 +54,16 @@ function sendWorkspacePermissions(frame) { const route = workspaceRouteForFrame(
 function handleWorkspaceContextMessage(event, frame) { if (event.origin !== location.origin || !frame || frame.contentWindow !== event.source) return; const route = workspaceRouteForFrame(frame); if (!route) return; const clean = sanitizeWorkspacePayload(route, event.data, privacySettings); if (!clean) return; workspaceContexts[route] = clean; if (privacySettings[route].search) { const result = sanitizeExternalEntries(route, { type: 'agora:search-index', version: 1, entries: clean.searchEntries }); if (result.ok) externalSearchIndex.set(route, result.entries); } else externalSearchIndex.delete(route); }
 function updateWorkspacePermission(route, capability, enabled) { privacySettings = setPrivacyPermission(privacySettings, route, capability, enabled); if (!savePrivacySettings(privacySettings)) { toast('Privacy settings could not be saved in this browser.', 'error'); privacySettings = loadPrivacySettings(); return; } if (!privacySettings[route].search && !privacySettings[route].ai) { delete workspaceContexts[route]; externalSearchIndex.delete(route); } else { if (!privacySettings[route].search) externalSearchIndex.delete(route); if (!privacySettings[route].ai && workspaceContexts[route]) workspaceContexts[route].aiContext = ''; } const frame = workspaceFrame(route); if (frame) { sendWorkspacePermissions(frame); frame.contentWindow?.postMessage({ type: 'agora:context-refresh', version: 1 }, location.origin); } render(); }
 function handleSearchIndexMessage(event) { const frame = [...document.querySelectorAll('iframe[data-module], #engineering-frame')].find(item => item.contentWindow === event.source); if (!frame || event.origin !== location.origin) return; const route = workspaceRouteForFrame(frame); if (!route || !privacySettings[route]?.search) return; const result = sanitizeExternalEntries(route, event.data); if (result.ok) externalSearchIndex.set(route, result.entries); }
+function handleWorkspaceActivityMessage(event, frame) {
+  if (event.origin !== location.origin || !frame || frame.contentWindow !== event.source) return;
+  const route = workspaceRouteForFrame(frame);
+  if (!route || !SHAREABLE_WORKSPACES.some(item => item.route === route)) return;
+  if (event.data?.type !== 'agora:workspace-activity' || event.data.version !== 1 || event.data.action !== 'updated') return;
+  const at = new Date().toISOString();
+  activityLog = appendActivity(activityLog, [{ kind: 'workspace', action: 'updated', subject: labels[route], detail: '', workspace: route, at }]);
+  persistActivity(localStorage, activityLog);
+  notifications.refresh();
+}
 function trackActivity() {
   try {
     if (!activitySnapshot) { activitySnapshot = snapshotState(state); return; }
@@ -368,6 +378,10 @@ function renderToolbox() {
       <div><strong>${ready}</strong><span>ready inside or outside Echo</span></div>
       <div><strong>${projects.length}</strong><span>project links gathered</span></div>
     </section>
+    <section class="toolbox-activity surface-card">
+      <div class="heading-inline"><div><h2>Recently active</h2><small>A shared pulse from your Agora Zion workspaces.</small></div><a class="text-link" href="#/timeline">Open Time Machine ↗</a></div>
+      <div class="toolbox-activity-list">${activityLog.slice(0,4).map(item=>`<a class="toolbox-activity-item" href="#/${e(item.workspace)}"><span class="toolbox-activity-mark" aria-hidden="true">✦</span><span><strong>${e(describeActivity(item))}</strong><small>${e(labels[item.workspace]||'Agora Zion')} · ${e(new Date(item.at).toLocaleString())}</small></span><span aria-hidden="true">↗</span></a>`).join('') || '<p class="muted">Your recent workspace activity will appear here.</p>'}</div>
+    </section>
     <section class="connect-launch-card"><div><div class="eyebrow">ACCOUNT CONNECTIONS</div><h2>Bring your services closer.</h2><p>Connect GitHub and manage the accounts that belong to you.</p></div><a class="primary-btn" href="#/connect">Open Echo Connect ↗</a></section>
     <section class="toolbox-controls" aria-label="Find a tool">
       <label class="tool-search-wrap"><span aria-hidden="true">⌕</span><input id="tool-search" type="search" placeholder="Search tools, projects and repositories…" value="${e(toolSearch)}" autocomplete="off"></label>
@@ -466,7 +480,11 @@ function updateUniverseSearch() {
 function sortDates(a,b){return b.date.localeCompare(a.date);}
 function renderTimeline(){
  const milestones=[...state.milestones].sort(sortDates);
- return `${sectionTop('THE TIME MACHINE','The story so far.','Not just the finished things. The beginnings, lessons, breakthroughs and brave attempts.',`<button class="primary-btn" data-action="new-milestone">＋ &nbsp; Capture a moment</button>`)}<section class="timeline-body">${milestones.map(m=>`<article class="timeline-item"><time class="timeline-date">${e(shortDate(m.date))}</time><div class="timeline-center" style="--marker:${orbitColor(m.category)}"><span></span></div><div class="timeline-card">${tag(m.category)}<h3>${e(m.title)}</h3><p>${e(m.description)}</p><div class="timeline-actions">${m.projectId&&state.projects.find(p=>p.id===m.projectId)?`<button class="ghost-btn" type="button" data-action="project-detail" data-id="${e(m.projectId)}">↗ See linked project</button>`:'<span></span>'}<span class="mini-actions"><button class="ghost-btn" data-action="edit-milestone" data-id="${e(m.id)}" aria-label="Edit ${e(m.title)}">Edit</button></span></div></div></article>`).join('')||emptyState('◷','Every story begins somewhere','Save your first milestone — even a small one counts.')}</section>`;
+ const activity=activityLog.slice(0,20);
+ const activityMarkup=activity.length
+  ? activity.map(item=>`<article class="global-activity-item"><span class="global-activity-dot" aria-hidden="true"></span><div><strong>${e(describeActivity(item))}</strong><small>${e(labels[item.workspace]||'Agora Zion')} · ${e(new Date(item.at).toLocaleString())}</small></div><a href="#/${e(item.workspace)}" aria-label="Open ${e(labels[item.workspace]||'workspace')}">↗</a></article>`).join('')
+  : '<p class="muted">Changes in your connected workspaces will appear here as you use them.</p>';
+ return `${sectionTop('THE TIME MACHINE','The story so far.','Not just the finished things. The beginnings, lessons, breakthroughs and brave attempts.',`<button class="primary-btn" data-action="new-milestone">＋ &nbsp; Capture a moment</button>`)}<section class="timeline-body">${milestones.map(m=>`<article class="timeline-item"><time class="timeline-date">${e(shortDate(m.date))}</time><div class="timeline-center" style="--marker:${orbitColor(m.category)}"><span></span></div><div class="timeline-card">${tag(m.category)}<h3>${e(m.title)}</h3><p>${e(m.description)}</p><div class="timeline-actions">${m.projectId&&state.projects.find(p=>p.id===m.projectId)?`<button class="ghost-btn" type="button" data-action="project-detail" data-id="${e(m.projectId)}">↗ See linked project</button>`:'<span></span>'}<span class="mini-actions"><button class="ghost-btn" data-action="edit-milestone" data-id="${e(m.id)}" aria-label="Edit ${e(m.title)}">Edit</button></span></div></div></article>`).join('')||emptyState('◷','Every story begins somewhere','Save your first milestone — even a small one counts.')}</section><section class="global-activity-feed surface-card"><div class="heading-inline"><div><h2>Across Agora Zion</h2><small>Recent changes from your connected workspaces and this shell.</small></div><span class="activity-count">${activity.length} recent</span></div><div class="global-activity-list">${activityMarkup}</div></section>`;
 }
 function renderLab() {
   return `${sectionTop('THE IDEA LABORATORY','Where “what if” lives.','Every extraordinary thing begins as a thought somebody decided to take seriously.',`<button class="primary-btn" data-action="new-idea">＋ &nbsp; Catch an idea</button>`)}<p class="lab-stats">${state.ideas.length} ideas collected &nbsp;·&nbsp; ${state.ideas.filter(i=>i.stage==='building').length} in motion &nbsp;·&nbsp; ${state.ideas.filter(i=>i.stage==='shipped').length} made real</p><section class="kanban" aria-label="Idea stages">${IDEA_STAGES.map(stage=>{const items=state.ideas.filter(i=>i.stage===stage.id);return `<div class="kanban-column"><div class="kanban-column-head"><span class="stage-icon">${stage.glyph}</span><div><h2>${e(stage.label)}</h2><p>${e(stage.blurb)}</p></div><span class="stage-count">${items.length}</span></div>${items.map(ideaCard).join('')||`<p class="empty-column">A little room for a new beginning.</p>`}<button class="add-dashed" data-action="new-idea" data-stage="${stage.id}">＋ &nbsp; Add an idea</button></div>`}).join('')}</section>`;
@@ -747,7 +765,8 @@ function init(){
   if(event.origin!==location.origin)return;
   const frame=frames.find(item=>item.contentWindow===event.source);
   if(!frame)return;
-  if(event.data?.type==='agora:workspace-context'){handleWorkspaceContextMessage(event,frame);return;}
+  if(event.data?.type==='agora:workspace-activity'){handleWorkspaceActivityMessage(event,frame);return;}
+    if(event.data?.type==='agora:workspace-context'){handleWorkspaceContextMessage(event,frame);return;}
   if(event.data?.type==='echo:lumen-resize'){
    const height=Number(event.data.height);
    if(Number.isFinite(height))frame.style.height=`${Math.min(8000,Math.max(900,Math.ceil(height)))}px`;
