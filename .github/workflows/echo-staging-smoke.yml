@@ -8,6 +8,16 @@ on:
         required: false
         type: boolean
         default: true
+  schedule:
+    # Daily staging boundary check at 06:15 UTC (09:15 East Africa Time).
+    - cron: "15 6 * * *"
+  push:
+    branches:
+      - main
+    paths:
+      - "backend/echo-ai-gateway/**"
+      - "scripts/echo-gateway-smoke.mjs"
+      - ".github/workflows/echo-staging-smoke.yml"
 
 permissions:
   contents: read
@@ -34,5 +44,7 @@ jobs:
         env:
           ECHO_GATEWAY_URL: https://echo-ai-gateway-staging.echo-hub-romeo.workers.dev
           ECHO_FRONTEND_ORIGIN: https://tromeoprince.github.io
-          ECHO_REQUIRE_INFERENCE: ${{ inputs.require_inference && '1' || '0' }}
+          # Manual runs enforce inference readiness by default. Scheduled and
+          # post-deploy runs verify the no-token boundary without sending prompts.
+          ECHO_REQUIRE_INFERENCE: ${{ github.event_name == 'workflow_dispatch' && inputs.require_inference && '1' || '0' }}
         run: node scripts/echo-gateway-smoke.mjs
