@@ -270,7 +270,7 @@ function embeddedWorkspaceShell({ route, eyebrow, title, description, frameTitle
           <a class="text-link embedded-source-link" href="${e(sourceUrl)}" target="_blank" rel="noopener noreferrer">${e(sourceLabel)} ↗</a>
         </div>
       </header>
-      <iframe class="embedded-workspace-frame" data-workspace-frame data-workspace-route="${e(route)}" title="${e(frameTitle)}" src="${e(src)}" loading="${e(loading)}" referrerpolicy="no-referrer"></iframe>
+      <iframe class="embedded-workspace-frame" data-workspace-frame data-module="${e(route)}" data-workspace-route="${e(route)}" title="${e(frameTitle)}" src="${e(src)}" loading="${e(loading)}" referrerpolicy="no-referrer"></iframe>
     </section>`;
 }
 function setupEmbeddedWorkspaceFrames() {
