@@ -47,9 +47,9 @@ const root = document.getElementById('app');
 let data = loadData();
 registerWorkspaceContextProvider(() => ({
   searchEntries: [
-    ...data.projects.map(item => ({ key: 'project:' + item.id, title: item.name, subtitle: item.category + ' · ' + item.stage, kind: 'repository' })),
-    ...data.tasks.map(item => ({ key: 'task:' + item.id, title: item.title, subtitle: 'Task · ' + item.status, kind: 'task' })),
-    ...data.notes.map(item => ({ key: 'note:' + item.id, title: item.title, subtitle: 'Note · ' + item.category, kind: 'note' }))
+    ...data.projects.map(item => ({ key: 'project:' + item.id, title: item.name, subtitle: item.category + ' · ' + item.stage, keywords: item.description, kind: 'repository' })),
+    ...data.tasks.map(item => ({ key: 'task:' + item.id, title: item.title, subtitle: 'Task · ' + item.status, keywords: item.notes, kind: 'task' })),
+    ...data.notes.map(item => ({ key: 'note:' + item.id, title: item.title, subtitle: 'Note · ' + item.category, keywords: item.content, kind: 'note' }))
   ],
   aiContext: [
     'Projects:\n' + data.projects.map(item => '- ' + item.name + ' (' + item.stage + '): ' + item.description).join('\n'),
