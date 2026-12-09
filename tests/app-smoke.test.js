@@ -326,3 +326,24 @@ test('an idea can be promoted to a project and moves to In motion; plain project
  nav('lab');
  assert.equal(stageOf('Promo Idea'),'building','promoted idea moves to In motion');
 });
+
+
+test('embedded workspaces share a consistent responsive shell with truthful load state and standalone access', () => {
+  for (const route of ['engineering', 'prince-os', 'little-universe', 'lumen']) {
+    nav(route);
+    assert.match(page(), new RegExp('data-workspace-shell="' + route + '"'));
+    assert.match(page(), new RegExp('data-workspace-frame[^>]*data-workspace-route="' + route + '"'));
+    assert.match(page(), /data-frame-status/);
+    assert.match(page(), /data-action="reload-workspace"/);
+    assert.match(page(), /Open standalone/);
+  }
+  const appSource = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
+  const styles = readFileSync(new URL('../styles.css', import.meta.url), 'utf8');
+  assert.match(appSource, /setupEmbeddedWorkspaceFrames\(\)/);
+  assert.match(appSource, /addEventListener\('load'/);
+  assert.match(appSource, /addEventListener\('error'/);
+  assert.match(styles, /\.embedded-workspace-shell\[data-frame-state="ready"\]/);
+  assert.match(styles, /\.embedded-workspace-shell\[data-frame-state="error"\]/);
+  assert.match(styles, /scroll-snap-type:\s*x proximity/);
+  assert.match(styles, /env\(safe-area-inset-left\)/);
+});
