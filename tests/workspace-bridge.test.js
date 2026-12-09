@@ -74,3 +74,9 @@ test("workspace activity bridge publishes only a generic same-origin update sign
     type: "agora:workspace-activity", version: 1, action: "updated"
   });
 });
+
+
+test("workspace bridge source keeps record-open requests separate from context publication", () => {
+  assert.match(source, /agora:workspace-context/);
+  assert.match(source, /event\.source !== window\.parent/);
+});
