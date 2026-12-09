@@ -69,6 +69,38 @@ const ui = {
 };
 let toastTimer;
 let dialogReturnFocus = null;
+let commandReturnFocus = null;
+
+function restoreCommandFocus() {
+  const previous = commandReturnFocus;
+  commandReturnFocus = null;
+  requestAnimationFrame(function () {
+    const target = previous && Array.from(root.querySelectorAll('[data-action]')).find(function (element) {
+      return element.getAttribute('data-action') === previous.action &&
+        element.getAttribute('data-id') === previous.id;
+    });
+    if (target) target.focus();
+    else root.querySelector('#main-content')?.focus();
+  });
+}
+
+function openCommandPalette() {
+  const active = document.activeElement;
+  commandReturnFocus = active && root.contains(active) ? {
+    action: active.getAttribute('data-action') || '',
+    id: active.getAttribute('data-id') || ''
+  } : null;
+  ui.commandOpen = true;
+  ui.commandQuery = '';
+  render();
+  requestAnimationFrame(function () { root.querySelector('#command-input')?.focus(); });
+}
+
+function closeCommandPalette() {
+  ui.commandOpen = false;
+  render();
+  restoreCommandFocus();
+}
 
 function restoreDialogFocus() {
   const previous = dialogReturnFocus;
@@ -133,7 +165,9 @@ function go(page) {
   ui.modal = null;
   window.history.replaceState({}, '', '#/' + page);
   window.scrollTo({ top: 0, behavior: 'instant' });
+  commandReturnFocus = null;
   render();
+  requestAnimationFrame(function () { root.querySelector('#main-content')?.focus(); });
 }
 function openModal(type, id = '') {
   const active = document.activeElement;
@@ -311,14 +345,11 @@ root.addEventListener('click', function (event) {
   const id = action.getAttribute('data-id');
   if (type === 'dismiss-modal' || type === 'close-command') {
     if (action.classList.contains('overlay') && event.target !== action) return;
-    if (type === 'dismiss-modal') closeModal(); else { ui.commandOpen = false; render(); }
+    if (type === 'dismiss-modal') closeModal(); else closeCommandPalette();
     return;
   }
   if (type === 'toggle-menu') { ui.sidebarOpen = !ui.sidebarOpen; render(); return; }
-  if (type === 'command') {
-    ui.commandOpen = true; ui.commandQuery = ''; render();
-    requestAnimationFrame(function () { root.querySelector('#command-input')?.focus(); }); return;
-  }
+  if (type === 'command') { openCommandPalette(); return; }
   if (type === 'theme') {
     data.settings.theme = data.settings.theme === 'dark' ? 'light' : 'dark';
     persist('', ''); return;
@@ -410,10 +441,11 @@ window.addEventListener('keydown', function (event) {
     }
   }
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
-    event.preventDefault(); ui.commandOpen = !ui.commandOpen; ui.commandQuery = ''; render();
-    if (ui.commandOpen) requestAnimationFrame(function () { root.querySelector('#command-input')?.focus(); });
+    event.preventDefault();
+    if (ui.commandOpen) closeCommandPalette();
+    else openCommandPalette();
   } else if (event.key === 'Escape') {
-    if (ui.commandOpen) { ui.commandOpen = false; render(); }
+    if (ui.commandOpen) closeCommandPalette();
     else if (ui.modal) closeModal();
     else if (ui.sidebarOpen) { ui.sidebarOpen = false; render(); }
   }
