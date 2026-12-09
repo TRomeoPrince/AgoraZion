@@ -29,8 +29,9 @@ const parseJSON = (raw, label) => {
 function validateEntries(entries) {
   if (!entries || typeof entries !== 'object' || Array.isArray(entries)) throw new Error('Backup storage entries are missing.');
   for (const key of ALL_KEYS) {
-    if (!(key in entries)) throw new Error('Backup is missing the storage slot: ' + key);
-    const raw = entries[key];
+    const optional = key === 'agora-zion:privacy:v1';
+    if (!(key in entries) && !optional) throw new Error('Backup is missing the storage slot: ' + key);
+    const raw = entries[key] ?? null;
     if (raw !== null && typeof raw !== 'string') throw new Error('Invalid storage value for ' + key + '.');
   }
 
@@ -41,7 +42,7 @@ function validateEntries(entries) {
   const notifications = entries['project-echo:notifications:v1'];
   if (notifications !== null) normalizeMeta(parseJSON(notifications, 'Notification preferences'));
   const privacy = entries['agora-zion:privacy:v1'];
-  if (privacy !== null) normalizePrivacySettings(parseJSON(privacy, 'Workspace privacy settings'));
+  if (privacy != null) normalizePrivacySettings(parseJSON(privacy, 'Workspace privacy settings'));
 
   const continuum = entries['continuum.workspace.v1'];
   if (continuum !== null) importContinuumArchive(continuum);
@@ -99,7 +100,7 @@ export function restoreUnifiedBackup(input, storage = globalThis.localStorage) {
   const before = Object.fromEntries(ALL_KEYS.map(key => [key, storage.getItem(key)]));
   try {
     for (const key of ALL_KEYS) {
-      const value = backup.entries[key];
+      const value = backup.entries[key] ?? null;
       if (value === null) storage.removeItem(key);
       else storage.setItem(key, value);
     }
