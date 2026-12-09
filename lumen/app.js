@@ -1,4 +1,4 @@
-import '../src/workspace-bridge.js';
+import { registerWorkspaceContextProvider } from '../src/workspace-bridge.js';
 import { isTheme } from '../src/themes.js';
 import { addDays, CATEGORIES, dailySpark, daysUntil, escapeHtml, exportBackup, filterRecords, isUnlocked, localDate, makeRecord, mergeImport, normalizeRecord, SPARKS, stats } from './src/core.mjs';
 
@@ -33,6 +33,13 @@ const positions = [
   [36, 19], [69, 80], [19, 39], [81, 81]
 ];
 let records = loadRecords();
+registerWorkspaceContextProvider(() => {
+  const visible = records.filter(record => isUnlocked(record));
+  return {
+    searchEntries: visible.map(record => ({ key: record.id, title: record.title, subtitle: record.kind === 'moment' ? record.category : 'Opened letter', kind: record.kind === 'moment' ? 'memory' : 'document' })),
+    aiContext: visible.map(record => (record.kind === 'moment' ? 'Moment' : 'Opened letter') + ': ' + record.title + '\n' + record.body).join('\n\n').slice(0, 6000)
+  };
+});
 let activeFilter = 'All';
 let editingId = null;
 let viewingId = null;
