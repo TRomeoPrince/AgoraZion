@@ -9,6 +9,7 @@ import { initEchoAI } from './echo-ai-ui.js';
 import { ROUTE_LABELS, isRoute, galaxyWorkspaces } from './registry.js';
 import { loadActivity, persistActivity, snapshotState, diffSnapshots, appendActivity } from './activity.js';
 import { sanitizeExternalEntries } from './search.js';
+import { loadPrivacySettings, savePrivacySettings, setPrivacyPermission, sanitizeWorkspacePayload, workspaceRouteForFrame, buildAIContext, SHAREABLE_WORKSPACES } from './workspace-privacy.js';
 import { initCommandPalette } from './command-ui.js';
 import { initNotifications } from './notifications-ui.js';
 import { PRINCE_AI_ORIGIN, buildPrinceAIEmbedURL, isPrinceAIReadyMessage, postPrinceAITheme } from './princeai-bridge.js';
@@ -40,18 +41,18 @@ const INTERNAL_SPACES = [
 ];
 const routeName = () => { const r = location.hash.replace(/^#\/?/, '').split('?')[0]; return isRoute(r) ? r : 'home'; };
 
-function handleSearchIndexMessage(event) {
-  if (event.origin !== location.origin) return;
-  const frame = [...document.querySelectorAll('iframe')].find(item => item.contentWindow === event.source);
-  if (!frame) return;
-  const route = routeName();
-  const result = sanitizeExternalEntries(route, event.data);
-  if (result.ok) externalSearchIndex.set(route, result.entries);
-}
 let notifications = { refresh() {}, recordExport() {} };
 let activityLog = [];
 let activitySnapshot = null;
 const externalSearchIndex = new Map();
+let privacySettings = loadPrivacySettings();
+const workspaceContexts = Object.create(null);
+
+function workspaceFrame(route) { return [...document.querySelectorAll('iframe[data-module], #engineering-frame')].find(frame => workspaceRouteForFrame(frame) === route); }
+function sendWorkspacePermissions(frame) { const route = workspaceRouteForFrame(frame); if (!route || !frame?.contentWindow || !frame.isConnected) return; frame.contentWindow.postMessage({ type: 'agora:privacy-permissions', version: 1, permissions: privacySettings[route] || { search: false, ai: false } }, location.origin); }
+function handleWorkspaceContextMessage(event, frame) { if (event.origin !== location.origin || !frame || frame.contentWindow !== event.source) return; const route = workspaceRouteForFrame(frame); if (!route) return; const clean = sanitizeWorkspacePayload(route, event.data, privacySettings); if (!clean) return; workspaceContexts[route] = clean; if (privacySettings[route].search) { const result = sanitizeExternalEntries(route, { type: 'agora:search-index', version: 1, entries: clean.searchEntries }); if (result.ok) externalSearchIndex.set(route, result.entries); } else externalSearchIndex.delete(route); }
+function updateWorkspacePermission(route, capability, enabled) { privacySettings = setPrivacyPermission(privacySettings, route, capability, enabled); if (!savePrivacySettings(privacySettings)) { toast('Privacy settings could not be saved in this browser.', 'error'); privacySettings = loadPrivacySettings(); return; } if (!privacySettings[route].search && !privacySettings[route].ai) { delete workspaceContexts[route]; externalSearchIndex.delete(route); } else { if (!privacySettings[route].search) externalSearchIndex.delete(route); if (!privacySettings[route].ai && workspaceContexts[route]) workspaceContexts[route].aiContext = ''; } const frame = workspaceFrame(route); if (frame) { sendWorkspacePermissions(frame); frame.contentWindow?.postMessage({ type: 'agora:context-refresh', version: 1 }, location.origin); } render(); }
+function handleSearchIndexMessage(event) { const frame = [...document.querySelectorAll('iframe[data-module], #engineering-frame')].find(item => item.contentWindow === event.source); if (!frame || event.origin !== location.origin) return; const route = workspaceRouteForFrame(frame); if (!route || !privacySettings[route]?.search) return; const result = sanitizeExternalEntries(route, event.data); if (result.ok) externalSearchIndex.set(route, result.entries); }
 function trackActivity() {
   try {
     if (!activitySnapshot) { activitySnapshot = snapshotState(state); return; }
@@ -497,6 +498,7 @@ function renderSettings() {
  <div class="setting-option"><span><strong>Install this app</strong><small>Works offline after your first visit</small></span><button class="outline-btn" data-action="install-app" id="install-btn">Install ↗</button></div>
  </section>
  <section class="surface-card settings-card"><h2>Take your world with you</h2><p>Your journal, letters and projects are yours. A backup keeps them safe when you change browsers or devices.</p><div class="settings-actions"><button type="button" class="primary-btn" data-action="export">↓ &nbsp; Export your universe</button><button type="button" class="outline-btn" data-action="import">↑ &nbsp; Restore backup</button></div><p class="settings-note">JSON backup includes your locally stored information. Keep exported files somewhere private.</p><div class="thin-line"></div><button class="danger-btn" data-action="reset">Reset this device's data</button><input type="file" id="import-input" accept=".json,application/json" hidden></section>
+ <section class="surface-card settings-card privacy-settings-card"><h2>Workspace privacy &amp; sharing</h2><p>Each workspace stays private by default. Search shares titles and short labels; ECHO AI shares selected workspace content with Groq only when you send a private AI message.</p><div class="privacy-permission-list">${privacyRows}</div><p class="settings-note">Both permissions start OFF. Disabling a permission removes that workspace's shared context from the shell. Content sent to ECHO AI is processed by Groq; local browser storage is not encryption.</p></section>
  <section class="surface-card settings-card"><h2>What Echo can and can't do</h2><p>Designed to be useful without subscriptions, API keys, or a server.</p><div class="setting-option"><span><strong>Offline &amp; portable</strong><small>Core features work offline; the first visit requires internet to load.</small></span><span class="status-pill">✓</span></div><div class="setting-option"><span><strong>Local-only personal data</strong><small>Changes save to this browser. Nothing is automatically synchronized.</small></span><span class="status-pill">✓</span></div><div class="setting-option"><span><strong>Public GitHub overview</strong><small>Optional, read-only; uses the public GitHub API online.</small></span><span class="status-pill">✓</span></div><div class="setting-option"><span><strong>Private cloud sync</strong><small>Not included. Your exports are your migration path.</small></span><span class="muted" style="font-size:11px">—</span></div></section>
  <section class="surface-card settings-card github-card"><div class="github-sync-top"><div><h2>Public GitHub pulse</h2><p>Optional insight into repositories that are already public.</p></div><button class="outline-btn" data-action="sync-github">↻ &nbsp; Sync public data</button></div><div class="github-metrics"><div class="github-metric"><strong>${git.repoCount??'—'}</strong><small>Public repositories</small></div><div class="github-metric"><strong>${git.recent.length}</strong><small>Recent repositories shown</small></div></div>${git.checkedAt?`<p class="hint">Last synced ${e(shortDate(git.checkedAt.slice(0,10)))}. Activity data is a snapshot, not live streaming.</p>`:`<p class="hint">No sync yet. A connection is never required to use Echo.</p>`}<div>${git.recent.map(gitRepo).join('')}</div></section></div><p class="settings-footnote">Made for a lifetime, not a billing cycle. This is your space, and you decide where it goes next. · Project Echo · December 2026</p>`;
 }
