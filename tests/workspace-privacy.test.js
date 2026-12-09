@@ -37,6 +37,7 @@ test('privacy settings are persisted and unknown routes/capabilities are ignored
 
 test('search metadata and AI context are independently permission-gated', () => {
   const payload = {
+    type: 'agora:workspace-context', version: 1,
     searchEntries: [{ key: 'm1', title: 'A saved memory', subtitle: 'Keepsake', kind: 'memory' }],
     aiContext: 'Private note body'
   };
@@ -53,6 +54,7 @@ test('search metadata and AI context are independently permission-gated', () => 
 test('workspace payloads are bounded, cleaned, deduplicated and reject unknown routes', () => {
   const settings = setPrivacyPermission(defaultPrivacySettings(), 'engineering', 'search', true);
   const result = sanitizeWorkspacePayload('engineering', {
+    type: 'agora:workspace-context', version: 1,
     searchEntries: [
       { key: 'x', title: 'First\u0000 title' },
       { key: 'x', title: 'Duplicate' },
