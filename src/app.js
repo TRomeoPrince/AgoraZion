@@ -53,6 +53,14 @@ let privacySettings = loadPrivacySettings();
 const workspaceContexts = Object.create(null);
 
 function workspaceFrame(route) { return [...document.querySelectorAll('iframe[data-module], #engineering-frame')].find(frame => workspaceRouteForFrame(frame) === route); }
+function openExternalWorkspaceRecord(route, entryId) {
+ const frame=workspaceFrame(route);
+ const prefix='external:'+route+':';
+ if(!frame?.contentWindow||!frame.isConnected||typeof entryId!=='string'||!entryId.startsWith(prefix))return;
+ const key=entryId.slice(prefix.length);
+ if(!key||key.length>128)return;
+ frame.contentWindow.postMessage({type:'agora:open-record',version:1,key},location.origin);
+}
 function sendWorkspacePermissions(frame) { const route = workspaceRouteForFrame(frame); if (!route || !frame?.contentWindow || !frame.isConnected) return; frame.contentWindow.postMessage({ type: 'agora:privacy-permissions', version: 1, permissions: privacySettings[route] || { search: false, ai: false } }, location.origin); }
 function handleWorkspaceContextMessage(event, frame) { if (event.origin !== location.origin || !frame || frame.contentWindow !== event.source) return; const route = workspaceRouteForFrame(frame); if (!route) return; const clean = sanitizeWorkspacePayload(route, event.data, privacySettings); if (!clean) return; workspaceContexts[route] = clean; if (privacySettings[route].search) { const result = sanitizeExternalEntries(route, { type: 'agora:search-index', version: 1, entries: clean.searchEntries }); if (result.ok) externalSearchIndex.set(route, result.entries); } else externalSearchIndex.delete(route); }
 function updateWorkspacePermission(route, capability, enabled) { privacySettings = setPrivacyPermission(privacySettings, route, capability, enabled); if (!savePrivacySettings(privacySettings)) { toast('Privacy settings could not be saved in this browser.', 'error'); privacySettings = loadPrivacySettings(); return; } if (!privacySettings[route].search && !privacySettings[route].ai) { delete workspaceContexts[route]; externalSearchIndex.delete(route); } else { if (!privacySettings[route].search) externalSearchIndex.delete(route); if (!privacySettings[route].ai && workspaceContexts[route]) workspaceContexts[route].aiContext = ''; } const frame = workspaceFrame(route); if (frame) { sendWorkspacePermissions(frame); frame.contentWindow?.postMessage({ type: 'agora:context-refresh', version: 1 }, location.origin); } render(); }
@@ -835,6 +843,7 @@ function init(){
    getState: () => state,
    getActivity: () => activityLog,
    getExternal: () => [...externalSearchIndex.values()].flat(),
+    openExternalRecord: openExternalWorkspaceRecord,
    go: route => { location.hash = '/' + route; },
    invoke: (action, dataset = {}) => {
      const trigger = document.createElement('button');
