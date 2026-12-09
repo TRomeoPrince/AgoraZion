@@ -234,6 +234,7 @@ function render() {
   if (route === 'tools') updateToolDirectory();
   if (route === 'connect') loadConnectPage(main, toast);
   if (route === 'settings') initEchoAdminPanel(main);
+  setupEmbeddedWorkspaceFrames();
   syncEmbeddedTheme();
   const node = main.querySelector('canvas');
   if (node && route === 'home') {
@@ -253,6 +254,40 @@ function render() {
     button.setAttribute('aria-pressed', String(active));
   });
 }
+function embeddedWorkspaceShell({ route, eyebrow, title, description, frameTitle, src, standalone, sourceUrl, sourceLabel, frameId = route + '-frame', loading = 'lazy' }) {
+  return `
+    <section class="surface-card embedded-workspace-shell" data-workspace-shell="${e(route)}" data-frame-state="loading" aria-label="${e(title)} workspace">
+      <header class="embedded-workspace-header">
+        <div class="embedded-workspace-copy">
+          <div class="eyebrow">${e(eyebrow)}</div>
+          <h2>${e(title)}</h2>
+          <p>${e(description)}</p>
+        </div>
+        <div class="embedded-workspace-tools">
+          <span class="embedded-workspace-status" data-frame-status="${e(route)}" role="status" aria-live="polite"><span class="embedded-status-dot" aria-hidden="true"></span>Opening workspace…</span>
+          <button class="outline-btn embedded-reload" type="button" data-action="reload-workspace" data-route="${e(route)}">Reload</button>
+          <a class="outline-btn" href="${e(standalone)}" target="_blank" rel="noopener noreferrer">Open standalone ↗</a>
+          <a class="text-link embedded-source-link" href="${e(sourceUrl)}" target="_blank" rel="noopener noreferrer">${e(sourceLabel)} ↗</a>
+        </div>
+      </header>
+      <iframe id="${e(frameId)}" class="embedded-workspace-frame" data-workspace-frame data-module="${e(route)}" data-workspace-route="${e(route)}" title="${e(frameTitle)}" src="${e(src)}" loading="${e(loading)}" referrerpolicy="no-referrer"></iframe>
+    </section>`;
+}
+function setupEmbeddedWorkspaceFrames() {
+  document.querySelectorAll('iframe[data-workspace-frame]').forEach(frame => {
+    if (frame.dataset.statusBound === 'true') return;
+    frame.dataset.statusBound = 'true';
+    const shell = frame.closest('[data-workspace-shell]');
+    const status = shell?.querySelector('[data-frame-status]');
+    const setState = (state, message) => {
+      if (shell) shell.dataset.frameState = state;
+      if (status) status.lastChild ? status.lastChild.textContent = message : status.textContent = message;
+    };
+    frame.addEventListener('load', () => setState('ready', 'Workspace page loaded'));
+    frame.addEventListener('error', () => setState('error', 'Could not load this workspace. Try Reload.'));
+  });
+}
+
 function renderEngineering() {
   return `
     <div class="home-head">
@@ -260,16 +295,19 @@ function renderEngineering() {
       <p>Technical memory for the projects you build — connected to your Agora Zion universe.</p></div>
       <div class="handwritten">keep building ↗</div>
     </div>
-    <section class="surface-card section-card" style="padding:0;overflow:hidden">
-      <div style="padding:22px 24px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-        <div><div class="eyebrow">ENGINEERING MEMORY / CONTINUUM</div><h2 style="margin:7px 0 4px">Your projects, their history, and the why.</h2>
-        <p style="margin:0;color:var(--muted)">Repository activity, architecture, decisions, time capsules and portable AI handovers.</p></div>
-        <a class="text-link" href="https://github.com/TRomeoPrince/CONTINUUM" target="_blank" rel="noopener noreferrer">Original project ↗</a>
-      </div>
-      <iframe id="engineering-frame" title="CONTINUUM engineering memory workspace" src="continuum/index.html?embed=1&theme=${encodeURIComponent(state.profile.theme)}" loading="eager"
-        style="display:block;width:100%;height:calc(100vh - 205px);min-height:720px;border:0;background:var(--surface)"
-        referrerpolicy="no-referrer"></iframe>
-    </section>`;
+    ${embeddedWorkspaceShell({
+      route: 'engineering',
+      eyebrow: 'ENGINEERING MEMORY / CONTINUUM',
+      title: 'Your projects, their history, and the why.',
+      description: 'Repository activity, architecture, decisions, time capsules and portable AI handovers.',
+      frameTitle: 'CONTINUUM engineering memory workspace',
+      src: `continuum/index.html?embed=1&theme=${encodeURIComponent(state.profile.theme)}`,
+      standalone: 'continuum/index.html',
+      sourceUrl: 'https://github.com/TRomeoPrince/CONTINUUM',
+      sourceLabel: 'Source',
+      frameId: 'engineering-frame',
+      loading: 'eager'
+    })}`;
 }
 function renderPrinceAI() {
   const src = buildPrinceAIEmbedURL(location.origin);
@@ -299,14 +337,17 @@ function renderLittleUniverse() {
       <p>A dedicated constellation for friendship, gratitude, shared moments and words worth keeping.</p></div>
       <div class="handwritten">some people feel like home ↗</div>
     </div>
-    <section class="surface-card section-card little-universe-shell" style="padding:0;overflow:hidden">
-      <div class="little-universe-intro">
-        <div><div class="eyebrow">AGORA ZION / LITTLE UNIVERSE</div><h2>Your friendship, among the stars.</h2>
-        <p>Make memories into stars, write a personal letter, and create a standalone keepsake to share.</p></div>
-        <a class="text-link" href="https://github.com/TRomeoPrince/rand0" target="_blank" rel="noopener noreferrer">Original project ↗</a>
-      </div>
-      <iframe class="little-universe-frame" data-module="little-universe" title="Little Universe friendship keepsake" src="little-universe/index.html?embed=1" loading="lazy" referrerpolicy="no-referrer"></iframe>
-    </section>`;
+    ${embeddedWorkspaceShell({
+      route: 'little-universe',
+      eyebrow: 'AGORA ZION / LITTLE UNIVERSE',
+      title: 'Your friendship, among the stars.',
+      description: 'Make memories into stars, write a personal letter, and create a standalone keepsake to share.',
+      frameTitle: 'Little Universe friendship keepsake',
+      src: 'little-universe/index.html?embed=1',
+      standalone: 'little-universe/index.html',
+      sourceUrl: 'https://github.com/TRomeoPrince/rand0',
+      sourceLabel: 'Source'
+    })}`;
 }
 function renderLumen() {
   return `
@@ -315,14 +356,17 @@ function renderLumen() {
       <p>Memories, ideas, victories and letters to your future self — held in one quiet corner of Echo.</p></div>
       <div class="handwritten">some things deserve to stay ↗</div>
     </div>
-    <section class="surface-card section-card lumen-shell" style="padding:0;overflow:hidden">
-      <div class="lumen-intro">
-        <div><div class="eyebrow">ECHO / LUMEN · MEMORY GARDEN</div><h2>Your memories, among the stars.</h2>
-        <p>Capture moments, revisit your constellation, write future letters, and keep portable backups. LUMEN keeps its own private archive inside Echo.</p></div>
-        <a class="text-link" href="https://github.com/TRomeoPrince/random4" target="_blank" rel="noopener noreferrer">Source archive ↗</a>
-      </div>
-      <iframe class="lumen-frame" data-module="lumen" title="LUMEN memory and keepsake workspace" src="lumen/index.html?embed=1" loading="lazy" referrerpolicy="no-referrer"></iframe>
-    </section>`;
+    ${embeddedWorkspaceShell({
+      route: 'lumen',
+      eyebrow: 'ECHO / LUMEN · MEMORY GARDEN',
+      title: 'Your memories, among the stars.',
+      description: 'Capture moments, revisit your constellation, write future letters, and keep portable backups. LUMEN keeps its own private archive inside Echo.',
+      frameTitle: 'LUMEN memory and keepsake workspace',
+      src: 'lumen/index.html?embed=1',
+      standalone: 'lumen/index.html',
+      sourceUrl: 'https://github.com/TRomeoPrince/random4',
+      sourceLabel: 'Source archive'
+    })}`;
 }
 
 function renderPrinceOS() {
@@ -332,16 +376,19 @@ function renderPrinceOS() {
       <p>Projects, missions, finances, ideas and long-range plans — gathered in one independent workspace inside Echo.</p></div>
       <div class="handwritten">keep building ↗</div>
     </div>
-    <section class="surface-card section-card" style="padding:0;overflow:hidden">
-      <div style="padding:22px 24px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
-        <div><div class="eyebrow">ECHO / PRINCE OS</div><h2 style="margin:7px 0 4px">Your work, your command center.</h2>
-        <p style="margin:0;color:var(--muted)">PRINCE OS keeps its own projects, missions, finance journal, notes, AI Council and 2030 Time Capsule.</p></div>
-        <a class="text-link" href="https://github.com/TRomeoPrince/Random1" target="_blank" rel="noopener noreferrer">Standalone source ↗</a>
-      </div>
-      <iframe id="prince-os-frame" data-module="prince-os" title="PRINCE OS Founder Command Center workspace" src="prince-os/index.html?embed=1" loading="eager"
-        style="display:block;width:100%;height:calc(100vh - 205px);min-height:760px;border:0;background:var(--surface)"
-        referrerpolicy="no-referrer"></iframe>
-    </section>`;
+    ${embeddedWorkspaceShell({
+      route: 'prince-os',
+      eyebrow: 'ECHO / PRINCE OS',
+      title: 'Your work, your command center.',
+      description: 'PRINCE OS keeps its own projects, missions, finance journal, notes, AI Council and 2030 Time Capsule.',
+      frameTitle: 'PRINCE OS Founder Command Center workspace',
+      src: 'prince-os/index.html?embed=1',
+      standalone: 'prince-os/index.html',
+      sourceUrl: 'https://github.com/TRomeoPrince/Random1',
+      sourceLabel: 'Standalone source',
+      frameId: 'prince-os-frame',
+      loading: 'eager'
+    })}`;
 }
 
 function toolCard(tool) {
