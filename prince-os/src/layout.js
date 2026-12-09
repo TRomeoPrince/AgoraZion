@@ -54,8 +54,8 @@ function topbar(data, ui) {
 }
 function modalWrap(ui) {
   if (!ui.modalContent) return '';
-  return "<div class='overlay' data-action='dismiss-modal'><div class='modal' role='dialog' aria-modal='true' aria-label='Editor' onclick=''>" +
-    "<div class='modal-top'><div><span class='eyebrow'>PRINCE OS</span><h2>" + E(ui.modalTitle || 'Edit') +
+  return "<div class='overlay' data-action='dismiss-modal'><div class='modal' role='dialog' aria-modal='true' aria-labelledby='modal-title' tabindex='-1' onclick=''>" +
+    "<div class='modal-top'><div><span class='eyebrow'>PRINCE OS</span><h2 id='modal-title'>" + E(ui.modalTitle || 'Edit') +
     "</h2></div><button class='icon-btn' aria-label='Close dialog' data-action='dismiss-modal'>" + icon('x', 20) +
     "</button></div><div class='modal-inner'>" + ui.modalContent + "</div></div></div>";
 }
@@ -72,7 +72,7 @@ export function renderShell(data, ui, content) {
 function commandPalette(ui) {
   const query = (ui.commandQuery || '').toLowerCase().trim();
   const hits = NAV.filter(function (n) { return !query || n.label.toLowerCase().includes(query) || n.key.includes(query); });
-  return "<div class='overlay command-overlay' data-action='close-command'><div class='command-box' role='dialog' aria-modal='true' aria-label='Command palette'>" +
+  return "<div class='overlay command-overlay' data-action='close-command'><div class='command-box' role='dialog' aria-modal='true' aria-label='Command palette' tabindex='-1'>" +
     "<div class='command-input-wrap'>" + icon('search', 21) + "<input id='command-input' type='search' placeholder='Where would you like to go?' value='" +
     E(ui.commandQuery || '') + "' autocomplete='off' aria-label='Search sections'><kbd>ESC</kbd></div>" +
     "<div class='command-results'><span class='eyebrow'>JUMP TO</span>" +
