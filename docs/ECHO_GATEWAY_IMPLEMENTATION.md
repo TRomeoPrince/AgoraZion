@@ -73,3 +73,10 @@ Add rate-limit response feedback: successful chat responses include RateLimit-Li
 - Staging `ADMIN_USER_IDS` is not yet configured because the founder's Connect user ID has not been copied from the dashboard. Until configured, admin analytics correctly fail closed. Open Settings → ECHO AI Operations while signed in to copy the ID, then add it as the staging Worker variable `ADMIN_USER_IDS`.
 - Live HTTP smoke tests from the Cloudflare execution environment returned an upstream Forbidden response; do not treat those checks as successful. Verify access from the actual Agora Zion browser after setting the allowlist.
 - Production Worker remains untouched.
+
+
+## Phase 4.9 — staging readiness diagnostics
+- Authenticated `GET /v1/admin/access` now reports four non-secret readiness booleans: Groq inference secret present, D1 usage binding present, daily budget enforcement enabled, and administrator allowlist configured.
+- The Settings → ECHO AI Operations panel displays these checks for signed-in users, including non-admin users, with the exact missing configuration step. Admin analytics remain restricted to allowlisted Connect accounts.
+- The endpoint never returns secret values, raw administrator IDs, database identifiers or session data. It does not query or mutate D1.
+- This removes the setup blind spot where a signed-in founder could copy their user ID but could not tell whether the other staging prerequisites were present.
