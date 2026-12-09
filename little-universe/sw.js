@@ -1,4 +1,4 @@
-const CACHE = "little-universe-shell-v1";
+const CACHE = "little-universe-shell-v2";
 const ASSETS = ["./", "./index.html", "./style.css", "./app.mjs", "./core.mjs", "./icon.svg", "./manifest.webmanifest"];
 self.addEventListener("install", event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
