@@ -1,6 +1,9 @@
 # Phase 5 — Workspace audit and quality improvement
 
 **Status:** In progress  
+**Latest merged Phase 5 batch:** PR #38, commit `4a17b38c7ec4ef48bfbbbf66b4aa2b6910654f88`  
+**Phase 5 CI:** 190 tests passed; 130 JavaScript files syntax-checked with zero failures.  
+**Pages deployment:** GitHub Pages build/deploy run `48292647758` succeeded for the Phase 5 commit.  
 **Audit baseline:** `b125c565704081ea3257c1a22db1b98b6de4000d`  
 **Implementation branch:** `phase-5/workspace-quality-audit`
 
@@ -26,6 +29,7 @@ The audit does not modify authentication, Echo Connect, Groq credentials, admin 
 1. **Little Universe context formatting:** the opt-in AI context builder previously joined memory summaries with the literal characters `\\n` instead of actual line breaks. It now joins with real newline characters. This improves readability of the explicitly shared context without changing what records are shared.
 2. **Little Universe core coverage:** new tests cover its native storage key, archive version and size limits, normalization, duplicate IDs, date validation, text escaping, record creation, constellation positioning, selection behavior, and private-letter exclusion.
 3. **Cross-workspace integrity coverage:** new tests verify the four embedded workspace entry points, distinct native storage namespaces, bridge integration, expected offline-worker files where applicable, and continued presence of the separately imported project copies.
+4. **Storage reliability coverage (PR #40):** direct CONTINUUM and PRINCE OS storage tests verify round-trips, malformed archive recovery without overwriting the source value, namespace isolation and honest write-failure reporting. CI passed for this test batch; merge is pending.
 
 ## Verification boundary
 
