@@ -4,6 +4,7 @@
    are intentionally excluded. */
 import { normalizeState } from './storage.js';
 import { normalizeMeta } from './notifications.js';
+import { normalizeConnections } from './relations.js';
 import { normalizePrivacySettings } from './workspace-privacy.js';
 import { importArchive as importContinuumArchive } from '../continuum/src/core.js';
 import { normalizeData as normalizePrinceOS } from '../prince-os/src/core.js';
@@ -13,7 +14,7 @@ import { normalizeArchive as normalizeLittleUniverse } from '../little-universe/
 export const UNIFIED_BACKUP_FORMAT = 'agora-zion-unified-backup';
 export const UNIFIED_BACKUP_VERSION = 1;
 export const BACKUP_STORAGE_KEYS = Object.freeze({
-  echo: ['project-echo:v1', 'project-echo:activity:v1', 'project-echo:notifications:v1', 'agora-zion:privacy:v1'],
+  echo: ['project-echo:v1', 'project-echo:activity:v1', 'project-echo:notifications:v1', 'agora-zion:privacy:v1', 'project-echo:connections:v1'],
   continuum: ['continuum.workspace.v1', 'continuum.selected.v1', 'continuum.theme.v1'],
   princeOS: ['prince-os:v1'],
   lumen: ['lumen.universe.v1', 'lumen.theme.v1'],
@@ -29,7 +30,7 @@ const parseJSON = (raw, label) => {
 function validateEntries(entries) {
   if (!entries || typeof entries !== 'object' || Array.isArray(entries)) throw new Error('Backup storage entries are missing.');
   for (const key of ALL_KEYS) {
-    const optional = key === 'agora-zion:privacy:v1';
+    const optional = key === 'agora-zion:privacy:v1' || key === 'project-echo:connections:v1';
     if (!(key in entries) && !optional) throw new Error('Backup is missing the storage slot: ' + key);
     const raw = entries[key] ?? null;
     if (raw !== null && typeof raw !== 'string') throw new Error('Invalid storage value for ' + key + '.');
@@ -43,6 +44,8 @@ function validateEntries(entries) {
   if (notifications !== null) normalizeMeta(parseJSON(notifications, 'Notification preferences'));
   const privacy = entries['agora-zion:privacy:v1'];
   if (privacy != null) normalizePrivacySettings(parseJSON(privacy, 'Workspace privacy settings'));
+  const connections = entries['project-echo:connections:v1'];
+  if (connections != null) normalizeConnections(parseJSON(connections, 'Workspace connections'));
 
   const continuum = entries['continuum.workspace.v1'];
   if (continuum !== null) importContinuumArchive(continuum);
