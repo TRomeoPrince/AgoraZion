@@ -4,6 +4,7 @@
    are intentionally excluded. */
 import { normalizeState } from './storage.js';
 import { normalizeMeta } from './notifications.js';
+import { normalizePrivacySettings } from './workspace-privacy.js';
 import { importArchive as importContinuumArchive } from '../continuum/src/core.js';
 import { normalizeData as normalizePrinceOS } from '../prince-os/src/core.js';
 import { normalizeRecord as normalizeLumenRecord } from '../lumen/src/core.mjs';
@@ -12,7 +13,7 @@ import { normalizeArchive as normalizeLittleUniverse } from '../little-universe/
 export const UNIFIED_BACKUP_FORMAT = 'agora-zion-unified-backup';
 export const UNIFIED_BACKUP_VERSION = 1;
 export const BACKUP_STORAGE_KEYS = Object.freeze({
-  echo: ['project-echo:v1', 'project-echo:activity:v1', 'project-echo:notifications:v1'],
+  echo: ['project-echo:v1', 'project-echo:activity:v1', 'project-echo:notifications:v1', 'agora-zion:privacy:v1'],
   continuum: ['continuum.workspace.v1', 'continuum.selected.v1', 'continuum.theme.v1'],
   princeOS: ['prince-os:v1'],
   lumen: ['lumen.universe.v1', 'lumen.theme.v1'],
@@ -39,6 +40,8 @@ function validateEntries(entries) {
   if (activity !== null && !Array.isArray(parseJSON(activity, 'Activity log'))) throw new Error('Activity log must be an array.');
   const notifications = entries['project-echo:notifications:v1'];
   if (notifications !== null) normalizeMeta(parseJSON(notifications, 'Notification preferences'));
+  const privacy = entries['agora-zion:privacy:v1'];
+  if (privacy !== null) normalizePrivacySettings(parseJSON(privacy, 'Workspace privacy settings'));
 
   const continuum = entries['continuum.workspace.v1'];
   if (continuum !== null) importContinuumArchive(continuum);
