@@ -710,7 +710,7 @@ async function githubSync(){
 }
 function handleClick(event){
   const workspaceStat=event.target.closest('[data-activity-workspace]');
-  if(workspaceStat){activityWorkspaceFilter=workspaceStat.dataset.activityWorkspace;render();return;}
+  if(workspaceStat?.dataset?.activityWorkspace){activityWorkspaceFilter=workspaceStat.dataset.activityWorkspace;render();return;}
  const target=event.target.closest('[data-action]');if(!target)return;
  const a=target.dataset.action,id=target.dataset.id;
  if(['connect-github','install-github-app','refresh-github','logout-github'].includes(a)){handleConnectAction(a,toast,main).catch(error=>toast(error.message||'Echo Connect could not complete that action.','error'));return;}
