@@ -36,7 +36,7 @@ let records = loadRecords();
 registerWorkspaceContextProvider(() => {
   const visible = records.filter(record => isUnlocked(record));
   return {
-    searchEntries: visible.map(record => ({ key: record.id, title: record.title, subtitle: record.kind === 'moment' ? record.category : 'Opened letter', kind: record.kind === 'moment' ? 'memory' : 'document' })),
+    searchEntries: visible.map(record => ({ key: record.id, title: record.title, subtitle: record.kind === 'moment' ? record.category : 'Opened letter', keywords: record.body, kind: record.kind === 'moment' ? 'memory' : 'document' })),
     aiContext: visible.map(record => (record.kind === 'moment' ? 'Moment' : 'Opened letter') + ': ' + record.title + '\n' + record.body).join('\n\n').slice(0, 6000)
   };
 });
