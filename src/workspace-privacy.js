@@ -132,3 +132,22 @@ export function buildWorkspaceIntelligenceContext(contexts, permissions, activit
     : '';
   return [base, activity, review].filter(Boolean).join('\n\n').slice(0, CONTEXT_LIMIT_TOTAL + 3600);
 }
+
+
+/* Clear stale in-memory cross-workspace data immediately when a permission is
+   revoked. Context objects and the search index are shell-owned caches, not the
+   source workspace's own records. */
+export function applyWorkspacePrivacyRevocation(route, permissions, contexts, searchIndex) {
+  if (!allowedRoutes.has(route)) return false;
+  const setting = normalizePrivacySettings(permissions)[route];
+  if (!setting.search) searchIndex?.delete?.(route);
+  if (!setting.ai && contexts && Object.hasOwn(contexts, route)) {
+    if (setting.search) contexts[route] = { searchEntries: contexts[route]?.searchEntries || [], aiContext: '' };
+    else delete contexts[route];
+  }
+  if (!setting.search && !setting.ai) {
+    delete contexts?.[route];
+    searchIndex?.delete?.(route);
+  }
+  return true;
+}
