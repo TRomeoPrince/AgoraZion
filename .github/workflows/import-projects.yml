@@ -36,7 +36,6 @@ jobs:
 
           # Format: owner/repository|source-branch|destination-prefix|visibility
           imports=(
-            "TRomeoPrince/CONTINUUM|main|projects/continuum-app|public"
             "TRomeoPrince/SENTINEL.|main|projects/sentinel|public"
             "TRomeoPrince/SPARK|main|projects/spark|public"
             "TRomeoPrince/PrinceAI|main|projects/prince-ai|private"
