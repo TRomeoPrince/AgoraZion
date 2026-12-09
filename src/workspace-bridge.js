@@ -1,28 +1,43 @@
 import { isTheme } from './themes.js';
 
-/* Agora Zion workspace bridge.
-   Provides a same-origin appearance contract for embedded first-party workspaces.
-   Workspace data remains in each module's existing storage namespace. */
 const embedded = new URLSearchParams(location.search).get('embed') === '1' && window.parent !== window;
+let privacyPermissions = { search: false, ai: false };
+let contextProvider = null;
+
+function publishWorkspaceContext() {
+  if (!embedded || !contextProvider) return;
+  let payload = {};
+  try { payload = contextProvider() || {}; } catch { payload = {}; }
+  const message = {
+    type: 'agora:workspace-context',
+    version: 1,
+    searchEntries: privacyPermissions.search && Array.isArray(payload.searchEntries) ? payload.searchEntries : [],
+    aiContext: privacyPermissions.ai && typeof payload.aiContext === 'string' ? payload.aiContext : ''
+  };
+  window.parent.postMessage(message, location.origin);
+}
 
 if (embedded) {
   window.addEventListener('message', event => {
-    if (event.origin !== location.origin || event.source !== window.parent || event.data?.type !== 'agora:theme') return;
-
-    const theme = event.data.theme;
-    if (!isTheme(theme)) return;
-
-    // CONTINUUM's embedded theme selectors use the agora-* namespace.
-    // Publish the value before dispatching so the workspace can also read it
-    // on its next render, while CSS updates immediately without a reload.
-    const tokens = event.data.tokens && typeof event.data.tokens === 'object' && !Array.isArray(event.data.tokens)
-      ? event.data.tokens
-      : null;
-    window.__agoraTheme = theme;
-    window.__agoraThemeTokens = tokens;
-    document.documentElement.dataset.agoraTheme = theme;
-    document.documentElement.dataset.theme = 'agora-' + theme;
-    window.dispatchEvent(new CustomEvent('agora:appearance', { detail: { theme, tokens } }));
+    if (event.origin !== location.origin || event.source !== window.parent || !event.data) return;
+    if (event.data.type === 'agora:theme') {
+      const theme = event.data.theme;
+      if (!isTheme(theme)) return;
+      const tokens = event.data.tokens && typeof event.data.tokens === 'object' && !Array.isArray(event.data.tokens)
+        ? event.data.tokens : null;
+      window.__agoraTheme = theme;
+      window.__agoraThemeTokens = tokens;
+      document.documentElement.dataset.agoraTheme = theme;
+      document.documentElement.dataset.theme = 'agora-' + theme;
+      window.dispatchEvent(new CustomEvent('agora:appearance', { detail: { theme, tokens } }));
+      return;
+    }
+    if (event.data.type === 'agora:privacy-permissions' && event.data.version === 1) {
+      const value = event.data.permissions || {};
+      privacyPermissions = { search: value.search === true, ai: value.ai === true };
+      publishWorkspaceContext();
+    }
+    if (event.data.type === 'agora:context-refresh' && event.data.version === 1) publishWorkspaceContext();
   });
 
   window.parent.postMessage({
@@ -31,4 +46,9 @@ if (embedded) {
   }, location.origin);
 }
 
+export function registerWorkspaceContextProvider(provider) {
+  contextProvider = typeof provider === 'function' ? provider : null;
+  publishWorkspaceContext();
+}
+export function refreshWorkspaceContext() { publishWorkspaceContext(); }
 export { embedded };

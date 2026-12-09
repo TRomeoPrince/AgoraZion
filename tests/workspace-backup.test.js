@@ -26,6 +26,7 @@ function seedStorage() {
     'project-echo:v1': JSON.stringify(DEFAULT_STATE),
     'project-echo:activity:v1': '[]',
     'project-echo:notifications:v1': '{}',
+    'agora-zion:privacy:v1': JSON.stringify({ lumen: { search: true, ai: false } }),
     'continuum.workspace.v1': createArchive(continuum),
     'continuum.selected.v1': continuum.selectedId || '',
     'continuum.theme.v1': 'light',
@@ -45,6 +46,7 @@ test('unified backup captures all workspace-native keys and excludes auth sessio
   assert.equal(Object.keys(backup.entries).length, getBackupStorageKeys().length);
   assert.equal('echo-connect:session:v1' in backup.entries, false);
   assert.equal(backup.workspaces.continuum.included, 3);
+  assert.deepEqual(JSON.parse(backup.entries['agora-zion:privacy:v1']).lumen, { search: true, ai: false });
   assert.equal(validateUnifiedBackup(backup), backup);
 });
 
@@ -56,6 +58,7 @@ test('restore replaces only known workspace keys and preserves unrelated browser
   assert.equal(result.restoredKeys, getBackupStorageKeys().length);
   assert.equal(target.getItem('project-echo:v1'), source.getItem('project-echo:v1'));
   assert.equal(target.getItem('prince-os:v1'), source.getItem('prince-os:v1'));
+  assert.equal(target.getItem('agora-zion:privacy:v1'), source.getItem('agora-zion:privacy:v1'));
   assert.equal(target.getItem('custom-user-key'), 'keep-me');
   assert.equal(target.getItem('echo-connect:session:v1'), null);
 });
@@ -67,6 +70,15 @@ test('invalid workspace data is rejected before any storage is changed', () => {
   const target = memoryStorage({ 'project-echo:v1':'keep-this' });
   assert.throws(() => restoreUnifiedBackup(backup, target), /PRINCE OS/);
   assert.equal(target.getItem('project-echo:v1'), 'keep-this');
+});
+
+test('older unified v1 backups without privacy settings remain restorable', () => {
+  const backup = createUnifiedBackup(seedStorage());
+  delete backup.entries['agora-zion:privacy:v1'];
+  assert.equal(validateUnifiedBackup(backup), backup);
+  const target = memoryStorage({ 'agora-zion:privacy:v1': JSON.stringify({ lumen: { search: true, ai: true } }) });
+  restoreUnifiedBackup(backup, target);
+  assert.equal(target.getItem('agora-zion:privacy:v1'), null);
 });
 
 test('rejects unsupported unified backup versions', () => {

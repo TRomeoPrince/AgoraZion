@@ -6,6 +6,7 @@ import { isTheme } from "../src/themes.js";
 
 const source = fs.readFileSync(new URL("../src/workspace-bridge.js", import.meta.url), "utf8")
   .replace(/^import .*$/m, "")
+  .replace(/^export function /gm, "function ")
   .replace("export { embedded };", "");
 
 function boot() {
