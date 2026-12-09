@@ -49,7 +49,7 @@ function topbar(data, ui) {
     icon('search', 17) + "<span>Search anything...</span><kbd>Ctrl K</kbd></button>" +
     "<button class='icon-btn theme-toggle' title='Toggle appearance' aria-label='Toggle appearance' data-action='theme'>" +
     icon(data.settings.theme === 'dark' ? 'sun' : 'moon', 18) +
-    "</button><button class='top-avatar' data-nav='settings' title='Settings'>" + E(data.settings.founder.slice(0, 1).toUpperCase()) +
+    "</button><button class='top-avatar' data-nav='settings' title='Settings' aria-label='Open settings'>" + E(data.settings.founder.slice(0, 1).toUpperCase()) +
     "</button></div></header>";
 }
 function modalWrap(ui) {
