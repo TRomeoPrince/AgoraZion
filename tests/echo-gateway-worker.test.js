@@ -295,7 +295,7 @@ test("admin analytics return aggregate trends, model routing, pseudonymous accou
   assert.equal(body.analytics.top_private_accounts[0].account_ref,"abcdef012345");
   assert.equal(body.analytics.daily_budgets.public.used_tokens,40);
   assert.equal(body.analytics.daily_budgets.private.remaining_tokens,999880);
-  assert.ok(queries.every(query=>!query.sql.includes("prompt")&&!query.sql.includes("completion")));
+  assert.ok(queries.every(query=>!query.sql.includes("prompt_content")&&!query.sql.includes("completion_content")&&!query.sql.includes("email")&&!query.sql.includes("user_id")));
   assert.equal(JSON.stringify(body).includes("admin-user"),false);
 });
 
