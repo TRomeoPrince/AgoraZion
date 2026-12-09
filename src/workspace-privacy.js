@@ -73,7 +73,7 @@ export function buildAIContext(contexts, permissions) {
   for (const { route, label } of SHAREABLE_WORKSPACES) {
     if (!settings[route].ai || remaining <= 0) continue;
     const heading = '## ' + label + '\n';
-    const available = Math.min(CONTEXT_LIMIT_PER_WORKSPACE, remaining - heading.length);
+    const available = Math.min(CONTEXT_LIMIT_PER_WORKSPACE - heading.length, remaining - heading.length);
     if (available <= 0) continue;
     const value = cleanText(contexts?.[route]?.aiContext, CONTEXT_LIMIT_PER_WORKSPACE).slice(0, available);
     if (!value) continue;
