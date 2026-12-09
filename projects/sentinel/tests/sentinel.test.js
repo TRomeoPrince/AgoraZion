@@ -99,12 +99,12 @@ test('SENTINEL standalone interface meets Phase 7 accessibility and responsive c
     readFile(new URL('../public/styles.css',import.meta.url),'utf8'),
     readFile(new URL('../public/app.js',import.meta.url),'utf8')
   ]);
-  assert.match(html,/<main\\b/i,'SENTINEL must expose a main landmark');
+  assert.match(html,/<main\b/i,'SENTINEL must expose a main landmark');
   assert.match(html,/<dialog[^>]*aria-labelledby=["']modal-title["']/i,'SENTINEL editor dialog must have an accessible name');
   assert.match(html,/aria-live=["']polite["']/i,'SENTINEL must announce non-blocking feedback');
   assert.match(html,/role=["']alert["']/i,'SENTINEL must expose authentication errors to assistive technology');
   assert.match(css,/:focus-visible/,'SENTINEL must provide visible keyboard focus');
-  assert.match(css,/prefers-reduced-motion\\s*:\\s*reduce/,'SENTINEL must respect reduced-motion preferences');
-  assert.match(css,/@media\\s*\\([^)]*max-width/i,'SENTINEL must provide narrow-screen layouts');
-  assert.match(app,/heading\\.id=['"]modal-title['"]/,'dynamic dialogs must label themselves from their visible heading');
+  assert.match(css,/prefers-reduced-motion\s*:\s*reduce/,'SENTINEL must respect reduced-motion preferences');
+  assert.match(css,/@media\s*\([^)]*max-width/i,'SENTINEL must provide narrow-screen layouts');
+  assert.match(app,/heading\.id=['"]modal-title['"]/,'dynamic dialogs must label themselves from their visible heading');
 });
