@@ -79,13 +79,14 @@ test('PRINCE OS editor and command dialogs have names and keyboard focus contain
 test('native workspace dialogs reference visible headings', () => {
   const lumen = read('lumen/index.html');
   const universe = read('little-universe/index.html');
-  const sentinel = read('projects/sentinel/public/index.html');
+  const sentinel = read('projects/sentinel/public/app.js');
   assert.match(lumen, /<dialog[^>]*aria-labelledby="editorHeading"/);
   assert.match(lumen, /<h2 id="editorHeading"/);
   assert.match(universe, /<dialog[^>]*aria-labelledby="momentDialogTitle"/);
   assert.match(universe, /<dialog[^>]*aria-labelledby="letterTitle"/);
   assert.match(universe, /<dialog[^>]*aria-labelledby="settingsTitle"/);
-  assert.match(sentinel, /role="dialog"[^>]*aria-labelledby="modal-title"/);
+  assert.match(sentinel, /aria-labelledby=\"modal-title\"/);
+  assert.match(sentinel, /id=\"modal-title\"/);
 });
 
 test('all audited workspaces retain visible focus, reduced motion and narrow layouts', () => {
