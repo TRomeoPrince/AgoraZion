@@ -26,6 +26,11 @@ Make Agora Zion's shell and its independent embedded workspaces usable with keyb
 - Made dialog containers programmatically focusable as a fallback.
 - Kept all local storage, finance, project, backup and workspace data behavior unchanged.
 
+### LUMEN editor validation
+- Added a field-associated assertive error region for the custom keepsake editor.
+- Invalid title, message and required date fields now receive `aria-invalid`, focus, and a clear spoken error; editing a field clears the invalid state.
+- Added regression coverage for the error announcement, field descriptions, invalid state and required dates.
+
 ### Automated coverage
 - Added seven-theme WCAG AA token contrast checks for ink, muted text, soft text and accent against their intended canvas/surface.
 - Added structural checks for the root skip link, primary navigation and main landmark.
@@ -38,6 +43,13 @@ Make Agora Zion's shell and its independent embedded workspaces usable with keyb
 Automated source tests verify declared contracts; they do not prove actual screen-reader output, browser focus behavior, contrast of every rendered component/state, 200%/400% zoom behavior, or real-device layout quality.
 
 Manual browser and assistive-technology acceptance remains deferred per the project owner's instruction to complete all planned implementation phases before requesting manual checks. The local PrinceAI/SENTINEL runtime must also be available for its own environment-level acceptance.
+
+## Additional implementation batch
+
+### LUMEN form feedback
+- PR #55 merged and deployed the custom editor's field-level validation feedback.
+- Required date fields are checked explicitly because the form uses custom `novalidate` submission handling.
+- Existing record schema, browser-local persistence and backup flows remain unchanged.
 
 ## Remaining Phase 8 work
 
