@@ -12,7 +12,7 @@ import { renderVault } from './pages/vault.js';
 import { buildPrompt, renderCouncil } from './pages/council.js';
 import { renderCapsule } from './pages/capsule.js';
 import { renderSettings } from './pages/settings.js';
-import { embedded, registerWorkspaceContextProvider, refreshWorkspaceContext } from '../../src/workspace-bridge.js';
+import { embedded, registerWorkspaceContextProvider, refreshWorkspaceContext, publishWorkspaceActivity } from '../../src/workspace-bridge.js';
 import { isTheme } from '../../src/themes.js';
 
 function applyAgoraAppearance(theme = window.__agoraTheme, tokens = window.__agoraThemeTokens) {
@@ -105,6 +105,7 @@ function persist(title, detail) {
   data = normalizeData(data);
   refreshWorkspaceContext();
   const stored = saveData(data);
+  if (stored && title) publishWorkspaceActivity();
   ui.modal = null;
   if (!stored) notice('Browser storage is blocked or full. Export your data now.', 'error');
   else if (title) notice(title);
