@@ -94,8 +94,9 @@ test('stored notification state is validated and bounded; storage failures are h
 
 
 test('opening and closing the notification centre does not silently mark everything read', () => {
-  const list = build({ activity: [act(1), act(2)] });
-  const untouched = normalizeMeta({});
+  const baseMeta = { lastExportAt: daysAgo(1) };
+  const list = build({ activity: [act(1), act(2)], meta: baseMeta });
+  const untouched = normalizeMeta(baseMeta);
   assert.equal(unreadCount(list), 2);
   assert.deepEqual(untouched.read, []);
   const oneRead = markNotificationRead(untouched, list[0].id);
