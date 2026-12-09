@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { buildWorkspaceContext } from '../little-universe/core.mjs';
 import assert from 'node:assert/strict';
 import {
   SHAREABLE_WORKSPACES, defaultPrivacySettings, normalizePrivacySettings,
@@ -80,4 +81,23 @@ test('iframe identity maps only the registered embedded workspaces', () => {
   assert.equal(workspaceRouteForFrame({ id: 'engineering-frame', dataset: {} }), 'engineering');
   assert.equal(workspaceRouteForFrame({ id: '', dataset: { module: 'lumen' } }), 'lumen');
   assert.equal(workspaceRouteForFrame({ id: '', dataset: { module: 'prince-ai' } }), null);
+});
+
+
+test('Little Universe shares only authored memories, never its private gift letter or recipient details', () => {
+  const archive = {
+    to: 'Private recipient',
+    from: 'Private sender',
+    letter: 'A personal letter that must stay inside Little Universe.',
+    memories: [
+      { id: 'm1', title: 'A kind afternoon', note: 'We walked beneath the trees.', category: 'gratitude', starter: false },
+      { id: 'starter-joy', title: 'Starter prompt', note: 'A generic prompt.', category: 'joy', starter: true }
+    ]
+  };
+  const shared = buildWorkspaceContext(archive);
+  assert.equal(shared.searchEntries.length, 1);
+  assert.equal(shared.searchEntries[0].title, 'A kind afternoon');
+  assert.match(shared.aiContext, /A kind afternoon/);
+  assert.doesNotMatch(shared.aiContext, /personal letter|Private recipient|Private sender|Starter prompt/);
+  assert.doesNotMatch(JSON.stringify(shared.searchEntries), /personal letter|Private recipient|Private sender|Starter prompt/);
 });

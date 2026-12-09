@@ -1,7 +1,7 @@
 import { registerWorkspaceContextProvider, refreshWorkspaceContext, publishWorkspaceActivity } from '../src/workspace-bridge.js';
 import {
   STORE_KEY, MAX_MEMORIES, CATEGORY_LABELS, CATEGORIES,
-  freshArchive, normalizeArchive, newMemory, starPosition, escapeHtml, cleanText, selectNext
+  freshArchive, normalizeArchive, newMemory, starPosition, escapeHtml, cleanText, selectNext, buildWorkspaceContext
 } from "./core.mjs";
 
 const byId = id => document.getElementById(id);
@@ -21,15 +21,7 @@ let activeFilter = "all";
 let searchTerm = "";
 let editingId = null;
 let toastTimer = 0;
-registerWorkspaceContextProvider(() => ({
-  searchEntries: archive.memories.map(memory => ({ key: memory.id, title: memory.title, subtitle: CATEGORY_LABELS[memory.category] || memory.category, keywords: memory.note, kind: 'memory' })),
-  aiContext: [
-    'For: ' + archive.to,
-    'From: ' + archive.from,
-    'Memories:\n' + archive.memories.map(memory => '- ' + memory.title + ': ' + memory.note).join('\n'),
-    'Keepsake letter:\n' + archive.letter
-  ].join('\n\n').slice(0, 6000)
-}));
+registerWorkspaceContextProvider(() => buildWorkspaceContext(archive));
 
 function announce(message) {
   const el = $("toast");

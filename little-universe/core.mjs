@@ -103,3 +103,22 @@ export function selectNext(currentId, memories, random = Math.random) {
   const others = memories.filter(item => item.id !== currentId);
   return others[Math.min(others.length - 1, Math.floor(Math.max(0, random()) * others.length))].id;
 }
+
+
+/* Share only user-authored memory records with the parent shell.
+   The gift letter and recipient/sender details remain private to this workspace. */
+export function buildWorkspaceContext(archive) {
+  const memories = Array.isArray(archive?.memories)
+    ? archive.memories.filter(memory => memory && memory.starter !== true)
+    : [];
+  return {
+    searchEntries: memories.map(memory => ({
+      key: memory.id,
+      title: memory.title,
+      subtitle: CATEGORY_LABELS[memory.category] || memory.category,
+      keywords: memory.note,
+      kind: 'memory'
+    })),
+    aiContext: memories.map(memory => '- ' + memory.title + ': ' + memory.note).join('\\n').slice(0, 6000)
+  };
+}
