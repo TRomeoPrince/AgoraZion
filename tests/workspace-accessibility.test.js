@@ -45,7 +45,7 @@ test('shared workspace shell and frame sizing are present in the root experience
   const app = read('src/app.js');
   const css = read('styles.css');
   for (const route of ['engineering', 'prince-os', 'little-universe', 'lumen']) {
-    assert.match(app, new RegExp('route: \\' ' + route + ' \\''));
+    assert.ok(app.includes(`route: '${route}'`), route + ' must use the shared workspace shell');
   }
   assert.match(css, /\.embedded-workspace-header/);
   assert.match(css, /\.embedded-workspace-status/);
