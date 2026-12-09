@@ -21,6 +21,13 @@
 - Old counter windows pruned hourly with 24-hour retention.
 - Not a monetary spend cap.
 
+## Phase 4.5 branch in progress
+Branch: `phase-4-5-rate-limit-feedback`.
+- Successful public/private chat responses expose `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` headers.
+- 429 responses include `Retry-After` and zero remaining quota.
+- This is client retry guidance only; it does not change quotas or add monetary spend controls.
+- Tests cover successful public metadata and D1-enforced 429 headers. Await CI, review, merge and staging deployment before treating this as delivered.
+
 ## Current blocker
 Cloudflare secret listing still returns no staging `GROQ_API_KEY`. Configure it in Cloudflare Dashboard → Workers & Pages → `echo-ai-gateway-staging` → Settings → Variables and Secrets. Never commit or paste the secret into chat.
 
