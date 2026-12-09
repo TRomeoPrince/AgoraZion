@@ -32,7 +32,7 @@ function sidebar(data, ui) {
   }).join('');
   return "<aside class='sidebar " + (ui.sidebarOpen ? 'sidebar-open' : '') + "' aria-label='Primary'>" +
     "<div class='brand'><div class='brand-mark' aria-hidden='true'><span></span><span></span><span></span></div><div><strong>PRINCE<span>OS</span></strong><small>THE FOUNDER'S DESK</small></div></div>" +
-    "<div class='sidebar-divider'></div><nav class='sidebar-nav'>" + menu + "</nav>" +
+    "<div class='sidebar-divider'></div><nav class='sidebar-nav' aria-label='Primary navigation'>" + menu + "</nav>" +
     "<div class='sidebar-bottom'><button class='capsule-mini' data-nav='capsule'><div class='capsule-mini-icon'>" + icon('hourglass', 17) +
     "</div><div><strong>A message for 2030</strong><small>" + daysTo2030() + " days until the future</small></div>" + icon('up', 14) + "</button>" +
     "<div class='profile'><div class='avatar'>" + E((data.settings.founder || 'P').slice(0, 1).toUpperCase()) +
@@ -49,7 +49,7 @@ function topbar(data, ui) {
     icon('search', 17) + "<span>Search anything...</span><kbd>Ctrl K</kbd></button>" +
     "<button class='icon-btn theme-toggle' title='Toggle appearance' aria-label='Toggle appearance' data-action='theme'>" +
     icon(data.settings.theme === 'dark' ? 'sun' : 'moon', 18) +
-    "</button><button class='top-avatar' data-nav='settings' title='Settings'>" + E(data.settings.founder.slice(0, 1).toUpperCase()) +
+    "</button><button class='top-avatar' data-nav='settings' title='Settings' aria-label='Open settings'>" + E(data.settings.founder.slice(0, 1).toUpperCase()) +
     "</button></div></header>";
 }
 function modalWrap(ui) {
@@ -60,12 +60,12 @@ function modalWrap(ui) {
     "</button></div><div class='modal-inner'>" + ui.modalContent + "</div></div></div>";
 }
 export function renderShell(data, ui, content) {
-  return "<div class='app-shell'>" + sidebar(data, ui) +
+  return "<div class='app-shell'><a class='skip-link' href='#main-content'>Skip to main content</a>" + sidebar(data, ui) +
     (ui.sidebarOpen ? "<div class='mobile-scrim' data-action='toggle-menu'></div>" : '') +
     "<div class='app-main'>" + topbar(data, ui) + "<main id='main-content' tabindex='-1' class='content'>" + content +
     "<footer class='footer'><span><span class='footer-signal'></span> Local-first. Yours to keep.</span><span>PRINCE OS · Born Dec 01, 2026</span></footer></main></div>" +
     "<input id='backup-file' accept='.json,application/json' type='file' hidden>" +
-    (ui.toast ? "<div class='toast " + (ui.toastKind || '') + "' role='status'>" + icon(ui.toastKind === 'error' ? 'alert' : 'checkcircle', 18) +
+    (ui.toast ? "<div class='toast " + (ui.toastKind || '') + "' role='" + (ui.toastKind === 'error' ? 'alert' : 'status') + "' aria-atomic='true'>" + icon(ui.toastKind === 'error' ? 'alert' : 'checkcircle', 18) +
       E(ui.toast) + "</div>" : '') +
     modalWrap(ui) + (ui.commandOpen ? commandPalette(ui) : '') + "</div>";
 }
