@@ -85,8 +85,8 @@ test('native workspace dialogs reference visible headings', () => {
   assert.match(universe, /<dialog[^>]*aria-labelledby="momentDialogTitle"/);
   assert.match(universe, /<dialog[^>]*aria-labelledby="letterTitle"/);
   assert.match(universe, /<dialog[^>]*aria-labelledby="settingsTitle"/);
-  assert.match(sentinel, /aria-labelledby=\"modal-title\"/);
-  assert.match(sentinel, /id=\"modal-title\"/);
+  assert.match(sentinel, /setAttribute\('aria-labelledby','modal-title'\)/);
+  assert.match(sentinel, /heading\.id='modal-title'/);
 });
 
 test('all audited workspaces retain visible focus, reduced motion and narrow layouts', () => {
