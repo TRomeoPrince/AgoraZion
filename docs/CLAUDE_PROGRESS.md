@@ -22,8 +22,8 @@
 ## Phase 4.6 — daily token budgets (merged and deployed to staging)
 - PR #23 merged as `d76ae7058772a00bcd65941496a72398ba9ea2f9`.
 - PR quality run #48259363116 passed; main quality run #48259457992 passed; Pages deployment #48259457988 succeeded.
-- Migration `0003_daily_token_budgets.sql` applied to staging D1; `ai_budget_windows` verified.
-- Staging Worker deployment ID `073eb41d32fa43a6bb3e0a5ec23d1310` includes D1 binding and staging-only budget variables.
+- Migration `0003_daily_token_budgets.sql` applied to staging D1; `ai_budget_windows` verified; a real D1 reserve/settle probe passed and probe rows were deleted.
+- Staging Worker deployment ID `73132e67e7bd4f54a2d8005e7c33cc49` includes D1 binding and five verified staging-only budget variables.
 - Per-visitor public 30k/day and per-account private 150k/day; shared ceilings 250k public and 1m private/day. Reservations are made before provider calls, then settled or released. UTC reset.
 - Authenticated `/v1/usage` now includes daily account budget values when enforcement is enabled.
 - Token ceilings are not exact currency spend caps. Reservations may remain held until UTC midnight if a Worker is terminated before settlement.
