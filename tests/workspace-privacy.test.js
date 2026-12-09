@@ -157,11 +157,11 @@ test('embedded workspace bridge providers preserve private-data boundaries', () 
   const continuum = fs.readFileSync(new URL('../continuum/src/app.js', import.meta.url), 'utf8');
 
   const provider = (source, label) => {
-    const start = source.indexOf('registerWorkspaceContextProvider(() => (');
+    const start = source.indexOf('registerWorkspaceContextProvider(() =>');
     assert.notEqual(start, -1, label + ' must register its context provider');
-    const end = source.indexOf('}));', start);
-    assert.notEqual(end, -1, label + ' provider must be a closed block');
-    return source.slice(start, end);
+    const closes = [source.indexOf('}));', start), source.indexOf('});', start)].filter(index => index >= 0);
+    assert.ok(closes.length, label + ' provider must be a closed block');
+    return source.slice(start, Math.min(...closes));
   };
 
   const founderContext = provider(princeOS, 'PRINCE OS');
