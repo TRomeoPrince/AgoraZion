@@ -156,7 +156,7 @@ test("preflight rejects unapproved origins", async () => {
 
 test("private usage telemetry persists hashed identity and token counters only", async () => {
  const inserts=[];
- const db={prepare(sql){return{bind(...args){return{async run(){inserts.push({sql,args});return{success:true}}}}}}};
+ const db={prepare(sql){return{bind(...args){return{async first(){if(sql.includes("rate_limit_windows"))return{request_count:1};return null},async run(){if(sql.includes("usage_events"))inserts.push({sql,args});return{success:true}}}}}}};
  globalThis.fetch=async(url)=>String(url).includes("/api/auth/me")?response({user:{id:"private-user-42"}}):response({model:"openai/gpt-oss-20b",choices:[{message:{content:"A useful answer."}}],usage:{prompt_tokens:11,completion_tokens:7,total_tokens:18}});
  const req=new Request("https://echo.test/v1/chat",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+"c".repeat(48)},body:JSON.stringify({messages:[{role:"user",content:"Hello"}]})});
  const res=await worker.fetch(req,{...env,USAGE_DB:db}),body=await res.json();
@@ -167,7 +167,8 @@ test("private usage telemetry persists hashed identity and token counters only",
 test("usage telemetry failure does not break a successful chat response", async () => {
  globalThis.fetch=async()=>response({model:"openai/gpt-oss-20b",choices:[{message:{content:"Public answer."}}],usage:{prompt_tokens:3,completion_tokens:2,total_tokens:5}});
  const req=new Request("https://echo.test/v1/public/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:"Hello public"}]})});
- const res=await worker.fetch(req,{...env,USAGE_DB:{prepare(){throw new Error("db unavailable")}}}),body=await res.json();
+ const db={prepare(sql){if(sql.includes("rate_limit_windows"))return{bind(){return{async first(){return{request_count:1}},async run(){return{success:true}}}}};if(sql.startsWith("DELETE FROM rate_limit_windows"))return{bind(){return{async run(){return{success:true}}}}};throw new Error("db unavailable")}};
+ const res=await worker.fetch(req,{...env,USAGE_DB:db}),body=await res.json();
  assert.equal(res.status,200);assert.equal(body.usage_persisted,false);
 });
 
@@ -179,4 +180,31 @@ test("private usage endpoint returns authenticated account's 30-day aggregates",
  const res=await worker.fetch(req,{...env,USAGE_DB:db}),body=await res.json();
  assert.equal(res.status,200);assert.deepEqual(body.usage,{period_days:30,requests:4,prompt_tokens:20,completion_tokens:10,total_tokens:30});
  assert.equal(bound[0].length,64);assert.notEqual(bound[0],"private-user-42");
+});
+
+
+test("public rate limit is enforced atomically by D1 across worker instances", async () => {
+ let providerCalled=false,storedHash,storedTier;
+ const db={prepare(sql){assert.match(sql,/INSERT INTO rate_limit_windows/);return{bind(...args){storedHash=args[0];storedTier=args[1];return{async first(){return{request_count:7}}}}}}};
+ globalThis.fetch=async()=>{providerCalled=true;return response({});};
+ const req=new Request("https://echo.test/v1/public/chat",{method:"POST",headers:{"Content-Type":"application/json","CF-Connecting-IP":"203.0.113.9"},body:JSON.stringify({messages:[{role:"user",content:"Hello"}]})});
+ const res=await worker.fetch(req,{...env,USAGE_DB:db}),body=await res.json();
+ assert.equal(res.status,429);assert.equal(body.error.includes("limit"),true);assert.equal(providerCalled,false);
+ assert.equal(storedTier,"public");assert.equal(storedHash.length,64);assert.notEqual(storedHash,"203.0.113.9");
+});
+
+test("private requests are rate limited only after Connect identity validation", async () => {
+ let providerCalled=false,storedTier;
+ const db={prepare(sql){assert.match(sql,/INSERT INTO rate_limit_windows/);return{bind(...args){storedTier=args[1];return{async first(){return{request_count:31}}}}}}};
+ globalThis.fetch=async(url)=>{if(String(url).includes("/api/auth/me"))return response({user:{id:"limited-user"}});providerCalled=true;return response({});};
+ const req=new Request("https://echo.test/v1/chat",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+"e".repeat(48)},body:JSON.stringify({messages:[{role:"user",content:"Hello"}]})});
+ const res=await worker.fetch(req,{...env,USAGE_DB:db});
+ assert.equal(res.status,429);assert.equal(storedTier,"private");assert.equal(providerCalled,false);
+});
+
+test("D1 rate-limit failures fail closed instead of bypassing request protection", async () => {
+ globalThis.fetch=async()=>{throw new Error("provider must not be called")};
+ const req=new Request("https://echo.test/v1/public/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:"Hello"}]})});
+ const res=await worker.fetch(req,{...env,USAGE_DB:{prepare(){throw new Error("D1 unavailable")}}});
+ assert.equal(res.status,503);
 });
