@@ -43,7 +43,7 @@ function validateEntries(entries) {
   const continuum = entries['continuum.workspace.v1'];
   if (continuum !== null) importContinuumArchive(continuum);
   const selected = entries['continuum.selected.v1'];
-  if (selected !== null && (selected.length > 200 || /[\\u0000-\\u001f]/.test(selected))) throw new Error('CONTINUUM selected-project value is invalid.');
+  if (selected !== null && selected.length > 200) throw new Error('CONTINUUM selected-project value is invalid.');
   const continuumTheme = entries['continuum.theme.v1'];
   if (continuumTheme !== null && !['light', 'dark'].includes(continuumTheme)) throw new Error('CONTINUUM theme value is invalid.');
 
