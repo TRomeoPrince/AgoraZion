@@ -709,6 +709,8 @@ async function githubSync(){
  }catch(err){render();toast(err.name==='AbortError'?'GitHub took too long to respond. Try again when online.':err.message||'GitHub is unavailable right now.','error');}
 }
 function handleClick(event){
+  const workspaceStat=event.target.closest('[data-activity-workspace]');
+  if(workspaceStat){activityWorkspaceFilter=workspaceStat.dataset.activityWorkspace;render();return;}
  const target=event.target.closest('[data-action]');if(!target)return;
  const a=target.dataset.action,id=target.dataset.id;
  if(['connect-github','install-github-app','refresh-github','logout-github'].includes(a)){handleConnectAction(a,toast,main).catch(error=>toast(error.message||'Echo Connect could not complete that action.','error'));return;}
@@ -777,6 +779,8 @@ function handleClick(event){
  }
 }
 function handleChange(event){
+  if(event.target.id==='activity-workspace-filter'){activityWorkspaceFilter=event.target.value;render();return;}
+  if(event.target.id==='activity-range-filter'){activityRangeFilter=event.target.value;render();return;}
  if(event.target.matches('[data-privacy-workspace][data-privacy-capability]')){updateWorkspacePermission(event.target.dataset.privacyWorkspace,event.target.dataset.privacyCapability,event.target.checked);return;}
  if(event.target.id==='motion-toggle'){state.profile.reducedMotion=event.target.checked;save();render();}
  if(event.target.id==='import-input'){importBackup(event.target.files?.[0]);event.target.value='';}
