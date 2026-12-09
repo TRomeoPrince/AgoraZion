@@ -391,3 +391,26 @@ window.addEventListener('agora:appearance', event => {
   document.body.classList.add('agora-embedded');
   render();
 });
+
+
+window.addEventListener('message', function (event) {
+  if (event.origin !== location.origin || event.source !== window.parent) return;
+  if (event.data?.type !== 'agora:open-record' || event.data.version !== 1 || typeof event.data.key !== 'string') return;
+  const key = event.data.key;
+  const parts = key.match(/^(project|task|note):([a-zA-Z0-9_-]{1,100})$/);
+  if (!parts) return;
+  const [, kind, id] = parts;
+  if (kind === 'project' && data.projects.some(item => item.id === id)) {
+    go('projects');
+    const item = root.querySelector('[data-project-id="' + id + '"]');
+    item?.scrollIntoView({ behavior: 'auto', block: 'center' });
+  } else if (kind === 'task' && data.tasks.some(item => item.id === id)) {
+    go('missions');
+    const item = root.querySelector('[data-task-id="' + id + '"]');
+    item?.scrollIntoView({ behavior: 'auto', block: 'center' });
+  } else if (kind === 'note' && data.notes.some(item => item.id === id)) {
+    go('vault');
+    const item = root.querySelector('[data-note-id="' + id + '"]');
+    item?.scrollIntoView({ behavior: 'auto', block: 'center' });
+  }
+});
