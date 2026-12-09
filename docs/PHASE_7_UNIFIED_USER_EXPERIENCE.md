@@ -26,7 +26,7 @@ Make Agora Zion and its embedded workspaces feel like one coherent application w
 - Standardized header hierarchy, description, load status, reload action, standalone link, and source link.
 - Removed per-frame inline sizing and centralized responsive frame dimensions in the shared stylesheet.
 - Kept iframe data-module identity and the CONTINUUM engineering-frame ID so same-origin bridge and privacy permission routing remain intact.
-- Added truthful document-load feedback and a retry control. The status reports document load only; it does not claim that a workspace's internal service or data has completed initialization.
+- Added handshake-aware loading, ready and timeout/error states with a working retry control. A frame is only marked ready after its own same-origin workspace bridge sends the readiness message; an iframe document load alone is not treated as application readiness.
 
 ### Responsive and theme behavior
 - Improved mobile bottom navigation as a horizontally scrollable, snap-aligned strip with safe-area padding. All registered destinations remain reachable without compressing twelve items into one screen.

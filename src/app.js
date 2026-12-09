@@ -283,8 +283,26 @@ function setupEmbeddedWorkspaceFrames() {
       if (shell) shell.dataset.frameState = state;
       if (status) status.lastChild ? status.lastChild.textContent = message : status.textContent = message;
     };
-    frame.addEventListener('load', () => setState('ready', 'Workspace page loaded'));
-    frame.addEventListener('error', () => setState('error', 'Could not load this workspace. Try Reload.'));
+    const armHandshakeTimeout = () => {
+      if (frame.dataset.handshakeTimer) clearTimeout(Number(frame.dataset.handshakeTimer));
+      const timer = setTimeout(() => {
+        if (frame.dataset.workspaceReady !== 'true') {
+          setState('error', 'Workspace did not respond. Try Reload or open standalone.');
+        }
+      }, 12000);
+      frame.dataset.handshakeTimer = String(timer);
+    };
+    if (frame.dataset.workspaceReady === 'true') setState('ready', 'Workspace ready');
+    else armHandshakeTimeout();
+    frame.addEventListener('load', () => {
+      if (frame.dataset.workspaceReady === 'true') {
+        setState('ready', 'Workspace ready');
+        return;
+      }
+      setState('loading', 'Page loaded; connecting to workspace…');
+      armHandshakeTimeout();
+    });
+    frame.addEventListener('error', () => setState('error', 'Could not load this workspace. Try Reload or open standalone.'));
   });
 }
 
@@ -762,6 +780,26 @@ function handleClick(event){
  const a=target.dataset.action,id=target.dataset.id;
  if(['connect-github','install-github-app','refresh-github','logout-github'].includes(a)){handleConnectAction(a,toast,main).catch(error=>toast(error.message||'Echo Connect could not complete that action.','error'));return;}
  if(a==='retry-prince-ai'){retryPrinceAI();return;}
+ if(a==='reload-workspace'){
+   const shell=target.closest('[data-workspace-shell]');
+   const frame=shell?.querySelector('iframe[data-workspace-frame]');
+   const status=shell?.querySelector('[data-frame-status]');
+   if(frame){
+     if(frame.dataset.handshakeTimer){clearTimeout(Number(frame.dataset.handshakeTimer));delete frame.dataset.handshakeTimer;}
+     frame.dataset.workspaceReady='false';
+     if(shell)shell.dataset.frameState='loading';
+     if(status)status.lastChild ? status.lastChild.textContent='Opening workspace…' : status.textContent='Opening workspace…';
+     frame.src=frame.src;
+     const timer=setTimeout(()=>{
+       if(frame.dataset.workspaceReady!=='true'){
+         if(shell)shell.dataset.frameState='error';
+         if(status)status.lastChild ? status.lastChild.textContent='Workspace did not respond. Try Reload or open standalone.' : status.textContent='Workspace did not respond. Try Reload or open standalone.';
+       }
+     },12000);
+     frame.dataset.handshakeTimer=String(timer);
+   }
+   return;
+ }
  if(a==='set-theme'){
    const next=target.dataset.theme;
    if(isTheme(next)){
@@ -868,6 +906,11 @@ function init(){
   }
   if(event.data?.type==='agora:workspace-ready'){
    frame.dataset.workspaceReady='true';
+   if(frame.dataset.handshakeTimer){clearTimeout(Number(frame.dataset.handshakeTimer));delete frame.dataset.handshakeTimer;}
+   const shell=frame.closest('[data-workspace-shell]');
+   const frameStatus=shell?.querySelector('[data-frame-status]');
+   if(shell)shell.dataset.frameState='ready';
+   if(frameStatus?.lastChild)frameStatus.lastChild.textContent='Workspace ready';
    frame.contentWindow?.postMessage({
     type:'agora:theme',
     theme:state.profile.theme,

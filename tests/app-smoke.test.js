@@ -377,3 +377,17 @@ test('all four embedded workspaces receive the active theme through their preser
   nav('settings');
   click('set-theme', null, { theme: 'light' });
 });
+
+
+test('embedded workspace readiness waits for its same-origin bridge and offers a working reload action', () => {
+  const source = readFileSync(new URL('../src/app.js', import.meta.url), 'utf8');
+  assert.match(source, /armHandshakeTimeout/);
+  assert.match(source, /Page loaded; connecting to workspace/);
+  assert.match(source, /Workspace did not respond\. Try Reload or open standalone/);
+  assert.match(source, /event\.data\?\.type==='agora:workspace-ready'/);
+  assert.match(source, /event\.origin!==location\.origin/);
+  assert.match(source, /frameStatus\.lastChild\.textContent='Workspace ready'/);
+  assert.match(source, /if\(a==='reload-workspace'\)/);
+  assert.match(source, /frame\.src=frame\.src/);
+  assert.match(source, /data-action=\"reload-workspace\"/);
+});
