@@ -47,7 +47,7 @@ async function privateChat(req, env) {
         id, content: result.content, model: result.model,
         routed_model: primary.model, fallback_used: true,
         usage, usage_persisted:usagePersisted, user_id: uid
-      });
+      }, 200, rate.headers);
     } catch {
       throw new HttpError(503, "Both Groq model routes are temporarily unavailable.");
     }
