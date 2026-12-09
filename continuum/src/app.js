@@ -11,7 +11,7 @@ import { applyEchoTheme, isEchoTheme } from "./theme.js";
 const state = loadWorkspace();
 registerWorkspaceContextProvider(() => ({
   searchEntries: state.projects.flatMap(project => [
-    { key: 'project:' + project.id, title: project.name, subtitle: project.fullName || project.description || 'CONTINUUM project', kind: 'repository' },
+    { key: 'project:' + project.id, title: project.name, subtitle: project.fullName || project.description || 'CONTINUUM project', keywords: [project.description, project.notes?.vision, project.notes?.decisions, project.notes?.next, project.notes?.risks].filter(Boolean).join(' '), kind: 'repository' },
     ...(project.capsules || []).map(capsule => ({ key: 'capsule:' + project.id + ':' + capsule.id, title: capsule.title, subtitle: 'Time capsule · ' + project.name, kind: 'document' }))
   ]),
   aiContext: state.projects.map(project => [
