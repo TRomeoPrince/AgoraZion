@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7f5">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src https://api.github.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="description" content="Explore GitHub branches, pull requests, issues and compare revisions with CONTINUUM Project Intelligence.">
+  <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./src/styles.css">
+  <link rel="stylesheet" href="./src/intelligence.css">
+  <title>Project Intelligence · CONTINUUM</title>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <a class="brand" href="./index.html#overview" aria-label="CONTINUUM overview">
+        <span class="brand-mark" aria-hidden="true">∞</span>
+        <span class="brand-name">CONTINUUM <small>PROJECT MEMORY</small></span>
+      </a>
+      <div class="nav-caption">WORKSPACE</div>
+      <nav class="main-nav">
+        <a class="nav-link" href="./index.html#overview"><span class="nav-icon">⌂</span> Overview</a>
+        <a class="nav-link" href="./index.html#projects"><span class="nav-icon">▦</span> Projects</a>
+        <a class="nav-link" href="./index.html#timeline"><span class="nav-icon">◷</span> Timeline</a>
+        <a class="nav-link" href="./index.html#architecture"><span class="nav-icon">⌘</span> Architecture</a>
+        <a class="nav-link active" href="./intelligence.html" aria-current="page"><span class="nav-icon">✳</span> Intelligence</a>
+      </nav>
+      <div class="nav-caption nav-caption-second">PRESERVE</div>
+      <nav class="main-nav">
+        <a class="nav-link" href="./index.html#vault"><span class="nav-icon">◇</span> Time capsule</a>
+        <a class="nav-link" href="./index.html#handover"><span class="nav-icon">⇄</span> AI handover</a>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="privacy-panel"><span class="privacy-indicator"></span><div><strong>Local-first by design</strong><span>Public GitHub data only.</span></div></div>
+        <div class="sidebar-footer"><span>EST. 2026</span><span>V 1.2</span></div>
+      </div>
+    </aside>
+    <button class="sidebar-backdrop" id="intelSidebarBackdrop" aria-label="Close navigation" type="button"></button>
+    <div class="main-shell">
+      <header class="topbar">
+        <div class="topbar-left"><button type="button" class="icon-button menu-button" id="intelMenuButton" aria-label="Open navigation">☰</button><a class="crumb-root" href="./index.html">CONTINUUM</a><span class="crumb-divider">/</span><span class="crumb-current">Project Intelligence</span></div>
+        <div class="topbar-right"><span class="topbar-date" id="todayLabel"></span><button class="icon-button" id="themeButton" type="button" aria-label="Toggle appearance">◐</button></div>
+      </header>
+      <main class="content intelligence-content">
+        <div class="page-head"><div><span class="eyebrow">EVIDENCE, NOT ASSUMPTIONS</span><h1>See the moving parts.</h1><p>Explore branches, review activity and compare revisions using public GitHub data.</p></div></div>
+        <section class="intel-connect panel">
+          <div><span class="micro-label">CONNECT A PUBLIC REPOSITORY</span><h2>Which project should we inspect?</h2><p>No token or account connection. Repository data is fetched directly from GitHub and is not stored by CONTINUUM.</p></div>
+          <form id="repoForm" class="intel-repo-form"><label class="sr-only" for="repoInput">GitHub repository</label><input id="repoInput" type="text" value="TRomeoPrince/CONTINUUM" placeholder="owner/repository" maxlength="220" required><button class="btn btn-primary" type="submit">Inspect project →</button></form>
+        </section>
+        <div id="intelStatus" class="intel-status" role="status" aria-live="polite">Enter a public repository and select Inspect project.</div>
+        <section id="intelResults" hidden>
+          <div class="intel-repo-heading"><div><span class="micro-label">REPOSITORY</span><h2 id="repoTitle"></h2><p id="repoMeta"></p></div><a id="repoLink" class="btn btn-outline" target="_blank" rel="noopener noreferrer">Open on GitHub ↗</a></div>
+          <div class="intel-grid">
+            <section class="panel intel-panel"><div class="panel-top"><div><span class="micro-label">BRANCH DISCOVERY</span><h2>Branches</h2></div><span class="panel-icon">⑂</span></div><p class="panel-description">Up to 100 branches returned by GitHub, including the default branch.</p><div id="branchList" class="intel-list"></div></section>
+            <section class="panel intel-panel"><div class="panel-top"><div><span class="micro-label">COLLABORATION</span><h2>Open pull requests</h2></div><span class="panel-icon">⇄</span></div><p class="panel-description">Recent open review work, linked to its source discussion.</p><div id="prList" class="intel-list"></div></section>
+            <section class="panel intel-panel"><div class="panel-top"><div><span class="micro-label">PROJECT DISCUSSION</span><h2>Open issues</h2></div><span class="panel-icon">◎</span></div><p class="panel-description">Issues only; pull requests are excluded from this list.</p><div id="issueList" class="intel-list"></div></section>
+            <section class="panel intel-panel compare-panel"><div class="panel-top"><div><span class="micro-label">REVISION ANALYSIS</span><h2>Compare two refs</h2></div><span class="panel-icon">⇄</span></div><p class="panel-description">Compare branch names, tags or commit SHAs. GitHub supplies the authoritative diff summary.</p>
+              <form id="compareForm" class="compare-form"><label>Base ref<input id="baseRef" type="text" placeholder="main" required></label><label>Compare against<input id="headRef" type="text" placeholder="feature-branch or SHA" required></label><button class="btn btn-primary" type="submit">Compare revisions →</button></form>
+              <div id="compareResult" class="compare-result" aria-live="polite"></div>
+            </section>
+          </div>
+          <p class="intel-footnote">Evidence boundary: this page reports the public GitHub API response at the time of inspection. It does not infer deployment status, code correctness, merge readiness or private repository activity. Large comparisons may be truncated by GitHub.</p>
+        </section>
+      </main>
+      <footer class="global-footer"><span>CONTINUUM / PROJECT INTELLIGENCE</span><span>The tools may change. The work remains.</span></footer>
+    </div>
+  </div>
+  <script type="module" src="./src/intelligence.js"></script>
+</body>
+</html>
