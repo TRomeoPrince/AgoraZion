@@ -1,4 +1,4 @@
-import { registerWorkspaceContextProvider } from '../src/workspace-bridge.js';
+import { registerWorkspaceContextProvider, refreshWorkspaceContext } from '../src/workspace-bridge.js';
 import { isTheme } from '../src/themes.js';
 import { addDays, CATEGORIES, dailySpark, daysUntil, escapeHtml, exportBackup, filterRecords, isUnlocked, localDate, makeRecord, mergeImport, normalizeRecord, SPARKS, stats } from './src/core.mjs';
 
@@ -62,7 +62,7 @@ function loadRecords() {
 }
 
 function persist() {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); return true; }
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(records)); refreshWorkspaceContext(); return true; }
   catch { notify('Storage is unavailable. Export a backup to keep your changes.'); return false; }
 }
 
