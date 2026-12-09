@@ -102,7 +102,7 @@ test('workspace context shares only authored memories and uses real line breaks'
   assert.equal(context.searchEntries.length, 2);
   assert.equal(context.searchEntries[0].title, 'A kind afternoon');
   assert.match(context.aiContext, /A kind afternoon/);
-  assert.ok(context.aiContext.includes('\\n'), 'AI context entries should be separated by actual newline characters');
+  assert.ok(context.aiContext.includes('\n'), 'AI context entries should be separated by actual newline characters');
   assert.doesNotMatch(context.aiContext, /\\\\n/);
   assert.doesNotMatch(JSON.stringify(context), /private gift letter|Private recipient|Private sender|Starter prompt/);
 });
