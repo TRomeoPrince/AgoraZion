@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-09  
 **Main branch:** `main`  
-**Latest merged phase:** 4.5 — ECHO AI rate-limit response feedback
+**Latest merged phase:** 4.6 — ECHO AI daily token budgets
 
 ## Completed
 - PR #18: Phase 4.2 model routing and gateway policy.
@@ -18,6 +18,15 @@
 - PR #22 quality run #48257676048 passed syntax checks, unit tests, source validation and service-worker cache guard.
 - Main quality run #48257739228 passed; GitHub Pages deployment #48257739294 succeeded.
 - Staging Worker updated with Phase 4.5 code; deployment ID `f6c4860b452f4430aa79cd459a84764a`.
+
+## Phase 4.6 — daily token budgets (merged and deployed to staging)
+- PR #23 merged as `d76ae7058772a00bcd65941496a72398ba9ea2f9`.
+- PR quality run #48259363116 passed; main quality run #48259457992 passed; Pages deployment #48259457988 succeeded.
+- Migration `0003_daily_token_budgets.sql` applied to staging D1; `ai_budget_windows` verified.
+- Staging Worker deployment ID `073eb41d32fa43a6bb3e0a5ec23d1310` includes D1 binding and staging-only budget variables.
+- Per-visitor public 30k/day and per-account private 150k/day; shared ceilings 250k public and 1m private/day. Reservations are made before provider calls, then settled or released. UTC reset.
+- Authenticated `/v1/usage` now includes daily account budget values when enforcement is enabled.
+- Token ceilings are not exact currency spend caps. Reservations may remain held until UTC midnight if a Worker is terminated before settlement.
 
 ## Phase 4.4 behavior
 - Public: 6 requests per visitor/IP per fixed minute.
@@ -46,10 +55,10 @@
 - Branch: `phase-4-6-daily-token-budgets`; awaiting CI, merge and staging migration/deployment.
 
 ## Remaining blockers
-- Staging secret `GROQ_API_KEY` remains absent. Live inference tests cannot run.
+- Staging secret listing currently returns no secrets, including `GROQ_API_KEY`. Live inference tests cannot run.
 - Production Worker and production secret remain unchanged.
 - Staging health endpoint could not be independently reached with the available probe; live inference routes remain untested.
-- No token-cost or monetary budget caps yet.
+- Token ceilings are active in staging, but exact currency-based spend caps are not implemented.
 
 ## Next actions
 1. Add `GROQ_API_KEY` securely to staging Worker through Cloudflare Dashboard.
