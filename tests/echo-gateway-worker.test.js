@@ -317,5 +317,23 @@ test("admin access endpoint returns only the signed-in user's own allowlist stat
   const res=await worker.fetch(req,{...env,ADMIN_USER_IDS:"admin-user"});
   const body=await res.json();
   assert.equal(res.status,200);
-  assert.deepEqual(body.access,{is_admin:true,configuration_required:false,user_id:"admin-user"});
+  assert.deepEqual(body.access,{is_admin:true,configuration_required:false,user_id:"admin-user",readiness:{inference_configured:Boolean(env.GROQ_API_KEY),usage_storage_configured:false,budget_enforcement_enabled:false,admin_allowlist_configured:true}});
+});
+
+
+test("admin access readiness reports configuration booleans without exposing secrets", async () => {
+  globalThis.fetch=async(url)=>String(url).includes("/api/auth/me")?response({user:{id:"ordinary-user"}}):response({});
+  const req=new Request("https://echo.test/v1/admin/access",{headers:{Authorization:"Bearer "+"d".repeat(48)}});
+  const res=await worker.fetch(req,{...env,GROQ_API_KEY:"test-secret-value",USAGE_DB:{},BUDGET_ENFORCEMENT:"true",ADMIN_USER_IDS:"admin-user"});
+  const body=await res.json();
+  assert.equal(res.status,200);
+  assert.deepEqual(body.access.readiness,{
+    inference_configured:true,
+    usage_storage_configured:true,
+    budget_enforcement_enabled:true,
+    admin_allowlist_configured:true
+  });
+  assert.equal(JSON.stringify(body).includes("test-secret-value"),false);
+  assert.equal(body.access.user_id,"ordinary-user");
+  assert.equal(body.access.is_admin,false);
 });
