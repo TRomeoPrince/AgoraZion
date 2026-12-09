@@ -1,3 +1,4 @@
+import { registerWorkspaceContextProvider, refreshWorkspaceContext } from '../src/workspace-bridge.js';
 import {
   STORE_KEY, MAX_MEMORIES, CATEGORY_LABELS, CATEGORIES,
   freshArchive, normalizeArchive, newMemory, starPosition, escapeHtml, cleanText, selectNext
@@ -41,6 +42,7 @@ function announce(message) {
 function persist(successMessage = "") {
   try {
     localStorage.setItem(STORE_KEY, JSON.stringify(archive));
+    refreshWorkspaceContext();
     if (successMessage) announce(successMessage);
     return true;
   } catch {
