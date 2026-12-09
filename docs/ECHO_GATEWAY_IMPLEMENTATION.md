@@ -45,7 +45,7 @@ Add rate-limit response feedback: successful chat responses include RateLimit-Li
 - PR #23 quality run #48259363116 passed syntax, unit tests, source validation and service-worker cache guard.
 - Main quality run #48259457992 and GitHub Pages deployment #48259457988 both succeeded.
 - Staging D1 migration `0003_daily_token_budgets.sql` applied; `ai_budget_windows` table verified.
-- Staging Worker deployed with Phase 4.6 code, D1 binding and budget vars; deployment ID `073eb41d32fa43a6bb3e0a5ec23d1310`.
+- Staging Worker deployed with Phase 4.6 code, D1 binding and five verified plain-text budget bindings; deployment ID `73132e67e7bd4f54a2d8005e7c33cc49`.
 - PR #22 quality run #48257676048 passed syntax, unit, source validation and service-worker cache checks.
 - Main quality run #48257739228 and GitHub Pages deploy #48257739294 both succeeded.
 - Staging Worker updated with Phase 4.5 code; deployment ID `f6c4860b452f4430aa79cd459a84764a`.
