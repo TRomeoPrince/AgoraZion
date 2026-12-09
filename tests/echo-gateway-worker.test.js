@@ -276,14 +276,25 @@ test("admin analytics require an authenticated allowlisted administrator", async
 test("admin analytics return aggregate trends, model routing, pseudonymous accounts and shared budgets", async () => {
   const queries=[];
   globalThis.fetch=async(url)=>String(url).includes("/api/auth/me")?response({user:{id:"admin-user"}}):response({});
-  const db={prepare(sql){return{bind(...args){queries.push({sql,args});return{async all(){
-    if(sql.includes("GROUP BY access_tier"))return{results:[{access_tier:"private",requests:4,prompt_tokens:120,completion_tokens:80,total_tokens:200,fallback_requests:1,actors:2}]};
-    if(sql.includes("date(created_at"))return{results:[{day:"2026-12-09",access_tier:"private",requests:4,total_tokens:200}]};
-    if(sql.includes("GROUP BY model"))return{results:[{model:"openai/gpt-oss-120b",routed_model:"openai/gpt-oss-120b",access_tier:"private",requests:4,total_tokens:200,fallback_requests:1}]};
-    if(sql.includes("substr(actor_hash"))return{results:[{account_ref:"abcdef012345",requests:4,total_tokens:200,fallback_requests:1}]};
-    if(sql.includes("ai_budget_windows"))return{results:[{access_tier:"public",reserved_tokens:10,used_tokens:40},{access_tier:"private",reserved_tokens:20,used_tokens:100}]};
-    throw new Error("Unexpected admin analytics SQL: "+sql);
-  }}}}};
+  const db={
+    prepare(sql){
+      return {
+        bind(...args){
+          queries.push({sql,args});
+          return {
+            all:async()=>{
+              if(sql.includes("GROUP BY access_tier"))return{results:[{access_tier:"private",requests:4,prompt_tokens:120,completion_tokens:80,total_tokens:200,fallback_requests:1,actors:2}]};
+              if(sql.includes("date(created_at"))return{results:[{day:"2026-12-09",access_tier:"private",requests:4,total_tokens:200}]};
+              if(sql.includes("GROUP BY model"))return{results:[{model:"openai/gpt-oss-120b",routed_model:"openai/gpt-oss-120b",access_tier:"private",requests:4,total_tokens:200,fallback_requests:1}]};
+              if(sql.includes("substr(actor_hash"))return{results:[{account_ref:"abcdef012345",requests:4,total_tokens:200,fallback_requests:1}]};
+              if(sql.includes("ai_budget_windows"))return{results:[{access_tier:"public",reserved_tokens:10,used_tokens:40},{access_tier:"private",reserved_tokens:20,used_tokens:100}]};
+              throw new Error("Unexpected admin analytics SQL: "+sql);
+            }
+          };
+        }
+      };
+    }
+  };
   const req=new Request("https://echo.test/v1/admin/usage?days=7",{headers:{Authorization:"Bearer "+"b".repeat(48)}});
   const res=await worker.fetch(req,{...env,USAGE_DB:db,ADMIN_USER_IDS:"other-admin,admin-user",GLOBAL_PUBLIC_DAILY_TOKEN_LIMIT:"250000",GLOBAL_PRIVATE_DAILY_TOKEN_LIMIT:"1000000"});
   const body=await res.json();
