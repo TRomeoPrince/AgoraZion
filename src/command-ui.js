@@ -21,7 +21,7 @@ export function resultMeta(entry) {
   return [kind, entry?.subtitle && entry.type !== 'workspace' ? entry.subtitle.replace(/^[A-Za-z ]+ · /, '') : ''].filter(Boolean).join(' · ');
 }
 
-export function initCommandPalette({ getState, getActivity = () => [], getExternal = () => [], go, invoke }) {
+export function initCommandPalette({ getState, getActivity = () => [], getExternal = () => [], go, invoke, openExternalRecord = () => {} }) {
   const dialog = document.querySelector('#command-palette');
   const input = document.querySelector('#palette-input');
   const list = document.querySelector('#palette-list');
@@ -41,7 +41,7 @@ export function initCommandPalette({ getState, getActivity = () => [], getExtern
       // Workspaces are already offered as "Open …" commands, so keep them out of record results.
       const records = search([...buildIndex(getState()).filter(r => r.type !== 'workspace'), ...getExternal()], q, 8).map(r => ({
         key: r.id, title: r.title, meta: resultMeta(r),
-        run: () => { go(r.route); if (r.open) requestAnimationFrame(() => invoke(r.open.action, { id: r.open.id })); }
+        run: () => { if (r.type === 'external') { go(r.route); requestAnimationFrame(() => openExternalRecord(r.route, r.id)); } else { go(r.route); if (r.open) requestAnimationFrame(() => invoke(r.open.action, { id: r.open.id })); } }
       }));
       if (cmds.length) sections.push(['Commands', cmds]);
       if (records.length) sections.push(['Results', records]);
