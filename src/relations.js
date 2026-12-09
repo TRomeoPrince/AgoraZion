@@ -24,7 +24,7 @@ export function normalizeConnections(raw) {
     if (!Number.isFinite(Date.parse(item.createdAt))) continue;
     const createdAt = new Date(item.createdAt).toISOString();
     const url = cleanUrl(item.url);
-    if (!id || seen.has(id) || !title || !CONNECTION_SPACES[from] || !CONNECTION_SPACES[to] || from === to || (item.url && !url)) continue;
+    if (!id || seen.has(id) || !title || !Object.hasOwn(CONNECTION_SPACES, from) || !Object.hasOwn(CONNECTION_SPACES, to) || from === to || (item.url && !url)) continue;
     seen.add(id);
     out.push({ id, title, from, to, url, createdAt });
     if (out.length >= CONNECTION_LIMIT) break;
