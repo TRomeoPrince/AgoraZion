@@ -62,6 +62,7 @@ export function sanitizeWorkspacePayload(route, payload, permissions) {
       searchEntries.push({
         key, title,
         subtitle: cleanText(item.subtitle, 140),
+        keywords: cleanText(item.keywords, 240),
         kind: ['note','memory','document','repository','task','other'].includes(item.kind) ? item.kind : 'other'
       });
     }
