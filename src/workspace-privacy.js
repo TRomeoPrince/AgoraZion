@@ -72,12 +72,16 @@ export function buildAIContext(contexts, permissions) {
   const sections = [];
   for (const { route, label } of SHAREABLE_WORKSPACES) {
     if (!settings[route].ai || remaining <= 0) continue;
-    const value = cleanText(contexts?.[route]?.aiContext, CONTEXT_LIMIT_PER_WORKSPACE).slice(0, remaining);
+    const heading = '## ' + label + '\n';
+    const available = Math.min(CONTEXT_LIMIT_PER_WORKSPACE, remaining - heading.length);
+    if (available <= 0) continue;
+    const value = cleanText(contexts?.[route]?.aiContext, CONTEXT_LIMIT_PER_WORKSPACE).slice(0, available);
     if (!value) continue;
-    sections.push('## ' + label + '\n' + value);
-    remaining -= value.length;
+    const section = heading + value;
+    sections.push(section);
+    remaining -= section.length + 2;
   }
-  return sections.join('\n\n');
+  return sections.join('\n\n').slice(0, CONTEXT_LIMIT_TOTAL);
 }
 export function workspaceRouteForFrame(frame) {
   if (!frame) return null;
