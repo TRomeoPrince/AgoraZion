@@ -1,14 +1,18 @@
 # Claude handover — Agora Zion / PROJECT ECHO
 
-**Current baseline:** Phase 4.4 merged and deployed to Cloudflare staging.  
-**Latest merge commit:** `ab4e28f484d3ad2cbfb665233d7da0bfacc3a1f8`.
+**Current baseline:** Phase 4.5 merged and deployed to Cloudflare staging.  
+**Latest merge commit:** `b810efafa021d18ea67a88a263fbaed48104359f`.
 
 ## Delivered
 - PR #18: Phase 4.2 model routing and request policy.
 - PR #19: Phase 4.3 D1 usage telemetry and authenticated rolling 30-day usage endpoint.
 - PR #20: Wrangler D1 binding isolated under `[env.staging]`.
 - PR #21: Phase 4.4 D1-backed atomic request limits.
+- PR #22: Phase 4.5 rate-limit headers and `Retry-After` feedback.
 - PR #21 CI run #48256987257 passed all checks.
+- PR #22 CI run #48257676048 passed all checks.
+- Main quality run #48257739228 and Pages deployment #48257739294 succeeded.
+- Staging Worker Phase 4.5 deployment ID: `f6c4860b452f4430aa79cd459a84764a`.
 - Migration `0002_rate_limit_windows.sql` applied to staging D1; table and atomic upsert/returning probe verified; probe row deleted.
 - Staging Worker `echo-ai-gateway-staging` deployed, deployment ID `be472eb3cca641b1a5df61287eebc441`.
 - Staging D1 ID: `7846a13a-0688-499e-8c5f-f068147236ea`.
@@ -28,8 +32,11 @@ Branch: `phase-4-5-rate-limit-feedback`.
 - This is client retry guidance only; it does not change quotas or add monetary spend controls.
 - Tests cover successful public metadata and D1-enforced 429 headers. Await CI, review, merge and staging deployment before treating this as delivered.
 
+## Phase 4.5 behavior
+Successful public/private chat responses include `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset`. A 429 response includes `Retry-After` and zero remaining quota. Existing thresholds are unchanged.
+
 ## Current blocker
-Cloudflare secret listing still returns no staging `GROQ_API_KEY`. Configure it in Cloudflare Dashboard → Workers & Pages → `echo-ai-gateway-staging` → Settings → Variables and Secrets. Never commit or paste the secret into chat.
+Cloudflare secret listing still returns no staging `GROQ_API_KEY`. The health URL could not be independently reached by the available probe, so staging runtime smoke tests are still outstanding. Configure it in Cloudflare Dashboard → Workers & Pages → `echo-ai-gateway-staging` → Settings → Variables and Secrets. Never commit or paste the secret into chat.
 
 ## Next exact actions
 1. Add staging Groq secret.
