@@ -1,4 +1,4 @@
-import '../../src/workspace-bridge.js';
+import { registerWorkspaceContextProvider, refreshWorkspaceContext } from '../../src/workspace-bridge.js';
 import {
   parseRepository, projectId, dateOf, relativeDate, compactNumber,
   analyzeProject, languageBreakdown, activityDays, folderOverview,
@@ -9,6 +9,21 @@ import { loadWorkspace, saveWorkspace } from "./storage.js";
 import { applyEchoTheme, isEchoTheme } from "./theme.js";
 
 const state = loadWorkspace();
+registerWorkspaceContextProvider(() => ({
+  searchEntries: state.projects.flatMap(project => [
+    { key: 'project:' + project.id, title: project.name, subtitle: project.fullName || project.description || 'CONTINUUM project', kind: 'repository' },
+    ...(project.capsules || []).map(capsule => ({ key: 'capsule:' + project.id + ':' + capsule.id, title: capsule.title, subtitle: 'Time capsule · ' + project.name, kind: 'document' }))
+  ]),
+  aiContext: state.projects.map(project => [
+    'Project: ' + (project.name || project.fullName || 'Untitled'),
+    'Repository: ' + (project.fullName || 'Not linked'),
+    'Description: ' + (project.description || ''),
+    'Vision: ' + (project.notes?.vision || ''),
+    'Decisions: ' + (project.notes?.decisions || ''),
+    'Next: ' + (project.notes?.next || ''),
+    'Risks: ' + (project.notes?.risks || '')
+  ].join('\n')).join('\n\n').slice(0, 6000)
+}));
 const embedParams = new URLSearchParams(location.search);
 const initialEmbeddedTheme = embedParams.get("theme");
 if (embedParams.has("embed") && isEchoTheme(initialEmbeddedTheme)) window.__agoraTheme = initialEmbeddedTheme;
@@ -57,6 +72,7 @@ function notify(message, kind = "success") {
 }
 function persist() {
   const saved = saveWorkspace(state);
+  refreshWorkspaceContext();
   if (!saved) notify("Browser storage is unavailable or full. Export a backup to keep your changes.", "error");
   return saved;
 }
