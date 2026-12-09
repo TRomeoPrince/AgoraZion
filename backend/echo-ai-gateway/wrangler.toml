@@ -2,5 +2,11 @@ name = "echo-ai-gateway"
 main = "worker.js"
 compatibility_date = "2026-12-08"
 
+[[d1_databases]]
+binding = "USAGE_DB"
+database_name = "echo-ai-usage-staging"
+database_id = "7846a13a-0688-499e-8c5f-f068147236ea"
+migrations_dir = "migrations"
+
 # Set GROQ_API_KEY as a Cloudflare Worker secret.
 # Do not commit credentials or local .dev.vars files.

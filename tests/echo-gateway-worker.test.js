@@ -152,3 +152,31 @@ test("preflight rejects unapproved origins", async () => {
   }), env);
   assert.equal(res.status, 403);
 });
+
+
+test("private usage telemetry persists hashed identity and token counters only", async () => {
+ const inserts=[];
+ const db={prepare(sql){return{bind(...args){return{async run(){inserts.push({sql,args});return{success:true}}}}}}};
+ globalThis.fetch=async(url)=>String(url).includes("/api/auth/me")?response({user:{id:"private-user-42"}}):response({model:"openai/gpt-oss-20b",choices:[{message:{content:"A useful answer."}}],usage:{prompt_tokens:11,completion_tokens:7,total_tokens:18}});
+ const req=new Request("https://echo.test/v1/chat",{method:"POST",headers:{"Content-Type":"application/json",Authorization:"Bearer "+"c".repeat(48)},body:JSON.stringify({messages:[{role:"user",content:"Hello"}]})});
+ const res=await worker.fetch(req,{...env,USAGE_DB:db}),body=await res.json();
+ assert.equal(res.status,200);assert.equal(body.usage_persisted,true);assert.equal(inserts.length,1);
+ assert.equal(inserts[0].args[1].length,64);assert.equal(inserts[0].args.includes("private-user-42"),false);assert.equal(inserts[0].args.includes("Hello"),false);assert.equal(inserts[0].args[8],18);
+});
+
+test("usage telemetry failure does not break a successful chat response", async () => {
+ globalThis.fetch=async()=>response({model:"openai/gpt-oss-20b",choices:[{message:{content:"Public answer."}}],usage:{prompt_tokens:3,completion_tokens:2,total_tokens:5}});
+ const req=new Request("https://echo.test/v1/public/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:"Hello public"}]})});
+ const res=await worker.fetch(req,{...env,USAGE_DB:{prepare(){throw new Error("db unavailable")}}}),body=await res.json();
+ assert.equal(res.status,200);assert.equal(body.usage_persisted,false);
+});
+
+test("private usage endpoint returns authenticated account's 30-day aggregates", async () => {
+ let bound;
+ const db={prepare(sql){assert.match(sql,/WHERE actor_hash = \?/);return{bind(...args){bound=args;return{async first(){return{requests:4,prompt_tokens:20,completion_tokens:10,total_tokens:30}}}}}}};
+ globalThis.fetch=async()=>response({user:{id:"private-user-42"}});
+ const req=new Request("https://echo.test/v1/usage",{headers:{Authorization:"Bearer "+"d".repeat(48)}});
+ const res=await worker.fetch(req,{...env,USAGE_DB:db}),body=await res.json();
+ assert.equal(res.status,200);assert.deepEqual(body.usage,{period_days:30,requests:4,prompt_tokens:20,completion_tokens:10,total_tokens:30});
+ assert.equal(bound[0].length,64);assert.notEqual(bound[0],"private-user-42");
+});
