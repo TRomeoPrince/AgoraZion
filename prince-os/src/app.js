@@ -68,6 +68,21 @@ const ui = {
   commandOpen: false, commandQuery: ''
 };
 let toastTimer;
+let dialogReturnFocus = null;
+
+function restoreDialogFocus() {
+  const previous = dialogReturnFocus;
+  dialogReturnFocus = null;
+  if (!previous) return;
+  requestAnimationFrame(function () {
+    const target = Array.from(root.querySelectorAll('[data-action]')).find(function (element) {
+      return element.getAttribute('data-action') === previous.action &&
+        element.getAttribute('data-id') === previous.id;
+    });
+    if (target) target.focus();
+    else root.querySelector('#main-content')?.focus();
+  });
+}
 
 function currentView() {
   switch (ui.page) {
@@ -110,6 +125,7 @@ function persist(title, detail) {
   if (!stored) notice('Browser storage is blocked or full. Export your data now.', 'error');
   else if (title) notice(title);
   else render();
+  restoreDialogFocus();
 }
 function go(page) {
   if (!validPages.has(page)) page = 'overview';
@@ -120,11 +136,16 @@ function go(page) {
   render();
 }
 function openModal(type, id = '') {
+  const active = document.activeElement;
+  dialogReturnFocus = active && root.contains(active) ? {
+    action: active.getAttribute('data-action') || '',
+    id: active.getAttribute('data-id') || ''
+  } : null;
   ui.modal = { type, id };
   render();
   requestAnimationFrame(function () { root.querySelector('.modal input:not([type="hidden"]), .modal textarea, .modal select')?.focus(); });
 }
-function closeModal() { ui.modal = null; render(); }
+function closeModal() { ui.modal = null; render(); restoreDialogFocus(); }
 function confirmDelete(type, id) {
   const map = {
     'delete-project': { collection: 'projects', label: 'project' },
@@ -370,6 +391,24 @@ root.addEventListener('change', async function (event) {
   }
 });
 window.addEventListener('keydown', function (event) {
+  if (event.key === 'Tab' && (ui.modal || ui.commandOpen)) {
+    const dialog = root.querySelector('[role="dialog"][aria-modal="true"]');
+    if (dialog) {
+      const focusable = Array.from(dialog.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])'))
+        .filter(function (element) { return element.getClientRects().length > 0; });
+      if (focusable.length) {
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !dialog.contains(document.activeElement))) {
+          event.preventDefault(); last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !dialog.contains(document.activeElement))) {
+          event.preventDefault(); first.focus();
+        }
+      } else {
+        event.preventDefault(); dialog.focus();
+      }
+    }
+  }
   if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'k') {
     event.preventDefault(); ui.commandOpen = !ui.commandOpen; ui.commandQuery = ''; render();
     if (ui.commandOpen) requestAnimationFrame(function () { root.querySelector('#command-input')?.focus(); });
