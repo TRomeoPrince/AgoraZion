@@ -39,3 +39,38 @@ test('gateway errors preserve their HTTP status', async () => {
   mockSession(); globalThis.fetch = async () => new Response(JSON.stringify({ error: 'Session expired.' }), { status: 401 });
   await assert.rejects(echoAIChat([{ role: 'user', content: 'Hello' }]), error => error instanceof EchoAIError && error.status === 401 && error.message === 'Session expired.');
 });
+
+
+test('chat exposes server rate-limit feedback without changing the response content', async () => {
+  mockSession();
+  globalThis.fetch = async () => new Response(JSON.stringify({ content: 'Hello', model: 'openai/gpt-oss-20b' }), {
+    status: 200,
+    headers: { 'RateLimit-Limit': '30', 'RateLimit-Remaining': '27', 'RateLimit-Reset': '42' }
+  });
+  const result = await echoAIChat([{ role: 'user', content: 'Hello' }]);
+  assert.equal(result.content, 'Hello');
+  assert.deepEqual(result.rate_limit, { limit: 30, remaining: 27, resetSeconds: 42 });
+});
+
+test('rate-limited responses expose Retry-After feedback to the interface', async () => {
+  mockSession();
+  globalThis.fetch = async () => new Response(JSON.stringify({ error: 'ECHO AI request limit reached.' }), {
+    status: 429,
+    headers: { 'Retry-After': '18', 'RateLimit-Limit': '30', 'RateLimit-Remaining': '0', 'RateLimit-Reset': '18' }
+  });
+  await assert.rejects(
+    echoAIChat([{ role: 'user', content: 'Hello' }]),
+    error => error instanceof EchoAIError
+      && error.status === 429
+      && error.retryAfterSeconds === 18
+      && error.rateLimit.remaining === 0
+  );
+});
+
+test('missing rate-limit headers remain optional for compatible gateways', async () => {
+  mockSession();
+  globalThis.fetch = async () => new Response(JSON.stringify({ content: 'Hello' }), { status: 200 });
+  const result = await echoAIChat([{ role: 'user', content: 'Hello' }]);
+  assert.equal(result.content, 'Hello');
+  assert.equal(result.rate_limit, undefined);
+});
