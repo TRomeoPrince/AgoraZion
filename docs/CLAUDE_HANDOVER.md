@@ -28,7 +28,7 @@ A CI failure revealed a pre-existing bug in `src/relations.js`: the control-char
 1. Inspect GitHub Actions after commit `222d3d48e1c23cf900f6c9a846e57c85921a79f1`; CI run #378 failed at syntax check due to one extra closing brace, now removed.
 2. Confirm CI runs on the latest PR head. If not, trigger it with a harmless documentation update.
 3. Latest CI run #381 passed syntax, all unit tests, and manifest/source validation; only the service-worker cache-version guard failed because `src/relations.js` changed. The cache has now been incremented from `echo-static-v60` to `echo-static-v61` in `sw.js`.
-4. Wait for a fresh CI run after the cache bump and confirm all checks pass.
+4. Confirmed GitHub Actions run #382 completed successfully after the cache bump. Syntax checks, all unit tests, manifest/source validation and cache-version guard passed.
 5. Compare `backend/echo-ai-gateway/worker.js` against the live Worker source before any upload.
 6. Implement persistent usage tracking and budget enforcement only after provisioning a real Cloudflare binding/database. Current production Worker has only `GROQ_API_KEY`; no usage DB/KV binding was found.
 7. Implement globally consistent rate limiting with an explicitly provisioned service.
