@@ -730,6 +730,7 @@ function init(){
   if(event.origin!==location.origin)return;
   const frame=frames.find(item=>item.contentWindow===event.source);
   if(!frame)return;
+  if(event.data?.type==='agora:workspace-context'){handleWorkspaceContextMessage(event,frame);return;}
   if(event.data?.type==='echo:lumen-resize'){
    const height=Number(event.data.height);
    if(Number.isFinite(height))frame.style.height=`${Math.min(8000,Math.max(900,Math.ceil(height)))}px`;
@@ -741,6 +742,7 @@ function init(){
     theme:state.profile.theme,
     tokens:echoThemeTokens(),
    },location.origin);
+   sendWorkspacePermissions(frame);
   }
  });
  theme();
