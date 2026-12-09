@@ -1,4 +1,5 @@
 import test from 'node:test';
+import { buildWorkspaceContext } from '../little-universe/core.mjs';
 import assert from 'node:assert/strict';
 import {
   SHAREABLE_WORKSPACES, defaultPrivacySettings, normalizePrivacySettings,
