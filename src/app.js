@@ -11,7 +11,7 @@ import { ROUTE_LABELS, isRoute, galaxyWorkspaces } from './registry.js';
 import { loadActivity, persistActivity, snapshotState, diffSnapshots, appendActivity, describeActivity, filterActivity, summarizeActivity } from './activity.js';
 import { CONNECTION_SPACES, createConnection, loadConnections, persistConnections } from './relations.js';
 import { sanitizeExternalEntries } from './search.js';
-import { loadPrivacySettings, savePrivacySettings, setPrivacyPermission, sanitizeWorkspacePayload, workspaceRouteForFrame, buildAIContext, SHAREABLE_WORKSPACES } from './workspace-privacy.js';
+import { loadPrivacySettings, savePrivacySettings, setPrivacyPermission, sanitizeWorkspacePayload, workspaceRouteForFrame, buildAIContext, buildWorkspaceIntelligenceContext, SHAREABLE_WORKSPACES } from './workspace-privacy.js';
 import { createUnifiedBackup, validateUnifiedBackup, restoreUnifiedBackup } from './workspace-backup.js';
 import { initCommandPalette } from './command-ui.js';
 import { initNotifications } from './notifications-ui.js';
@@ -787,7 +787,7 @@ function handleChange(event){
 }
 function handleInput(event) {if(event.target.id==='universe-search'){universeSearch=event.target.value;updateUniverseSearch();}if(event.target.id==='tool-search'){toolSearch=event.target.value;updateToolDirectory();}if(event.target.id==='connect-repo-search'){updateConnectRepoSearch(main,event.target.value);}}
 function init(){
- initEchoAI({ getWorkspaceAIContext: () => buildAIContext(workspaceContexts, privacySettings) });
+ initEchoAI({ getWorkspaceAIContext: () => buildWorkspaceIntelligenceContext(workspaceContexts, privacySettings, activityLog) });
  window.addEventListener('storage',event=>{
   if(event.key!==STORAGE_KEY || !event.newValue)return;
   try{
