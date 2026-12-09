@@ -1,0 +1,133 @@
+name: Import standalone projects
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: agora-zion-project-import
+  cancel-in-progress: false
+
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out Agora Zion
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Import repositories and open review pull request
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOURCE_REPO_READ_TOKEN: ${{ secrets.SOURCE_REPO_READ_TOKEN }}
+        shell: bash
+        run: |
+          set -euo pipefail
+
+          branch="integration/import-projects-${GITHUB_RUN_ID}"
+          git config user.name "agora-zion-import[bot]"
+          git config user.email "agora-zion-import[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+
+          # Format: owner/repository|source-branch|destination-prefix|visibility
+          imports=(
+            "TRomeoPrince/SENTINEL.|main|projects/sentinel|public"
+            "TRomeoPrince/SPARK|main|projects/spark|public"
+            "TRomeoPrince/PrinceAI|main|projects/prince-ai|private"
+            "TRomeoPrince/GOLD_AI|main|projects/gold-ai|private"
+            "TRomeoPrince/GOLD_AI_client|main|projects/gold-ai-client|public"
+            "TRomeoPrince/GOLD_AI_client-app|main|projects/gold-ai-mobile|private"
+            "TRomeoPrince/GOLD_AMD_EA|main|projects/gold-amd-ea|private"
+            "TRomeoPrince/TradingEA|main|projects/trading-ea|private"
+            "TRomeoPrince/Scalper|main|projects/scalper|private"
+            "TRomeoPrince/XAUUSD-AMD-Hybrid-Scalper|main|projects/xauusd-amd-hybrid-scalper|private"
+            "TRomeoPrince/Bible-AI|main|projects/bible-ai|public"
+            "TRomeoPrince/Virtual_AI-predictor|main|projects/virtual-ai-predictor|private"
+            "TRomeoPrince/TaskHarbor|main|projects/taskharbor|public"
+            "TRomeoPrince/PTube|master|projects/ptube|public"
+            "TRomeoPrince/Telegram_JournalingBot|main|projects/telegram-journaling-bot|private"
+            "TRomeoPrince/TG-CHANNEL-MANAGER|main|projects/tg-channel-manager|public"
+            "TRomeoPrince/TG-Invite_tracker|main|projects/tg-invite-tracker|public"
+            "TRomeoPrince/TG-Invite_tracker_bot|main|projects/tg-invite-tracker-bot|public"
+            "TRomeoPrince/TG-SubscriberManager|main|projects/tg-subscriber-manager|private"
+            "TRomeoPrince/BetPawa_Virtual_Predictor|main|projects/betpawa-virtual-predictor|public"
+            "TRomeoPrince/TRPFunding|main|projects/trpfunding|private"
+            "TRomeoPrince/combinedBot|main|projects/combined-bot|public"
+          )
+
+          imported=()
+          skipped_private=()
+          skipped_existing=()
+
+          for item in "${imports[@]}"; do
+            IFS='|' read -r repo ref prefix visibility <<< "$item"
+
+            if [[ -e "$prefix" ]]; then
+              echo "Already exists, skipping: $prefix"
+              skipped_existing+=("$repo")
+              continue
+            fi
+
+            if [[ "$visibility" == "private" && -z "${SOURCE_REPO_READ_TOKEN:-}" ]]; then
+              echo "Private source token not configured; skipping $repo"
+              skipped_private+=("$repo")
+              continue
+            fi
+
+            if [[ "$visibility" == "private" ]]; then
+              url="https://x-access-token:${SOURCE_REPO_READ_TOKEN}@github.com/${repo}.git"
+            else
+              url="https://github.com/${repo}.git"
+            fi
+
+            echo "Importing $repo -> $prefix"
+            git subtree add --prefix="$prefix" "$url" "$ref" -m "Import $repo into Agora Zion"
+            imported+=("$repo")
+          done
+
+          if (( ${#imported[@]} == 0 )); then
+            echo "No repositories were imported. Check existing destinations and SOURCE_REPO_READ_TOKEN."
+            exit 0
+          fi
+
+          git push origin "$branch"
+
+          imported_text="$(printf '%s\n' "${imported[@]}")"
+          skipped_private_text="$(printf '%s\n' "${skipped_private[@]:-}")"
+          skipped_existing_text="$(printf '%s\n' "${skipped_existing[@]:-}")"
+
+          body="$(printf '%s\n' \
+            '## Standalone project import' \
+            '' \
+            'This PR imports source repositories into `projects/` using Git subtree, retaining their commit histories.' \
+            '' \
+            '**Imported**' \
+            '```' \
+            "$imported_text" \
+            '```' \
+            '' \
+            '**Skipped private repositories (token missing)**' \
+            '```' \
+            "$skipped_private_text" \
+            '```' \
+            '' \
+            '**Skipped because destination already exists**' \
+            '```' \
+            "$skipped_existing_text" \
+            '```' \
+            '' \
+            '- Original repositories were not modified.' \
+            '- No production deployments, databases, or secrets were migrated.' \
+            '- Review source history, licenses, submodules, deployment configuration, and secrets before merging.' \
+            '- This PR is intentionally not auto-merged. The repository owner must review and approve it.')"
+
+          gh pr create \
+            --base main \
+            --head "$branch" \
+            --title "Import independent projects into Agora Zion" \
+            --body "$body"
