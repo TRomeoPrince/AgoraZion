@@ -59,3 +59,13 @@ Cloudflare staging secret listing currently returns no secrets, including `GROQ_
 
 Production Worker `echo-ai-gateway` remains unchanged.
 \n## Phase 4.7 — ECHO AI administration and monitoring (implementation branch)\n- Adds allowlist-protected `/v1/admin/access` and `/v1/admin/usage` APIs. The allowlist is `ADMIN_USER_IDS`, a comma-separated Worker variable; missing configuration denies admin analytics.\n- Admin dashboard added to Settings with aggregate usage, daily activity, model routing/fallbacks, shared token budgets and pseudonymous top-account usage.\n- Analytics never expose prompt/completion content, raw account IDs, emails or bearer tokens.\n- Configure the founder's Connect user ID in the staging Worker variable `ADMIN_USER_IDS` after it is copied from the Settings panel.\n- Staging deployment and CI are pending. Production gateway remains untouched.\n
+## Phase 4.7 — current merged baseline
+- PR #24 merged: `ed9c009d3ab63e8bdd80f9d85ab654368a660ffa`. CI #48260621216 passed; Pages deploy #48260621073 succeeded.
+- PR #25 merged: `4773ba8190e9f96a82d87eef9ea525875c262c33`. CI #48260788518 passed.
+- Staging Worker deployment ID: `515264a3f80c43b5a0dfa192aad8df08`.
+- The Settings ECHO AI Operations panel routes only admin API calls to the staging Worker. Normal ECHO chat remains pointed at production.
+- Backend endpoints: `/v1/admin/access`, `/v1/admin/usage?days=7|30`. Require Echo Connect session; analytics requires comma-separated `ADMIN_USER_IDS` staging variable.
+- Dashboard displays aggregate usage, daily trends, model/fallback breakdown, global budgets and top private-account metrics under shortened hashes. No conversation text or raw account IDs returned.
+- **Outstanding manual configuration:** sign in to Agora Zion, open Settings → ECHO AI Operations, copy the displayed Connect user ID, then add it to staging Worker variable `ADMIN_USER_IDS`. Until this is configured, access is denied by design.
+- Live HTTP probe from Cloudflare tool returned upstream Forbidden, so verify via the actual browser after configuring allowlist. Do not claim live analytics verified until then.
+- Production Worker remains untouched; staging Groq secret is still a separate prerequisite for inference smoke tests.
