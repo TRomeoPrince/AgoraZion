@@ -41,7 +41,27 @@ function budgetCard(label, budget) {
   card.append(top, track, node('small', '', number(budget.remaining_tokens) + ' tokens remaining · UTC reset'));
   return card;
 }
-function renderMetrics(root, analytics) {
+function renderReadiness(readiness = {}) {
+  const section = node('section', 'echo-admin-section echo-admin-readiness');
+  section.append(node('h3', '', 'Gateway readiness'));
+  const items = [
+    ['Groq inference', readiness.inference_configured, 'Add GROQ_API_KEY as a Cloudflare Worker secret.'],
+    ['Usage database', readiness.usage_storage_configured, 'Bind the staging D1 database as USAGE_DB.'],
+    ['Daily token budgets', readiness.budget_enforcement_enabled, 'Enable BUDGET_ENFORCEMENT=true for staging.'],
+    ['Admin allowlist', readiness.admin_allowlist_configured, 'Add your Connect user ID to ADMIN_USER_IDS.']
+  ];
+  const list = node('div', 'echo-admin-readiness-grid');
+  items.forEach(([label, ready, help]) => {
+    const item = node('article', 'echo-admin-readiness-item ' + (ready ? 'is-ready' : 'is-missing'));
+    const status = node('span', 'echo-admin-readiness-status', ready ? 'Ready' : 'Needs setup');
+    item.append(node('strong', '', label), status);
+    if (!ready) item.append(node('small', '', help));
+    list.append(item);
+  });
+  section.append(list);
+  return section;
+}
+function renderMetrics(root, analytics, readiness) {
   const content = node('div', 'echo-admin-results');
   const summary = analytics.summary || [];
   const total = summary.reduce((sum, row) => sum + row.requests, 0);
@@ -50,7 +70,7 @@ function renderMetrics(root, analytics) {
   const actors = summary.reduce((sum, row) => sum + row.actors, 0);
   const kpis = node('div', 'echo-admin-metrics');
   kpis.append(metric('Requests', number(total), 'Last ' + analytics.period_days + ' days'), metric('Tokens used', number(tokens), 'Provider-reported usage'), metric('Fallback requests', number(fallbacks), total ? ((fallbacks / total) * 100).toFixed(1) + '% of requests' : 'No requests yet'), metric('Active actors', number(actors), 'Public visitors + private accounts'));
-  content.append(kpis);
+  content.append(kpis, renderReadiness(readiness));
   const tier = table(['Access tier','Requests','Prompt tokens','Completion tokens','Total tokens','Fallbacks','Actors'], summary.map(row => [row.access_tier,number(row.requests),number(row.prompt_tokens),number(row.completion_tokens),number(row.total_tokens),number(row.fallback_requests),number(row.actors)]), 'No usage events recorded in this period.');
   content.append(node('section','echo-admin-section')); content.lastChild.append(node('h3','','Usage by access tier'),tier);
   const budgets = node('section','echo-admin-section'); budgets.append(node('h3','','Today’s shared token budgets'));
@@ -80,7 +100,7 @@ export function initEchoAdminPanel(root = document) {
     refresh.disabled = true; setStatus('Loading operational metrics…');
     try {
       const result = await echoAIAdminUsage(Number(period.value));
-      renderMetrics(body, result.analytics);
+      renderMetrics(body, result.analytics, access.readiness);
       setStatus('Updated ' + new Date(result.analytics.generated_at * 1000).toLocaleString() + '.');
     } catch (error) {
       body.replaceChildren();
@@ -97,6 +117,7 @@ export function initEchoAdminPanel(root = document) {
       load();
       return;
     }
+    body.replaceChildren(renderReadiness(access.readiness));
     const notice = node('div','echo-admin-access-notice');
     notice.append(node('p','',access.configuration_required
       ? 'Administrator access has not been configured for this staging gateway.'
@@ -109,7 +130,7 @@ export function initEchoAdminPanel(root = document) {
       label.append(value,copy); notice.append(label);
       notice.append(node('small','echo-admin-note','Add this exact ID to the staging Worker variable ADMIN_USER_IDS. For multiple administrators, separate IDs with commas. Never add this ID to public frontend code.'));
     }
-    body.replaceChildren(notice);
+    body.append(notice);
     refresh.hidden = true; period.hidden = true;
     setStatus('Administrator access required.');
   }).catch(error => {
