@@ -1,6 +1,7 @@
 import test from 'node:test';
 import { buildWorkspaceContext } from '../little-universe/core.mjs';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import {
   SHAREABLE_WORKSPACES, defaultPrivacySettings, normalizePrivacySettings,
   loadPrivacySettings, savePrivacySettings, setPrivacyPermission,
@@ -147,4 +148,44 @@ test('ECHO distinguishes absent activity from an evidenced stalled project', () 
   const brief = buildWorkspaceIntelligenceContext({}, settings, [], Date.parse('2026-12-09T09:00:00.000Z'));
   assert.match(brief, /no workspace activity is recorded in the last 90 days/);
   assert.doesNotMatch(brief, /stalled project|overdue|blocked/);
+});
+
+
+test('embedded workspace bridge providers preserve private-data boundaries', () => {
+  const princeOS = fs.readFileSync(new URL('../prince-os/src/app.js', import.meta.url), 'utf8');
+  const lumen = fs.readFileSync(new URL('../lumen/app.js', import.meta.url), 'utf8');
+  const continuum = fs.readFileSync(new URL('../continuum/src/app.js', import.meta.url), 'utf8');
+
+  const provider = (source, label) => {
+    const start = source.indexOf('registerWorkspaceContextProvider(() => (');
+    assert.notEqual(start, -1, label + ' must register its context provider');
+    const end = source.indexOf('}));', start);
+    assert.notEqual(end, -1, label + ' provider must be a closed block');
+    return source.slice(start, end);
+  };
+
+  const founderContext = provider(princeOS, 'PRINCE OS');
+  assert.match(founderContext, /data\.projects/);
+  assert.match(founderContext, /data\.tasks/);
+  assert.match(founderContext, /data\.notes/);
+  assert.doesNotMatch(founderContext, /data\.transactions|data\.settings|data\.finance/);
+
+  const lumenContext = provider(lumen, 'LUMEN');
+  assert.match(lumenContext, /records\.filter\(record => isUnlocked\(record\)\)/);
+  assert.match(lumenContext, /visible\.map/);
+  assert.doesNotMatch(lumenContext, /records\.map/);
+
+  const continuumContext = provider(continuum, 'CONTINUUM');
+  assert.match(continuumContext, /state\.projects/);
+  assert.match(continuumContext, /project\.notes/);
+  assert.match(continuumContext, /project\.capsules/);
+});
+
+test('workspace privacy sharing remains opt-in and excludes unsupported routes', () => {
+  const defaults = defaultPrivacySettings();
+  for (const route of ['engineering', 'prince-os', 'lumen', 'little-universe']) {
+    assert.deepEqual(defaults[route], { search: false, ai: false });
+  }
+  assert.equal(defaults['prince-ai'], undefined);
+  assert.equal(defaults['sentinel'], undefined);
 });
