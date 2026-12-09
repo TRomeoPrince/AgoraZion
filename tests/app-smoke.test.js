@@ -241,7 +241,7 @@ test('CONTINUUM receives the selected Echo theme and shared design tokens',()=>{
  assert.equal(latest.message.tokens.canvas,'#faf8f3');
  assert.equal(latest.message.tokens.accent,'#ad7844');
  assert.equal(latest.message.tokens.fontHeadline,'Georgia,"Times New Roman",serif');
- assert.match(page(),/continuum\/index\.html\?embed=1&theme=little-universe-light/);
+ assert.match(page(),/continuum\/index\.html\?embed=1&amp;theme=little-universe-light/);
 });
 test('Little Universe Daylight and Midnight are independent selectable Echo themes',()=>{
  nav('settings');
