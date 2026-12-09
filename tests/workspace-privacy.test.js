@@ -5,7 +5,7 @@ import fs from 'node:fs';
 import {
   SHAREABLE_WORKSPACES, defaultPrivacySettings, normalizePrivacySettings,
   loadPrivacySettings, savePrivacySettings, setPrivacyPermission,
-  sanitizeWorkspacePayload, buildAIContext, buildWorkspaceIntelligenceContext, workspaceRouteForFrame,
+  sanitizeWorkspacePayload, buildAIContext, buildWorkspaceIntelligenceContext, applyWorkspacePrivacyRevocation, workspaceRouteForFrame,
   PRIVACY_STORAGE_KEY
 } from '../src/workspace-privacy.js';
 
@@ -188,4 +188,24 @@ test('workspace privacy sharing remains opt-in and excludes unsupported routes',
   }
   assert.equal(defaults['prince-ai'], undefined);
   assert.equal(defaults['sentinel'], undefined);
+});
+
+
+test('revoking workspace sharing immediately clears the corresponding shell caches', () => {
+  const permissions = setPrivacyPermission(defaultPrivacySettings(), 'lumen', 'search', true);
+  const both = setPrivacyPermission(permissions, 'lumen', 'ai', true);
+  const contexts = { lumen: { searchEntries: [{ key: 'k', title: 'A record' }], aiContext: 'Private context' } };
+  const index = new Map([['lumen', [{ id: 'external:lumen:k' }]]]);
+
+  const searchOnly = setPrivacyPermission(both, 'lumen', 'ai', false);
+  assert.equal(applyWorkspacePrivacyRevocation('lumen', searchOnly, contexts, index), true);
+  assert.equal(contexts.lumen.aiContext, '');
+  assert.equal(contexts.lumen.searchEntries.length, 1);
+  assert.equal(index.has('lumen'), true);
+
+  const neither = setPrivacyPermission(searchOnly, 'lumen', 'search', false);
+  assert.equal(applyWorkspacePrivacyRevocation('lumen', neither, contexts, index), true);
+  assert.equal(Object.hasOwn(contexts, 'lumen'), false);
+  assert.equal(index.has('lumen'), false);
+  assert.equal(applyWorkspacePrivacyRevocation('prince-ai', neither, contexts, index), false);
 });
