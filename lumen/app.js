@@ -377,3 +377,12 @@ function applyAgoraAppearance(theme, tokens = {}) {
 window.addEventListener('agora:appearance', event => {
   applyAgoraAppearance(event.detail?.theme, event.detail?.tokens || window.__agoraThemeTokens || {});
 });
+
+
+window.addEventListener('message', event => {
+  if (event.origin !== location.origin || event.source !== window.parent) return;
+  if (event.data?.type !== 'agora:open-record' || event.data.version !== 1 || typeof event.data.key !== 'string') return;
+  const record = records.find(item => item.id === event.data.key);
+  if (!record || !isUnlocked(record)) return;
+  openView(record.id);
+});
