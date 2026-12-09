@@ -186,6 +186,7 @@ function setEditorKind(kind) {
   });
 }
 function openEditor(kind = 'moment', item = null) {
+  clearEditorError();
   editingId = item?.id || null;
   refs.form.reset();
   $('#entryDate').value = localDate();
@@ -213,12 +214,39 @@ function openView(id) {
   refs.view.showModal();
 }
 
+function clearEditorError() {
+  const message = $('#editorError');
+  if (message) { message.hidden = true; message.textContent = ''; }
+  ['entryTitle','entryBody','entryDate','entryOpenDate'].forEach(id => {
+    const field = $('#' + id);
+    field?.removeAttribute('aria-invalid');
+  });
+}
+function showEditorError(field, message) {
+  clearEditorError();
+  const region = $('#editorError');
+  if (region) { region.textContent = message; region.hidden = false; }
+  field?.setAttribute('aria-invalid', 'true');
+  field?.focus();
+}
+
 function saveEntry(event) {
   event.preventDefault();
   const title = $('#entryTitle').value.trim();
   const body = $('#entryBody').value.trim();
-  if (!title || !body) { notify('Give your keepsake a title and a message.'); (!title ? $('#entryTitle') : $('#entryBody')).focus(); return; }
   const kind = refs.kind.value;
+  if (!title || !body) {
+    showEditorError(!title ? $('#entryTitle') : $('#entryBody'), !title ? 'Add a title before saving.' : 'Add a message before saving.');
+    return;
+  }
+  if (kind === 'moment' && !$('#entryDate').value) {
+    showEditorError($('#entryDate'), 'Choose the day you want to remember.');
+    return;
+  }
+  if (kind === 'letter' && !$('#entryOpenDate').value) {
+    showEditorError($('#entryOpenDate'), 'Choose a date to open this letter.');
+    return;
+  }
   const fields = { kind, title, body, category: $('#entryCategory').value, occurredOn: $('#entryDate').value, openOn: $('#entryOpenDate').value };
   const existing = editingId ? records.find(r => r.id === editingId) : null;
   try {
@@ -294,7 +322,11 @@ function bindUI() {
   refs.search.addEventListener('input',renderCards);
   $$('[data-close]').forEach(button => button.addEventListener('click', () => $(`#${button.dataset.close}`).close()));
   $$('[data-kind]').forEach(button => button.addEventListener('click', () => setEditorKind(button.dataset.kind)));
-  $('#entryBody').addEventListener('input', () => $('#bodyCount').textContent = `${$('#entryBody').value.length} / 5000`);
+  $('#entryBody').addEventListener('input', () => {
+    $('#bodyCount').textContent = `${$('#entryBody').value.length} / 5000`;
+    clearEditorError();
+  });
+  ['entryTitle','entryDate','entryOpenDate'].forEach(id => $('#' + id).addEventListener('input', clearEditorError));
   refs.form.addEventListener('submit',saveEntry);
   $('#editEntry').addEventListener('click', () => {
     const item = records.find(r => r.id === viewingId);
