@@ -46,6 +46,7 @@ async function privateChat(req, env) {
       usage, usage_persisted:usagePersisted, user_id: uid
     }, 200, rate.headers);
   } catch (error) {
+    if (error instanceof HttpError) { await releaseTokenBudget(env,reservation); throw error; }
     if (error.status && error.status !== 429 && error.status < 500) {
       await releaseTokenBudget(env,reservation);
       throw new HttpError(502, "Groq rejected the request.");
