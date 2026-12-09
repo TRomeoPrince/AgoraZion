@@ -240,3 +240,7 @@ body.agora-embedded[data-theme="dusk"] .signature-line { color:var(--accent)!imp
 body.agora-embedded[data-theme="dusk"] .dialog-header,
 body.agora-embedded[data-theme="dusk"] .dialog-footer,
 body.agora-embedded[data-theme="dusk"] .view-actions { border-color:var(--line)!important; }
+
+/* Phase 8: perceivable, field-associated editor validation. */
+.form-error{margin:0 0 14px;padding:11px 13px;border:1px solid #b34b4b;border-radius:10px;background:#fff0ef;color:#7f2020;font-size:12px;line-height:1.55;font-weight:650}
+.form-input[aria-invalid="true"]{border-color:#b34b4b!important;outline:2px solid color-mix(in srgb,#b34b4b 28%,transparent);outline-offset:1px}
