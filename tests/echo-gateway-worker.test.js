@@ -94,6 +94,8 @@ test("private chat validates the existing Connect session before using Groq", as
   assert.equal(body.routed_model, "openai/gpt-oss-120b");
   assert.deepEqual(body.usage, { promptTokens: 20, completionTokens: 12, totalTokens: 32 });
   assert.equal(body.user_id, "user-123");
+  assert.equal(res.headers.get("RateLimit-Limit"), "30");
+  assert.equal(res.headers.get("RateLimit-Remaining"), "29");
 });
 
 test("private chat refuses an invalid Connect session and does not call Groq", async () => {
