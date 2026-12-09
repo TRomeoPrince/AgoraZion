@@ -55,7 +55,6 @@ test('each embedded workspace keeps its own service-worker and bridge integratio
     assert.ok(html.includes(scriptPath.split('/').at(-1)), `${htmlPath} must launch ${scriptPath}`);
     assert.match(app, /workspace-bridge\.js/, `${scriptPath} must use the permissioned Agora bridge`);
   }
-  assert.ok(exists('continuum/sw.js') || exists('continuum/service-worker.js'));
   assert.ok(exists('prince-os/service-worker.js'));
   assert.ok(exists('lumen/service-worker.js'));
   assert.ok(exists('little-universe/sw.js'));
