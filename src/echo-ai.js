@@ -1,4 +1,5 @@
 export const ECHO_AI_API_BASE = 'https://echo-ai-gateway.echo-hub-romeo.workers.dev';
+export const ECHO_AI_ADMIN_API_BASE = 'https://echo-ai-gateway-staging.echo-hub-romeo.workers.dev';
 const SESSION_KEY = 'echo-connect:session:v1';
 
 export class EchoAIError extends Error {
@@ -7,7 +8,7 @@ export class EchoAIError extends Error {
 export function getEchoAISessionToken() {
   try { return globalThis.sessionStorage?.getItem(SESSION_KEY) || ''; } catch { return ''; }
 }
-async function request(path, { method = 'GET', body, auth = true, simple = false, signal } = {}) {
+async function request(path, { method = 'GET', body, auth = true, simple = false, signal, baseUrl = ECHO_AI_API_BASE } = {}) {
   if (typeof globalThis.fetch !== 'function') throw new EchoAIError('ECHO AI is not reachable in this environment.');
   const headers = new Headers();
   if (body !== undefined) headers.set('Content-Type', simple ? 'text/plain;charset=UTF-8' : 'application/json');
@@ -17,7 +18,7 @@ async function request(path, { method = 'GET', body, auth = true, simple = false
     headers.set('Authorization', 'Bearer ' + token);
   }
   let response;
-  try { response = await globalThis.fetch(ECHO_AI_API_BASE + path, { method, mode: 'cors', credentials: 'omit', headers, body: body === undefined ? undefined : JSON.stringify(body), signal, cache: 'no-store', redirect: 'error' }); }
+  try { response = await globalThis.fetch(baseUrl + path, { method, mode: 'cors', credentials: 'omit', headers, body: body === undefined ? undefined : JSON.stringify(body), signal, cache: 'no-store', redirect: 'error' }); }
   catch { throw new EchoAIError('ECHO AI could not be reached. Check your connection and try again.'); }
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new EchoAIError(typeof payload.error === 'string' ? payload.error : 'ECHO AI could not complete the request.', response.status);
@@ -39,8 +40,8 @@ export async function echoAIChat(messages, { mode = 'auto', signal } = {}) {
   return result;
 }
 
-export function echoAIAdminAccess(options = {}) { return request("/v1/admin/access", options); }
+export function echoAIAdminAccess(options = {}) { return request("/v1/admin/access", { ...options, baseUrl: ECHO_AI_ADMIN_API_BASE }); }
 export function echoAIAdminUsage(days = 30, options = {}) {
   const period = days === 7 ? 7 : 30;
-  return request("/v1/admin/usage?days=" + period, options);
+  return request("/v1/admin/usage?days=" + period, { ...options, baseUrl: ECHO_AI_ADMIN_API_BASE });
 }
