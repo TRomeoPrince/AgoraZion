@@ -111,3 +111,23 @@ export function loadActivity(storage) {
 export function persistActivity(storage, log) {
   try { storage.setItem(ACTIVITY_KEY, JSON.stringify(log)); return true; } catch { return false; }
 }
+
+
+/* Filter the bounded activity stream without mutating the persisted log. */
+export function filterActivity(log, options = {}) {
+  const workspace = typeof options.workspace === 'string' ? options.workspace : 'all';
+  const range = ['7d', '30d', 'all'].includes(options.range) ? options.range : 'all';
+  const now = Number.isFinite(options.now) ? options.now : Date.now();
+  const cutoff = range === '7d' ? now - 7 * 86400000 : range === '30d' ? now - 30 * 86400000 : -Infinity;
+  return normalizeActivity(log).filter(item => (workspace === 'all' || item.workspace === workspace) && Date.parse(item.at) >= cutoff);
+}
+export function summarizeActivity(log) {
+  const clean = normalizeActivity(log), byWorkspace = {};
+  for (const item of clean) {
+    const current = byWorkspace[item.workspace] || { count: 0, latest: item.at };
+    current.count += 1;
+    if (Date.parse(item.at) > Date.parse(current.latest)) current.latest = item.at;
+    byWorkspace[item.workspace] = current;
+  }
+  return { total: clean.length, byWorkspace };
+}
