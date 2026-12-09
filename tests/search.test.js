@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { search, sanitizeExternalEntries } from '../src/search.js';
+import { resultMeta } from '../src/command-ui.js';
 
 test('global search can match opt-in workspace content without exposing it as the title', () => {
   const indexed = sanitizeExternalEntries('lumen', {
@@ -19,4 +20,11 @@ test('external workspace search content is bounded and sanitized', () => {
     entries: [{ key: 'project-1', title: 'CONTINUUM', keywords: 'x'.repeat(900) }]
   });
   assert.equal(indexed.entries[0].keywords.length, 600);
+});
+
+
+test('universal search attributes workspace records to the trusted registry source', () => {
+  assert.equal(resultMeta({ type: 'external', route: 'lumen', subtitle: 'Keepsake' }), 'LUMEN · Keepsake');
+  assert.equal(resultMeta({ type: 'external', route: 'little-universe', subtitle: 'Little Universe · memory' }), 'Little Universe');
+  assert.equal(resultMeta({ type: 'external', route: 'unknown-route', subtitle: 'Untrusted source' }), 'Workspace · Untrusted source');
 });
