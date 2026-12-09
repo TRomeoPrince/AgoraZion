@@ -14,7 +14,7 @@ Phase 4.2 and Phase 4.3 are merged. The staging Worker `echo-ai-gateway-staging`
 - PR #19 quality run #392 passed syntax checks, unit tests, source validation and service-worker cache guard.
 
 ## Next exact actions
-1. Configure staging Worker secret `GROQ_API_KEY` securely in Cloudflare.
+1. Configure staging Worker secret `GROQ_API_KEY` securely in Cloudflare. The secret is currently absent.
 2. Test health, public chat, authenticated models/chat and `GET /v1/usage`; validate CORS, Connect auth, routing and fallback.
 3. After successful staging verification, promote the exact tested module graph and D1 binding to production Worker `echo-ai-gateway`.
 4. Add budget enforcement and globally consistent rate limiting only after limits and concurrency-safe design are specified.
