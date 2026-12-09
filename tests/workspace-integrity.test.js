@@ -73,3 +73,23 @@ test('approved imported project copies remain separate from embedded workspace d
   }
   assert.ok(exists('projects/memory/glowkeep/README.md'));
 });
+
+
+test('embedded workspaces validate shell-to-record navigation messages', () => {
+  const applications = [
+    { name: 'CONTINUUM', path: 'continuum/src/app.js' },
+    { name: 'PRINCE OS', path: 'prince-os/src/app.js' },
+    { name: 'LUMEN', path: 'lumen/app.js' },
+    { name: 'Little Universe', path: 'little-universe/app.mjs' }
+  ];
+  for (const workspace of applications) {
+    const source = read(workspace.path);
+    assert.match(source, /event\.origin !== location\.origin/, workspace.name + ' must reject cross-origin messages');
+    assert.match(source, /event\.source !== window\.parent/, workspace.name + ' must accept messages only from the parent shell');
+    assert.match(source, /agora:open-record/, workspace.name + ' must handle approved record navigation');
+    assert.match(source, /event\.data(?:\?\.)?\.version\s*(?:===|!==)\s*1/, workspace.name + ' must validate the bridge message version');
+    assert.match(source, /typeof event\.data\.key\s*(?:===|!==)\s*['"]string['"]/, workspace.name + ' must validate the record key type');
+  }
+  assert.match(read('lumen/app.js'), /!record \|\| !isUnlocked\(record\)/, 'LUMEN must not open future-dated letters early');
+  assert.match(read('little-universe/app.mjs'), /item\.starter !== true/, 'Little Universe must not expose starter prompts as private records');
+});

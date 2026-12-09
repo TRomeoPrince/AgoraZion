@@ -24,12 +24,30 @@ The audit does not modify authentication, Echo Connect, Groq credentials, admin 
 | PrinceAI / SENTINEL | Agora route and `src/princeai-bridge.js`; imported Sentinel source remains under `projects/sentinel/` | Local service is separate; theme bridge validates origin, source window and readiness message | Integration boundary reviewed; local-service runtime still requires a running local instance |
 | Imported project copies | `projects/continuum/`, `projects/prince-os/`, `projects/memory/lumen/`, `projects/memory/glowkeep/`, `projects/sentinel/` | Kept at distinct paths from root embedded workspaces | Presence and separation guarded by automated checks |
 
+## Merged Phase 5 delivery batches
+
+| PR | Delivered work | Merge status |
+|---|---|---|
+| #38 | Little Universe context separator fix; dedicated core tests; embedded-workspace integrity tests; audit register | Merged |
+| #40 | CONTINUUM and PRINCE OS storage round-trip, malformed-data recovery and write-failure tests | Merged |
+| #41 | Accessibility baseline tests across all four embedded workspaces | Merged |
+| #42 | Privacy-contract tests for PRINCE OS, LUMEN, CONTINUUM and opt-in sharing defaults | Merged |
+| #43 | CI execution of the five independent imported-project test suites; fixed CONTINUUM server-test working-directory assumption | Merged |
+
+Latest confirmed CI on the imported-project verification branch:
+- Agora Zion and embedded-workspace suite: **200 passed, 0 failed**.
+- Imported standalone project suites: **50 passed, 0 failed**.
+- JavaScript syntax check: **132 files, 0 failed**.
+
 ## Fixes delivered in this Phase 5 batch
 
 1. **Little Universe context formatting:** the opt-in AI context builder previously joined memory summaries with the literal characters `\\n` instead of actual line breaks. It now joins with real newline characters. This improves readability of the explicitly shared context without changing what records are shared.
 2. **Little Universe core coverage:** new tests cover its native storage key, archive version and size limits, normalization, duplicate IDs, date validation, text escaping, record creation, constellation positioning, selection behavior, and private-letter exclusion.
 3. **Cross-workspace integrity coverage:** new tests verify the four embedded workspace entry points, distinct native storage namespaces, bridge integration, expected offline-worker files where applicable, and continued presence of the separately imported project copies.
-4. **Storage reliability coverage (PR #40):** direct CONTINUUM and PRINCE OS storage tests verify round-trips, malformed archive recovery without overwriting the source value, namespace isolation and honest write-failure reporting. CI passed for this test batch; merge is pending.
+4. **Storage reliability coverage (PR #40):** direct CONTINUUM and PRINCE OS storage tests verify round-trips, malformed archive recovery without overwriting the source value, namespace isolation and honest write-failure reporting.
+5. **Accessibility baseline coverage (PR #41):** source-level checks cover language, viewport, page titles, main landmarks, keyboard focus, reduced motion and narrow-screen breakpoints for all four embedded workspaces.
+6. **Privacy-contract coverage (PR #42):** tests guard against sharing PRINCE OS finance/settings data, sharing locked LUMEN letters, or enabling sharing by default.
+7. **Imported-project CI (PR #43):** root CI now executes 50 tests across the preserved imported CONTINUUM, PRINCE OS, LUMEN, Glowkeep and SENTINEL copies. CONTINUUM's server test now launches from its own project directory when invoked from the monorepo root.
 
 ## Verification boundary
 
@@ -38,6 +56,9 @@ The new tests are automated contract checks. They do not prove visual correctnes
 ## Remaining Phase 5 work
 
 - Complete deeper feature-by-feature audits for each workspace, including forms, navigation, empty states, backup/restore failure paths, responsive layouts and keyboard accessibility.
+- Run real-browser acceptance on desktop and mobile. Source-level accessibility checks and Node tests are not visual/runtime verification.
+- Exercise standalone and embedded launch paths, navigation between shell and workspace records, and cross-workspace permission toggles in a real browser.
+- Start the local PrinceAI/SENTINEL service and verify its iframe readiness/theme handshake and offline/failure presentation; its runtime cannot be certified by the static repository tests.
 - Add or improve tests where those audits reveal uncovered regressions.
 - Perform browser acceptance checks for desktop and mobile, including standalone and embedded launch modes.
 - Verify cross-workspace links and opt-in privacy behavior end-to-end.
