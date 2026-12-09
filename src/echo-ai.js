@@ -17,7 +17,7 @@ async function request(path, { method = 'GET', body, auth = true, simple = false
     headers.set('Authorization', 'Bearer ' + token);
   }
   let response;
-  try { response = await globalThis.fetch(ECHO_AI_API_BASE + path, { method, headers, body: body === undefined ? undefined : JSON.stringify(body), signal, cache: 'no-store' }); }
+  try { response = await globalThis.fetch(ECHO_AI_API_BASE + path, { method, mode: 'cors', credentials: 'omit', headers, body: body === undefined ? undefined : JSON.stringify(body), signal, cache: 'no-store', redirect: 'error' }); }
   catch { throw new EchoAIError('ECHO AI could not be reached. Check your connection and try again.'); }
   const payload = await response.json().catch(() => ({}));
   if (!response.ok) throw new EchoAIError(typeof payload.error === 'string' ? payload.error : 'ECHO AI could not complete the request.', response.status);
