@@ -42,6 +42,9 @@ test("public chat always uses the economical model and returns token counters on
   assert.deepEqual(body.usage, { promptTokens: 10, completionTokens: 8, totalTokens: 18 });
   assert.equal(Object.hasOwn(body.usage, "prompt"), false);
   assert.equal(res.headers.get("Access-Control-Allow-Origin"), "https://tromeoprince.github.io");
+  assert.equal(res.headers.get("RateLimit-Limit"), "6");
+  assert.equal(res.headers.get("RateLimit-Remaining"), "5");
+  assert.ok(Number(res.headers.get("RateLimit-Reset")) >= 1);
 });
 
 test("public chat rejects client-supplied system instructions before provider access", async () => {
@@ -191,6 +194,8 @@ test("public rate limit is enforced atomically by D1 across worker instances", a
  const res=await worker.fetch(req,{...env,USAGE_DB:db}),body=await res.json();
  assert.equal(res.status,429);assert.equal(body.error.includes("limit"),true);assert.equal(providerCalled,false);
  assert.equal(storedTier,"public");assert.equal(storedHash.length,64);assert.notEqual(storedHash,"203.0.113.9");
+ assert.equal(res.headers.get("RateLimit-Limit"),"6");assert.equal(res.headers.get("RateLimit-Remaining"),"0");
+ assert.ok(Number(res.headers.get("Retry-After"))>=1);assert.equal(res.headers.get("Retry-After"),res.headers.get("RateLimit-Reset"));
 });
 
 test("private requests are rate limited only after Connect identity validation", async () => {
