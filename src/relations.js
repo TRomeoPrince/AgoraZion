@@ -8,7 +8,7 @@ export const CONNECTION_SPACES = Object.freeze({
   'little-universe': 'Little Universe', lumen: 'LUMEN',
   timeline: 'Time Machine', lab: 'Idea Laboratory', vault: 'Legacy Vault', settings: 'Settings'
 });
-const clip = (value, max) => String(value ?? '').replace(/[\\u0000-\\u001f\\u007f]/g, ' ').trim().slice(0, max);
+const clip = (value, max) => String(value ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, max);
 const cleanUrl = value => {
   if (!value) return '';
   try { const url = new URL(String(value).trim()); return ['http:', 'https:'].includes(url.protocol) ? url.href : ''; }
