@@ -2,7 +2,7 @@
 
 **Last updated:** 2026-12-09  
 **Main branch:** `main`  
-**Latest merged phase:** 4.4 — distributed ECHO AI request limits
+**Latest merged phase:** 4.5 — ECHO AI rate-limit response feedback
 
 ## Completed
 - PR #18: Phase 4.2 model routing and gateway policy.
@@ -13,6 +13,11 @@
 - Staging D1 migration `0002_rate_limit_windows.sql` applied and verified. Atomic insert/upsert/returning probe succeeded; test row removed.
 - Staging Worker `echo-ai-gateway-staging` deployed with Phase 4.4 code and D1 binding (deployment ID `be472eb3cca641b1a5df61287eebc441`).
 - Staging endpoint: `https://echo-ai-gateway-staging.echo-hub-romeo.workers.dev`.
+
+- PR #22: Phase 4.5 rate-limit response feedback, merged as `b810efafa021d18ea67a88a263fbaed48104359f`.
+- PR #22 quality run #48257676048 passed syntax checks, unit tests, source validation and service-worker cache guard.
+- Main quality run #48257739228 passed; GitHub Pages deployment #48257739294 succeeded.
+- Staging Worker updated with Phase 4.5 code; deployment ID `f6c4860b452f4430aa79cd459a84764a`.
 
 ## Phase 4.4 behavior
 - Public: 6 requests per visitor/IP per fixed minute.
@@ -27,10 +32,15 @@
 - 429 responses now include the same metadata plus `Retry-After`, allowing clients to wait for the current fixed-minute window to reset.
 - Thresholds remain public 6/minute and private 30/minute; no monetary quota is implied.
 
+## Phase 4.5 behavior
+- Successful public/private chat responses include `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset`.
+- 429 responses include `Retry-After` and zero remaining quota.
+- Existing thresholds are unchanged: public 6/minute, private 30/minute.
+
 ## Remaining blockers
 - Staging secret `GROQ_API_KEY` remains absent. Live inference tests cannot run.
 - Production Worker and production secret remain unchanged.
-- Staging health endpoint and live inference routes have not been independently runtime-smoke-tested in this session.
+- Staging health endpoint could not be independently reached with the available probe; live inference routes remain untested.
 - No token-cost or monetary budget caps yet.
 
 ## Next actions
