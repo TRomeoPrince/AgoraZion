@@ -9,6 +9,7 @@ import { initEchoAI } from './echo-ai-ui.js';
 import { ROUTE_LABELS, isRoute, galaxyWorkspaces } from './registry.js';
 import { loadActivity, persistActivity, snapshotState, diffSnapshots, appendActivity } from './activity.js';
 import { sanitizeExternalEntries } from './search.js';
+import { createUnifiedBackup, validateUnifiedBackup, restoreUnifiedBackup } from './workspace-backup.js';
 import { initCommandPalette } from './command-ui.js';
 import { initNotifications } from './notifications-ui.js';
 import { PRINCE_AI_ORIGIN, buildPrinceAIEmbedURL, isPrinceAIReadyMessage, postPrinceAITheme } from './princeai-bridge.js';
@@ -496,7 +497,7 @@ function renderSettings() {
  <div class="setting-option"><span><strong>Reduce motion</strong><small>Quieter transitions and a still constellation</small></span><input id="motion-toggle" class="toggle" type="checkbox" role="switch" aria-label="Reduce motion" ${state.profile.reducedMotion?'checked':''}></div>
  <div class="setting-option"><span><strong>Install this app</strong><small>Works offline after your first visit</small></span><button class="outline-btn" data-action="install-app" id="install-btn">Install ↗</button></div>
  </section>
- <section class="surface-card settings-card"><h2>Take your world with you</h2><p>Your journal, letters and projects are yours. A backup keeps them safe when you change browsers or devices.</p><div class="settings-actions"><button type="button" class="primary-btn" data-action="export">↓ &nbsp; Export your universe</button><button type="button" class="outline-btn" data-action="import">↑ &nbsp; Restore backup</button></div><p class="settings-note">JSON backup includes your locally stored information. Keep exported files somewhere private.</p><div class="thin-line"></div><button class="danger-btn" data-action="reset">Reset this device's data</button><input type="file" id="import-input" accept=".json,application/json" hidden></section>
+ <section class="surface-card settings-card"><h2>Take your world with you</h2><p>Your Agora Zion data is yours. Export one archive containing the shell, CONTINUUM, PRINCE OS, LUMEN and Little Universe.</p><div class="settings-actions"><button type="button" class="primary-btn" data-action="export">↓ &nbsp; Export all workspaces</button><button type="button" class="outline-btn" data-action="import">↑ &nbsp; Restore backup</button></div><p class="settings-note">Unified JSON backup preserves each workspace's native storage format. Sign-in sessions and credentials are excluded. Keep the file somewhere private.</p><div class="thin-line"></div><button class="danger-btn" data-action="reset">Reset this device's data</button><input type="file" id="import-input" accept=".json,application/json" hidden></section>
  <section class="surface-card settings-card"><h2>What Echo can and can't do</h2><p>Designed to be useful without subscriptions, API keys, or a server.</p><div class="setting-option"><span><strong>Offline &amp; portable</strong><small>Core features work offline; the first visit requires internet to load.</small></span><span class="status-pill">✓</span></div><div class="setting-option"><span><strong>Local-only personal data</strong><small>Changes save to this browser. Nothing is automatically synchronized.</small></span><span class="status-pill">✓</span></div><div class="setting-option"><span><strong>Public GitHub overview</strong><small>Optional, read-only; uses the public GitHub API online.</small></span><span class="status-pill">✓</span></div><div class="setting-option"><span><strong>Private cloud sync</strong><small>Not included. Your exports are your migration path.</small></span><span class="muted" style="font-size:11px">—</span></div></section>
  <section class="surface-card settings-card github-card"><div class="github-sync-top"><div><h2>Public GitHub pulse</h2><p>Optional insight into repositories that are already public.</p></div><button class="outline-btn" data-action="sync-github">↻ &nbsp; Sync public data</button></div><div class="github-metrics"><div class="github-metric"><strong>${git.repoCount??'—'}</strong><small>Public repositories</small></div><div class="github-metric"><strong>${git.recent.length}</strong><small>Recent repositories shown</small></div></div>${git.checkedAt?`<p class="hint">Last synced ${e(shortDate(git.checkedAt.slice(0,10)))}. Activity data is a snapshot, not live streaming.</p>`:`<p class="hint">No sync yet. A connection is never required to use Echo.</p>`}<div>${git.recent.map(gitRepo).join('')}</div></section></div><p class="settings-footnote">Made for a lifetime, not a billing cycle. This is your space, and you decide where it goes next. · Project Echo · December 2026</p>`;
 }
@@ -603,19 +604,33 @@ function deletion(kind,id){
  save();closeModal();render();toast('Removed from this device.');
 }
 function exportBackup(){
- const data=JSON.stringify({ ...state, exportedAt:new Date().toISOString(), format:'Project Echo portable backup' },null,2);
- const blob=new Blob([data],{type:'application/json'});const url=URL.createObjectURL(blob);
- const a=document.createElement('a');a.href=url;a.download=`echo-backup-${todayISO()}.json`;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);
- notifications.recordExport();
- toast('Your universe is in the downloaded backup.');
+ try {
+  const backup=createUnifiedBackup(localStorage);
+  const data=JSON.stringify(backup,null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=`agora-zion-backup-${todayISO()}.json`;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);
+  notifications.recordExport();
+  toast('Unified backup downloaded: Agora shell and all embedded workspaces.');
+ } catch(error) { toast(error.message||'Could not create a unified backup.','error'); }
 }
 async function importBackup(file){
  if(!file)return;
  try{
-   if(file.size>5_000_000)throw new Error('The backup exceeds the 5 MB safety limit.');
-   const next=normalizeState(JSON.parse(await file.text()));
-   if(!window.confirm('Restore this backup? It will replace all Echo data currently saved in this browser. Export your current data first if you want to keep it.'))return;
-   state=next;save();render();toast('Your universe has been restored.');
+  if(file.size>50_000_000)throw new Error('The backup exceeds the 50 MB safety limit.');
+  const incoming=JSON.parse(await file.text());
+  if(incoming?.format==='agora-zion-unified-backup'){
+   validateUnifiedBackup(incoming);
+   if(!window.confirm('Restore all Agora Zion workspaces from this backup? Existing data in the listed workspace storage slots will be replaced. A rollback snapshot will be used if storage writes fail.'))return;
+   restoreUnifiedBackup(incoming,localStorage);
+   window.alert('Agora Zion backup restored. The page will reload to reopen every workspace with the restored data.');
+   location.reload();
+   return;
+  }
+  const next=normalizeState(incoming);
+  if(!window.confirm('This is a legacy Echo-only backup. Restore the Agora shell only? Your other workspaces will remain unchanged.'))return;
+  state=next;save();render();toast('Agora shell backup restored. Other workspaces were left unchanged.');
  }catch(error){toast(error.message||'Could not read this backup.','error');}
 }
 async function githubSync(){
