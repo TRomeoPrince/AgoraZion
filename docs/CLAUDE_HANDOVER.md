@@ -1,7 +1,7 @@
 # Claude handover — Agora Zion / PROJECT ECHO
 
-**Current baseline:** Phase 4.5 merged and deployed to Cloudflare staging.  
-**Latest merge commit:** `b810efafa021d18ea67a88a263fbaed48104359f`.
+**Current baseline:** Phase 4.6 merged and deployed to Cloudflare staging.  
+**Latest merge commit:** `d76ae7058772a00bcd65941496a72398ba9ea2f9`.
 
 ## Delivered
 - PR #18: Phase 4.2 model routing and request policy.
@@ -9,10 +9,14 @@
 - PR #20: Wrangler D1 binding isolated under `[env.staging]`.
 - PR #21: Phase 4.4 D1-backed atomic request limits.
 - PR #22: Phase 4.5 rate-limit headers and `Retry-After` feedback.
+- PR #23: Phase 4.6 daily token budgets.
 - PR #21 CI run #48256987257 passed all checks.
 - PR #22 CI run #48257676048 passed all checks.
 - Main quality run #48257739228 and Pages deployment #48257739294 succeeded.
 - Staging Worker Phase 4.5 deployment ID: `f6c4860b452f4430aa79cd459a84764a`.
+- PR #23 merge commit `d76ae7058772a00bcd65941496a72398ba9ea2f9`; PR CI #48259363116 and main quality #48259457992 passed; Pages deployment #48259457988 succeeded.
+- Staging D1 migration `0003_daily_token_budgets.sql` applied; table verified.
+- Staging Worker Phase 4.6 deployment ID: `073eb41d32fa43a6bb3e0a5ec23d1310`.
 - Migration `0002_rate_limit_windows.sql` applied to staging D1; table and atomic upsert/returning probe verified; probe row deleted.
 - Staging Worker `echo-ai-gateway-staging` deployed, deployment ID `be472eb3cca641b1a5df61287eebc441`.
 - Staging D1 ID: `7846a13a-0688-499e-8c5f-f068147236ea`.
@@ -25,7 +29,7 @@
 - Old counter windows pruned hourly with 24-hour retention.
 - Not a monetary spend cap.
 
-## Phase 4.5 branch in progress
+## Phase 4.5 behavior
 Branch: `phase-4-5-rate-limit-feedback`.
 - Successful public/private chat responses expose `RateLimit-Limit`, `RateLimit-Remaining` and `RateLimit-Reset` headers.
 - 429 responses include `Retry-After` and zero remaining quota.
@@ -35,7 +39,7 @@ Branch: `phase-4-5-rate-limit-feedback`.
 ## Phase 4.5 behavior
 Successful public/private chat responses include `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset`. A 429 response includes `Retry-After` and zero remaining quota. Existing thresholds are unchanged.
 
-## Phase 4.6 branch in progress
+## Phase 4.6 deployed behavior
 Branch: `phase-4-6-daily-token-budgets`.
 - Added `0003_daily_token_budgets.sql` with hashed actor and global counters.
 - Staging-only flag enables preflight token reservations before Groq, atomic per-actor and per-tier global daily ceilings, settlement to actual token usage, and release on failed provider attempts.
@@ -45,7 +49,7 @@ Branch: `phase-4-6-daily-token-budgets`.
 - Tests cover successful reserve/settle, actor budget exhaustion, missing D1 fail-closed, and global cap rollback. Await CI before merge/deploy.
 
 ## Current blocker
-Cloudflare secret listing still returns no staging `GROQ_API_KEY`. The health URL could not be independently reached by the available probe, so staging runtime smoke tests are still outstanding. Configure it in Cloudflare Dashboard → Workers & Pages → `echo-ai-gateway-staging` → Settings → Variables and Secrets. Never commit or paste the secret into chat.
+Cloudflare staging secret listing currently returns no secrets, including `GROQ_API_KEY`. The health URL could not be independently reached by the available probe, so staging runtime smoke tests are still outstanding. Configure it in Cloudflare Dashboard → Workers & Pages → `echo-ai-gateway-staging` → Settings → Variables and Secrets. Never commit or paste the secret into chat.
 
 ## Next exact actions
 1. Add staging Groq secret.
