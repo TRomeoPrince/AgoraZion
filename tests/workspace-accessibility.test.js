@@ -39,3 +39,17 @@ test('embedded workspace styles preserve keyboard focus and reduced-motion suppo
     assert.match(css, /@media[^\{]*max-width/i, workspace.name + ' must include a narrow-screen layout');
   }
 });
+
+
+test('shared workspace shell and frame sizing are present in the root experience', () => {
+  const app = read('src/app.js');
+  const css = read('styles.css');
+  for (const route of ['engineering', 'prince-os', 'little-universe', 'lumen']) {
+    assert.match(app, new RegExp('route: \\' ' + route + ' \\''));
+  }
+  assert.match(css, /\.embedded-workspace-header/);
+  assert.match(css, /\.embedded-workspace-status/);
+  assert.match(css, /\.embedded-workspace-frame/);
+  assert.match(css, /@media \(max-width: 650px\)/);
+  assert.match(css, /prefers-reduced-motion: reduce/);
+});
