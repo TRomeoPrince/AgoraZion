@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { search, sanitizeExternalEntries } from '../src/search.js';
+import { buildIndex, search, sanitizeExternalEntries } from '../src/search.js';
 import { resultMeta } from '../src/command-ui.js';
 
 test('global search can match opt-in workspace content without exposing it as the title', () => {
@@ -27,4 +27,12 @@ test('universal search attributes workspace records to the trusted registry sour
   assert.equal(resultMeta({ type: 'external', route: 'lumen', subtitle: 'Keepsake' }), 'LUMEN · Keepsake');
   assert.equal(resultMeta({ type: 'external', route: 'little-universe', subtitle: 'Little Universe · memory' }), 'Little Universe');
   assert.equal(resultMeta({ type: 'external', route: 'unknown-route', subtitle: 'Untrusted source' }), 'Workspace · Untrusted source');
+});
+
+
+test('global search discovers workspaces by capability and description, not only route labels', () => {
+  const index = buildIndex({});
+  assert.ok(search(index, 'private keepsake garden').some(item => item.route === 'lumen'));
+  assert.equal(search(index, 'local service theme handshake').some(item => item.route === 'prince-ai'), false);
+  assert.ok(search(index, 'tasks founder planning').some(item => item.route === 'prince-os'));
 });

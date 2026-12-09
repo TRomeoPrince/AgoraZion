@@ -67,5 +67,11 @@ export function markAllRead(meta, list) {
   return { ...m, read: [...new Set([...m.read, ...list.map(item => item.id)])].slice(-MAX_READ_IDS) };
 }
 
+export function markNotificationRead(meta, id) {
+  if (typeof id !== 'string' || !id || id.length > 120) return normalizeMeta(meta);
+  const m = normalizeMeta(meta);
+  return { ...m, read: [...new Set([...m.read, id])].slice(-MAX_READ_IDS) };
+}
+
 export function loadMeta(storage) { try { return normalizeMeta(JSON.parse(storage.getItem(NOTIFY_KEY) || '{}')); } catch { return normalizeMeta({}); } }
 export function persistMeta(storage, meta) { try { storage.setItem(NOTIFY_KEY, JSON.stringify(normalizeMeta(meta))); return true; } catch { return false; } }

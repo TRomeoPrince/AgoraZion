@@ -87,3 +87,22 @@ test('generated nav keeps accessibility attributes and one active-state hook per
   for (const w of WORKSPACES.filter(x => x.nav)) assert.ok(html.includes(`data-nav="${w.route}" aria-label="${w.nav.aria}" title="${w.nav.aria}"`), `sidebar ${w.route}`);
   for (const w of WORKSPACES.filter(x => x.mobile)) assert.ok(html.includes(`data-nav="${w.route}" aria-label="${w.mobile.aria}"`), `mobile ${w.route}`);
 });
+
+
+test('workspace catalog provides complete, truthful discovery metadata for every registered route', async () => {
+  const { WORKSPACE_CATALOG, workspaceCatalogEntry, discoverWorkspaces } = await import('../src/registry.js');
+  assert.deepEqual(Object.keys(WORKSPACE_CATALOG).sort(), WORKSPACES.map(w => w.route).sort());
+  for (const workspace of WORKSPACES) {
+    const entry = workspaceCatalogEntry(workspace.route);
+    assert.equal(entry.route, workspace.route);
+    assert.ok(entry.description.length >= 20, workspace.route + ' description');
+    assert.ok(['command', 'workspace', 'knowledge', 'connections', 'system'].includes(entry.category));
+    assert.ok(entry.capabilities.length > 0);
+    assert.ok(['shell', 'embedded-and-standalone', 'local-service'].includes(entry.launchMode));
+    assert.equal(entry.navigable, Boolean(workspace.nav || workspace.mobile));
+  }
+  assert.equal(workspaceCatalogEntry('not-registered'), null);
+  assert.ok(discoverWorkspaces({ capability: 'search-sharing' }).some(item => item.route === 'lumen'));
+  assert.equal(discoverWorkspaces().some(item => item.route === 'prince-ai'), false);
+  assert.equal(discoverWorkspaces({ includeHidden: true }).some(item => item.route === 'prince-ai'), true);
+});

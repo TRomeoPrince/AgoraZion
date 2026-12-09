@@ -89,3 +89,44 @@ export const galaxyWorkspaces = (list = WORKSPACES) => [...list]
     id: route, name: galaxy.name, description: galaxy.description,
     color: galaxy.color, orbit: galaxy.orbit, phase: galaxy.phase
   }));
+
+
+/* Product-level discovery metadata is separate from visual navigation metadata.
+   Consumers can describe a workspace without inferring features from its route or
+   from whether it happens to appear in a sidebar. */
+export const WORKSPACE_CATALOG = Object.freeze({
+  home: { description: 'A live overview of your projects, activity and personal workspace.', category: 'command', capabilities: ['overview', 'activity', 'navigation'], launchMode: 'shell' },
+  universe: { description: 'Explore your projects and the connected Agora Zion workspace universe.', category: 'command', capabilities: ['project-discovery', 'navigation'], launchMode: 'shell' },
+  tools: { description: 'Keep external apps, websites, bots and repositories in one launch directory.', category: 'workspace', capabilities: ['directory', 'launch'], launchMode: 'shell' },
+  engineering: { description: 'CONTINUUM: architecture, decisions, technical notes and project continuity.', category: 'workspace', capabilities: ['projects', 'notes', 'search-sharing', 'ai-context-sharing'], launchMode: 'embedded-and-standalone' },
+  'prince-os': { description: 'PRINCE OS: founder planning, projects, tasks and private operating notes.', category: 'workspace', capabilities: ['projects', 'tasks', 'notes', 'search-sharing', 'ai-context-sharing'], launchMode: 'embedded-and-standalone' },
+  'little-universe': { description: 'A private space for friendship, gratitude and shared memories.', category: 'workspace', capabilities: ['memories', 'search-sharing', 'ai-context-sharing'], launchMode: 'embedded-and-standalone' },
+  lumen: { description: 'A private keepsake garden for letters and meaningful moments.', category: 'workspace', capabilities: ['keepsakes', 'sealed-letters', 'search-sharing', 'ai-context-sharing'], launchMode: 'embedded-and-standalone' },
+  lab: { description: 'Capture, shape and develop ideas and experiments.', category: 'knowledge', capabilities: ['ideas', 'experiments'], launchMode: 'shell' },
+  timeline: { description: 'Review milestones and the history of your work.', category: 'knowledge', capabilities: ['milestones', 'history'], launchMode: 'shell' },
+  vault: { description: 'Keep important words and sealed archives in one place.', category: 'knowledge', capabilities: ['archives', 'sealed-letters'], launchMode: 'shell' },
+  connect: { description: 'Manage the connections that link independent workspaces to Agora Zion.', category: 'connections', capabilities: ['workspace-connections', 'privacy-controls'], launchMode: 'shell' },
+  'prince-ai': { description: 'PrinceAI and SENTINEL integration entry point; runtime availability depends on its local service.', category: 'connections', capabilities: ['local-ai-bridge', 'theme-handshake'], launchMode: 'local-service' },
+  settings: { description: 'Control appearance, local preferences and application settings.', category: 'system', capabilities: ['appearance', 'preferences'], launchMode: 'shell' }
+});
+
+export function workspaceCatalogEntry(route) {
+  const workspace = WORKSPACES.find(item => item.route === route);
+  const metadata = WORKSPACE_CATALOG[route];
+  if (!workspace || !metadata) return null;
+  return Object.freeze({
+    route: workspace.route,
+    label: workspace.label,
+    ...metadata,
+    navigable: Boolean(workspace.nav || workspace.mobile)
+  });
+}
+
+export function discoverWorkspaces({ category, capability, includeHidden = false } = {}) {
+  return WORKSPACES
+    .map(workspace => workspaceCatalogEntry(workspace.route))
+    .filter(Boolean)
+    .filter(item => includeHidden || item.navigable)
+    .filter(item => !category || item.category === category)
+    .filter(item => !capability || item.capabilities.includes(capability));
+}
