@@ -37,6 +37,14 @@
 - 429 responses include `Retry-After` and zero remaining quota.
 - Existing thresholds are unchanged: public 6/minute, private 30/minute.
 
+## Phase 4.6 — daily token budgets (implementation branch)
+- Added migration `0003_daily_token_budgets.sql` for hashed actor/global daily token counters.
+- Staging-only enforcement uses preflight reservations (estimated prompt + max output), atomic D1 upserts, settlement to actual provider token usage and release on failed provider attempts.
+- Defaults: public visitor 30k/day, public shared ceiling 250k/day; private account 150k/day, private shared ceiling 1m/day. Configurable via staging Wrangler vars; resets at 00:00 UTC.
+- Authenticated usage endpoint reports account daily limit, used, reserved and remaining tokens.
+- This is token-budget protection, not a precise USD/UGX spend cap. Reservations can remain reserved until UTC midnight if a Worker terminates before settlement.
+- Branch: `phase-4-6-daily-token-budgets`; awaiting CI, merge and staging migration/deployment.
+
 ## Remaining blockers
 - Staging secret `GROQ_API_KEY` remains absent. Live inference tests cannot run.
 - Production Worker and production secret remain unchanged.
