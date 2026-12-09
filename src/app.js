@@ -482,6 +482,7 @@ function renderVault() {
 function gitRepo(r) {return `<div class="github-repo"><div><strong>${e(r.name)}</strong><p>${e(r.description||'Public repository')}</p></div>${r.url?external(r.url,'View ↗'):''}</div>`;}
 function renderSettings() {
  const git = state.github;
+ const privacyRows = SHAREABLE_WORKSPACES.map(({route,label}) => { const p=privacySettings[route]||{search:false,ai:false}; return '<div class="privacy-permission-row"><div><strong>'+e(label)+'</strong><small>Independent local workspace</small></div><label><input type="checkbox" data-privacy-workspace="'+e(route)+'" data-privacy-capability="search" role="switch" '+(p.search?'checked':'')+'> Publish to search</label><label><input type="checkbox" data-privacy-workspace="'+e(route)+'" data-privacy-capability="ai" role="switch" '+(p.ai?'checked':'')+'> Allow ECHO AI</label></div>'; }).join('');
  return `${sectionTop('MAKE IT YOURS','Make Agora Zion yours.','One place to shape your experience and protect your work. Change the details, keep the memories.')}
  <div class="settings-grid"><section class="surface-card settings-card"><h2>Your identity</h2><p>This is your space. Name it the way you want it to feel.</p><form id="profile-form" class="form-stack"><label class="field-label">What should Agora Zion call you?<input class="input" name="name" maxlength="60" value="${e(state.profile.name)}" required></label><label class="field-label">Public GitHub username<input class="input" name="github" maxlength="39" pattern="[A-Za-z0-9-]+" value="${e(state.profile.github)}" required></label><button class="primary-btn" type="submit">Save preferences ↗</button></form></section>
  <section class="surface-card settings-card theme-settings-card"><h2>Choose your appearance</h2><p>One appearance system across Agora Zion. Choose the original palette, CONTINUUM’s editorial look, or Little Universe’s starry warmth.</p>
@@ -699,12 +700,13 @@ function handleClick(event){
  }
 }
 function handleChange(event){
+ if(event.target.matches('[data-privacy-workspace][data-privacy-capability]')){updateWorkspacePermission(event.target.dataset.privacyWorkspace,event.target.dataset.privacyCapability,event.target.checked);return;}
  if(event.target.id==='motion-toggle'){state.profile.reducedMotion=event.target.checked;save();render();}
  if(event.target.id==='import-input'){importBackup(event.target.files?.[0]);event.target.value='';}
 }
 function handleInput(event) {if(event.target.id==='universe-search'){universeSearch=event.target.value;updateUniverseSearch();}if(event.target.id==='tool-search'){toolSearch=event.target.value;updateToolDirectory();}if(event.target.id==='connect-repo-search'){updateConnectRepoSearch(main,event.target.value);}}
 function init(){
- initEchoAI();
+ initEchoAI({ getWorkspaceAIContext: () => buildAIContext(workspaceContexts, privacySettings) });
  window.addEventListener('storage',event=>{
   if(event.key!==STORAGE_KEY || !event.newValue)return;
   try{
