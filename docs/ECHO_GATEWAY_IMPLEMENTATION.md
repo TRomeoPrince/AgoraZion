@@ -17,9 +17,9 @@ Successful chat responses expose `usage_persisted`. Authenticated `GET /v1/usage
 - PR #18 (Phase 4.2) merged.
 - PR #19 (Phase 4.3) merged as `41d17f54de1e16d3aa784813252df3e0b0b1c9e9`.
 - PR quality run #392 passed syntax, all unit tests, source validation and service-worker cache guard.
-- Staging Worker `echo-ai-gateway-staging` updated with the Phase 4.3 module graph and D1 binding (deployment ID `74a94f874f114cb28798d01feee0c6b2`).
+- Staging Worker `echo-ai-gateway-staging` updated with the Phase 4.3 module graph and D1 binding (deployment ID `74a94f874f114cb28798d01feee0c6b2`); its workers.dev endpoint is enabled at `https://echo-ai-gateway-staging.echo-hub-romeo.workers.dev`.
 - Staging D1 database `echo-ai-usage-staging` created in EEUR; schema and indexes applied and verified.
-- Staging `GROQ_API_KEY` is not configured. Provider inference cannot yet be smoke-tested.
+- Staging `GROQ_API_KEY` is not configured (Cloudflare secret listing is empty). Provider inference cannot yet be smoke-tested.
 - Production Worker `echo-ai-gateway` and its secret remain unchanged.
 - Hard spend limits and distributed rate limiting are not implemented.
 
