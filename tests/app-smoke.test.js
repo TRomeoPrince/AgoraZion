@@ -332,7 +332,7 @@ test('embedded workspaces share a consistent responsive shell with truthful load
   for (const route of ['engineering', 'prince-os', 'little-universe', 'lumen']) {
     nav(route);
     assert.match(page(), new RegExp('data-workspace-shell="' + route + '"'));
-    assert.match(page(), new RegExp('data-workspace-frame[^>]*data-workspace-route="' + route + '"'));
+    assert.match(page(), new RegExp('data-workspace-frame[^>]*data-module="' + route + '"[^>]*data-workspace-route="' + route + '"'));
     assert.match(page(), /data-frame-status/);
     assert.match(page(), /data-action="reload-workspace"/);
     assert.match(page(), /Open standalone/);
