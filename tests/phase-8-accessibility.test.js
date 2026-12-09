@@ -117,3 +117,17 @@ test('PRINCE OS generated form controls remain programmatically labelled', () =>
   assert.match(layout, /return "<label class='field'><span>"[\s\S]*<textarea name='/);
   assert.match(layout, /return "<label class='field'><span>"[\s\S]*<select name='/);
 });
+
+test('LUMEN editor validation is field-associated and announced to assistive technology', () => {
+  const html = read('lumen/index.html');
+  const app = read('lumen/app.js');
+  assert.match(html, /id="editorError" role="alert" aria-live="assertive" hidden/);
+  for (const id of ['entryTitle', 'entryBody', 'entryDate', 'entryOpenDate']) {
+    assert.match(html, new RegExp('id="' + id + '"[^>]*aria-describedby="editorError"'));
+  }
+  assert.match(app, /function showEditorError\(field, message\)/);
+  assert.match(app, /field\?\.setAttribute\('aria-invalid', 'true'\)/);
+  assert.match(app, /Choose the day you want to remember/);
+  assert.match(app, /Choose a date to open this letter/);
+  assert.match(app, /function clearEditorError\(\)/);
+});
