@@ -8,6 +8,7 @@ import { THEME_COLORS, isTheme } from './themes.js';
 import { initEchoAI } from './echo-ai-ui.js';
 import { ROUTE_LABELS, isRoute, galaxyWorkspaces } from './registry.js';
 import { loadActivity, persistActivity, snapshotState, diffSnapshots, appendActivity, describeActivity } from './activity.js';
+import { CONNECTION_SPACES, createConnection, loadConnections, persistConnections } from './relations.js';
 import { sanitizeExternalEntries } from './search.js';
 import { loadPrivacySettings, savePrivacySettings, setPrivacyPermission, sanitizeWorkspacePayload, workspaceRouteForFrame, buildAIContext, SHAREABLE_WORKSPACES } from './workspace-privacy.js';
 import { createUnifiedBackup, validateUnifiedBackup, restoreUnifiedBackup } from './workspace-backup.js';
@@ -45,6 +46,7 @@ const routeName = () => { const r = location.hash.replace(/^#\/?/, '').split('?'
 let notifications = { refresh() {}, recordExport() {} };
 let activityLog = [];
 let activitySnapshot = null;
+let connections = loadConnections(localStorage);
 const externalSearchIndex = new Map();
 let privacySettings = loadPrivacySettings();
 const workspaceContexts = Object.create(null);
@@ -382,6 +384,18 @@ function renderToolbox() {
       <div class="heading-inline"><div><h2>Recently active</h2><small>A shared pulse from your Agora Zion workspaces.</small></div><a class="text-link" href="#/timeline">Open Time Machine ↗</a></div>
       <div class="toolbox-activity-list">${activityLog.slice(0,4).map(item=>`<a class="toolbox-activity-item" href="#/${e(item.workspace)}"><span class="toolbox-activity-mark" aria-hidden="true">✦</span><span><strong>${e(describeActivity(item))}</strong><small>${e(labels[item.workspace]||'Agora Zion')} · ${e(new Date(item.at).toLocaleString())}</small></span><span aria-hidden="true">↗</span></a>`).join('') || '<p class="muted">Your recent workspace activity will appear here.</p>'}</div>
     </section>
+    <section class="workspace-connections surface-card">
+      <div class="heading-inline"><div><h2>Connected work</h2><small>Link related work across spaces without copying private records.</small></div><span class="activity-count">${connections.length} links</span></div>
+      <form id="connection-form" class="connection-form">
+        <label class="field-label">Connection title<input class="input" name="title" maxlength="120" placeholder="e.g. TaskHarbor launch checklist" required></label>
+        <label class="field-label">From<select class="input" name="from" required>${Object.entries(CONNECTION_SPACES).map(([id,label])=>`<option value="${e(id)}">${e(label)}</option>`).join('')}</select></label>
+        <label class="field-label">Connect to<select class="input" name="to" required>${Object.entries(CONNECTION_SPACES).map(([id,label])=>`<option value="${e(id)}" ${id==='tools'?'selected':''}>${e(label)}</option>`).join('')}</select></label>
+        <label class="field-label">Direct record link <span class="muted">(optional)</span><input class="input" name="url" type="url" maxlength="2048" placeholder="https://…"></label>
+        <button class="primary-btn" type="submit">＋ Create connection</button>
+      </form>
+      <div class="connection-list">${connections.map(item=>`<article class="connection-item"><div><strong>${e(item.title)}</strong><small>${e(CONNECTION_SPACES[item.from])} <span aria-hidden="true">↔</span> ${e(CONNECTION_SPACES[item.to])}</small></div><div class="connection-actions"><a class="text-link" href="${e(item.url||('#/'+item.to))}" ${item.url?'target="_blank" rel="noopener noreferrer"':''}>Open ↗</a><button class="ghost-btn" type="button" data-action="delete-connection" data-id="${e(item.id)}" aria-label="Remove ${e(item.title)}">Remove</button></div></article>`).join('') || '<p class="muted">No connections yet. Add one to link related work across your spaces.</p>'}</div>
+      <p class="connection-privacy">Only the title, workspace names and optional destination URL are stored here. Notes, letters, tasks and other workspace contents stay where they were created.</p>
+    </section>
     <section class="connect-launch-card"><div><div class="eyebrow">ACCOUNT CONNECTIONS</div><h2>Bring your services closer.</h2><p>Connect GitHub and manage the accounts that belong to you.</p></div><a class="primary-btn" href="#/connect">Open Echo Connect ↗</a></section>
     <section class="toolbox-controls" aria-label="Find a tool">
       <label class="tool-search-wrap"><span aria-hidden="true">⌕</span><input id="tool-search" type="search" placeholder="Search tools, projects and repositories…" value="${e(toolSearch)}" autocomplete="off"></label>
@@ -577,6 +591,15 @@ function handleSubmit(event) {
  // Read the attribute, not the property: editor forms contain <input name="id">, and browsers then expose that input as form.id, shadowing the form's real id.
  const formId=typeof form.getAttribute==='function'?form.getAttribute('id'):form.id;
  if(!formId)return;event.preventDefault();const d=formData(form);
+ if(formId==='connection-form'){
+   try {
+     const item=createConnection({title:d.title,from:d.from,to:d.to,url:d.url});
+     connections=[item,...connections];
+     if(!persistConnections(localStorage,connections)){connections=loadConnections(localStorage);throw new Error('This browser could not save the connection.');}
+     render();toast('Workspace connection created.');
+   } catch(error) { toast(error.message||'Could not create this connection.','error'); }
+   return;
+ }
  if(formId==='intention-form'){const text=(d.intention||'').trim();if(!text)return;state.intentions[todayISO()]=text;save();render();toast('Your next step is saved. You’ve got this.');return;}
  if(formId==='profile-form'){state.profile.name=d.name.trim();state.profile.github=d.github.trim();save();render();toast('This space feels a little more like you.');return;}
  if(formId==='tool-form'){
@@ -698,6 +721,11 @@ function handleClick(event){
    const moved=canvas?.moveSelectedDepth(Number(target.dataset.delta)||0);
    if(!moved)toast('Select a planet in the constellation first.');
    return;
+ }
+ if(a==='delete-connection'){
+   connections=connections.filter(item=>item.id!==id);
+   if(!persistConnections(localStorage,connections)){connections=loadConnections(localStorage);toast('Connection could not be removed.','error');return;}
+   render();toast('Connection removed.');return;
  }
  if(a==='new-tool')toolEditor();
  if(a==='edit-tool')toolEditor(id);
