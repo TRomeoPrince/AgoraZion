@@ -33,6 +33,8 @@ Make Agora Zion and its embedded workspaces feel like one coherent application w
 - Shared shell surfaces use the existing active theme tokens rather than introducing another palette.
 - Added reduced-motion overrides for the new shared shell.
 - Retained the seven existing theme definitions and the existing theme-token handshake with embedded workspaces.
+- Brought Little Universe onto the same full token contract as the other embedded workspaces: surfaces, text, accents, buttons, typography, shadows and control radii now consume the active Agora appearance while preserving its standalone day/night fallback.
+- Added a dedicated theme-parity regression test and refreshed Little Universe's own offline cache version.
 - Added smoke coverage proving that CONTINUUM, PRINCE OS, Little Universe and LUMEN all receive each of the seven registered themes through their existing bridge identities.
 
 ### Safety and preservation

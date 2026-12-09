@@ -1,4 +1,5 @@
 import { registerWorkspaceContextProvider, refreshWorkspaceContext, publishWorkspaceActivity } from '../src/workspace-bridge.js';
+import { isTheme } from '../src/themes.js';
 import {
   STORE_KEY, MAX_MEMORIES, CATEGORY_LABELS, CATEGORIES,
   freshArchive, normalizeArchive, newMemory, starPosition, escapeHtml, cleanText, selectNext, buildWorkspaceContext
@@ -385,11 +386,52 @@ if ("serviceWorker" in navigator && location.protocol !== "file:") {
   window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(() => {}));
 }
 
-window.addEventListener('agora:appearance', event => {
-  window.__agoraTheme = event.detail.theme;
+function applyAgoraAppearance(theme, tokens = {}) {
+  if (!isTheme(theme)) return;
+  const root = document.documentElement;
+  const set = (name, value) => {
+    if (typeof value === 'string' && value.trim()) root.style.setProperty(name, value.trim());
+  };
+  const card = tokens.card || {};
+  const button = tokens.button || {};
+  const input = tokens.input || {};
+  const hero = tokens.hero || {};
+
+  // Keep Little Universe's own visual identity, while bringing its everyday
+  // surfaces, typography, controls and accent into the active Agora theme.
+  set('--bg', tokens.canvas);
+  set('--text', tokens.ink);
+  set('--muted', tokens.muted);
+  set('--surface', tokens.surface || card.background);
+  set('--surface2', tokens.surfaceSoft);
+  set('--line', tokens.border);
+  set('--gold', tokens.accent);
+  set('--gold-dark', tokens.accentHover || tokens.accent);
+  set('--cream', tokens.surfaceSoft || tokens.surface);
+  set('--button', button.background || tokens.nav);
+  set('--button-text', button.color || tokens.ink);
+  set('--shadow', card.shadow || tokens.shadow);
+  set('--serif', tokens.fontHeadline);
+  set('--sans', tokens.fontBody);
+  set('--agora-card-radius', card.radius || tokens.radiusCard);
+  set('--agora-control-radius', button.radius || tokens.radiusControl);
+  set('--agora-input-radius', input.radius || tokens.radiusInput);
+  set('--agora-hero-background', hero.background);
+  set('--agora-hero-text', hero.text);
+  set('--agora-hero-muted', hero.heroMuted);
+  set('--agora-hero-accent', hero.heroAccent);
+  set('--agora-hero-glow', hero.brandGlow);
+
+  root.dataset.agoraTheme = theme;
+  root.dataset.theme = /dark$/.test(theme) || theme === 'dark' ? 'night' : 'day';
+  root.style.colorScheme = tokens.colorScheme === 'dark' ? 'dark' : 'light';
   document.body.classList.add('agora-embedded');
-  document.documentElement.dataset.theme = /dark$/.test(event.detail.theme) ? 'night' : 'day';
+  window.__agoraTheme = theme;
+  window.__agoraThemeTokens = tokens;
   render();
+}
+window.addEventListener('agora:appearance', event => {
+  applyAgoraAppearance(event.detail?.theme, event.detail?.tokens || window.__agoraThemeTokens || {});
 });
 
 
