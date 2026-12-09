@@ -25,7 +25,7 @@
 - Staging Worker secret `GROQ_API_KEY` is not configured; no inference runtime smoke test has been possible.
 - Production Worker remains unchanged.
 - No hard spend limits or globally consistent rate limiting. Usage telemetry is not budget enforcement.
-- GitHub Pages deployment for merge commit is still running at last check.
+- GitHub Pages deployment for merge commit completed successfully.
 
 ## Next actions
 1. Add `GROQ_API_KEY` securely to staging Worker `echo-ai-gateway-staging`; never paste it into Git or chat.
