@@ -788,12 +788,12 @@ function handleClick(event){
      if(frame.dataset.handshakeTimer){clearTimeout(Number(frame.dataset.handshakeTimer));delete frame.dataset.handshakeTimer;}
      frame.dataset.workspaceReady='false';
      if(shell)shell.dataset.frameState='loading';
-     if(status)status.textContent='Opening workspace…';
+     if(status)status.lastChild ? status.lastChild.textContent='Opening workspace…' : status.textContent='Opening workspace…';
      frame.src=frame.src;
      const timer=setTimeout(()=>{
        if(frame.dataset.workspaceReady!=='true'){
          if(shell)shell.dataset.frameState='error';
-         if(status)status.textContent='Workspace did not respond. Try Reload or open standalone.';
+         if(status)status.lastChild ? status.lastChild.textContent='Workspace did not respond. Try Reload or open standalone.' : status.textContent='Workspace did not respond. Try Reload or open standalone.';
        }
      },12000);
      frame.dataset.handshakeTimer=String(timer);
