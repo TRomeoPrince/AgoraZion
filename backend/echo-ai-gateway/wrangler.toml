@@ -1,0 +1,6 @@
+name = "echo-ai-gateway"
+main = "worker.js"
+compatibility_date = "2026-12-08"
+
+# Set GROQ_API_KEY as a Cloudflare Worker secret.
+# Do not commit credentials or local .dev.vars files.
