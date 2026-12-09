@@ -254,7 +254,7 @@ function render() {
     button.setAttribute('aria-pressed', String(active));
   });
 }
-function embeddedWorkspaceShell({ route, eyebrow, title, description, frameTitle, src, standalone, sourceUrl, sourceLabel, loading = 'lazy' }) {
+function embeddedWorkspaceShell({ route, eyebrow, title, description, frameTitle, src, standalone, sourceUrl, sourceLabel, frameId = route + '-frame', loading = 'lazy' }) {
   return `
     <section class="surface-card embedded-workspace-shell" data-workspace-shell="${e(route)}" data-frame-state="loading" aria-label="${e(title)} workspace">
       <header class="embedded-workspace-header">
@@ -270,7 +270,7 @@ function embeddedWorkspaceShell({ route, eyebrow, title, description, frameTitle
           <a class="text-link embedded-source-link" href="${e(sourceUrl)}" target="_blank" rel="noopener noreferrer">${e(sourceLabel)} ↗</a>
         </div>
       </header>
-      <iframe class="embedded-workspace-frame" data-workspace-frame data-module="${e(route)}" data-workspace-route="${e(route)}" title="${e(frameTitle)}" src="${e(src)}" loading="${e(loading)}" referrerpolicy="no-referrer"></iframe>
+      <iframe id="${e(frameId)}" class="embedded-workspace-frame" data-workspace-frame data-module="${e(route)}" data-workspace-route="${e(route)}" title="${e(frameTitle)}" src="${e(src)}" loading="${e(loading)}" referrerpolicy="no-referrer"></iframe>
     </section>`;
 }
 function setupEmbeddedWorkspaceFrames() {
@@ -305,6 +305,7 @@ function renderEngineering() {
       standalone: 'continuum/index.html',
       sourceUrl: 'https://github.com/TRomeoPrince/CONTINUUM',
       sourceLabel: 'Source',
+      frameId: 'engineering-frame',
       loading: 'eager'
     })}`;
 }
@@ -384,7 +385,8 @@ function renderPrinceOS() {
       src: 'prince-os/index.html?embed=1',
       standalone: 'prince-os/index.html',
       sourceUrl: 'https://github.com/TRomeoPrince/Random1',
-      sourceLabel: 'Source',
+      sourceLabel: 'Standalone source',
+      frameId: 'prince-os-frame',
       loading: 'eager'
     })}`;
 }
