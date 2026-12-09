@@ -1,4 +1,4 @@
-name: Import standalone projects
+name: Import selected Agora Zion projects
 
 on:
   workflow_dispatch:
@@ -21,7 +21,7 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Import repositories and open review pull request
+      - name: Import selected source repositories and open review pull request
         env:
           GH_TOKEN: ${{ github.token }}
           SOURCE_REPO_READ_TOKEN: ${{ secrets.SOURCE_REPO_READ_TOKEN }}
@@ -29,35 +29,20 @@ jobs:
         run: |
           set -euo pipefail
 
-          branch="integration/import-projects-${GITHUB_RUN_ID}"
+          branch="integration/import-selected-projects-${GITHUB_RUN_ID}"
           git config user.name "agora-zion-import[bot]"
           git config user.email "agora-zion-import[bot]@users.noreply.github.com"
           git switch -c "$branch"
 
+          # Only the owner-approved scope belongs here.
           # Format: owner/repository|source-branch|destination-prefix|visibility
           imports=(
+            "TRomeoPrince/Random1|main|projects/prince-os|public"
             "TRomeoPrince/SENTINEL.|main|projects/sentinel|public"
-            "TRomeoPrince/SPARK|main|projects/spark|public"
-            "TRomeoPrince/PrinceAI|main|projects/prince-ai|private"
-            "TRomeoPrince/GOLD_AI|main|projects/gold-ai|private"
-            "TRomeoPrince/GOLD_AI_client|main|projects/gold-ai-client|public"
-            "TRomeoPrince/GOLD_AI_client-app|main|projects/gold-ai-mobile|private"
-            "TRomeoPrince/GOLD_AMD_EA|main|projects/gold-amd-ea|private"
-            "TRomeoPrince/TradingEA|main|projects/trading-ea|private"
-            "TRomeoPrince/Scalper|main|projects/scalper|private"
-            "TRomeoPrince/XAUUSD-AMD-Hybrid-Scalper|main|projects/xauusd-amd-hybrid-scalper|private"
-            "TRomeoPrince/Bible-AI|main|projects/bible-ai|public"
-            "TRomeoPrince/Virtual_AI-predictor|main|projects/virtual-ai-predictor|private"
-            "TRomeoPrince/TaskHarbor|main|projects/taskharbor|public"
-            "TRomeoPrince/PTube|master|projects/ptube|public"
-            "TRomeoPrince/Telegram_JournalingBot|main|projects/telegram-journaling-bot|private"
-            "TRomeoPrince/TG-CHANNEL-MANAGER|main|projects/tg-channel-manager|public"
-            "TRomeoPrince/TG-Invite_tracker|main|projects/tg-invite-tracker|public"
-            "TRomeoPrince/TG-Invite_tracker_bot|main|projects/tg-invite-tracker-bot|public"
-            "TRomeoPrince/TG-SubscriberManager|main|projects/tg-subscriber-manager|private"
-            "TRomeoPrince/BetPawa_Virtual_Predictor|main|projects/betpawa-virtual-predictor|public"
-            "TRomeoPrince/TRPFunding|main|projects/trpfunding|private"
-            "TRomeoPrince/combinedBot|main|projects/combined-bot|public"
+            "TRomeoPrince/CONTINUUM|main|projects/continuum|public"
+            "TRomeoPrince/random3|main|projects/memory/glowkeep|public"
+            "TRomeoPrince/random4|main|projects/memory/lumen|public"
+            "TRomeoPrince/rand0|main|projects/memory/little-universe|public"
           )
 
           imported=()
@@ -91,43 +76,45 @@ jobs:
           done
 
           if (( ${#imported[@]} == 0 )); then
-            echo "No repositories were imported. Check existing destinations and SOURCE_REPO_READ_TOKEN."
+            echo "No repositories were imported. Check destinations and source access."
             exit 0
           fi
 
           git push origin "$branch"
 
-          imported_text="$(printf '%s\n' "${imported[@]}")"
-          skipped_private_text="$(printf '%s\n' "${skipped_private[@]:-}")"
-          skipped_existing_text="$(printf '%s\n' "${skipped_existing[@]:-}")"
+          imported_text="$(printf '%s\\n' "${imported[@]}")"
+          skipped_private_text="$(printf '%s\\n' "${skipped_private[@]:-}")"
+          skipped_existing_text="$(printf '%s\\n' "${skipped_existing[@]:-}")"
 
-          body="$(printf '%s\n' \
-            '## Standalone project import' \
-            '' \
-            'This PR imports source repositories into `projects/` using Git subtree, retaining their commit histories.' \
-            '' \
-            '**Imported**' \
-            '```' \
-            "$imported_text" \
-            '```' \
-            '' \
-            '**Skipped private repositories (token missing)**' \
-            '```' \
-            "$skipped_private_text" \
-            '```' \
-            '' \
-            '**Skipped because destination already exists**' \
-            '```' \
-            "$skipped_existing_text" \
-            '```' \
-            '' \
-            '- Original repositories were not modified.' \
-            '- No production deployments, databases, or secrets were migrated.' \
-            '- Review source history, licenses, submodules, deployment configuration, and secrets before merging.' \
+          body="$(printf '%s\\n' \\
+            '## Selected project import' \\
+            '' \\
+            'This PR imports the approved source repositories into `projects/` using Git subtree, retaining their commit histories.' \\
+            '' \\
+            '**Imported**' \\
+            '```' \\
+            "$imported_text" \\
+            '```' \\
+            '' \\
+            '**Skipped private repositories (token missing)**' \\
+            '```' \\
+            "$skipped_private_text" \\
+            '```' \\
+            '' \\
+            '**Skipped because destination already exists**' \\
+            '```' \\
+            "$skipped_existing_text" \\
+            '```' \\
+            '' \\
+            '- Original repositories were not modified.' \\
+            '- SPARK and its child project are explicitly excluded.' \\
+            '- Bible AI, Prince AI, and unrelated older projects are excluded.' \\
+            '- No production deployments, databases, or secrets were migrated.' \\
+            '- Review code, history, licenses, submodules, deployment configuration, and secrets before merging.' \\
             '- This PR is intentionally not auto-merged. The repository owner must review and approve it.')"
 
-          gh pr create \
-            --base main \
-            --head "$branch" \
-            --title "Import independent projects into Agora Zion" \
+          gh pr create \\
+            --base main \\
+            --head "$branch" \\
+            --title "Import selected projects into Agora Zion" \\
             --body "$body"
