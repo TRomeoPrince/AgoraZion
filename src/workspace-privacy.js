@@ -11,7 +11,10 @@ export const SHAREABLE_WORKSPACES = Object.freeze([
 ]);
 const allowedRoutes = new Set(SHAREABLE_WORKSPACES.map(item => item.route));
 const cleanText = (value, limit) => typeof value === 'string'
-  ? value.replace(/[\u0000-\u0008\u000B\u000C-\u001F\u007F]/g, ' ').trim().slice(0, limit)
+  ? value.replace(/[\u0000-\u001f\u007f]/g, ' ').trim().slice(0, limit)
+  : '';
+const cleanContext = (value, limit) => typeof value === 'string'
+  ? value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, ' ').trim().slice(0, limit)
   : '';
 
 export function defaultPrivacySettings() {
@@ -63,7 +66,7 @@ export function sanitizeWorkspacePayload(route, payload, permissions) {
       });
     }
   }
-  const aiContext = permission.ai ? cleanText(payload.aiContext, CONTEXT_LIMIT_PER_WORKSPACE) : '';
+  const aiContext = permission.ai ? cleanContext(payload.aiContext, CONTEXT_LIMIT_PER_WORKSPACE) : '';
   return { searchEntries, aiContext };
 }
 export function buildAIContext(contexts, permissions) {
@@ -75,7 +78,7 @@ export function buildAIContext(contexts, permissions) {
     const heading = '## ' + label + '\n';
     const available = Math.min(CONTEXT_LIMIT_PER_WORKSPACE - heading.length, remaining - heading.length);
     if (available <= 0) continue;
-    const value = cleanText(contexts?.[route]?.aiContext, CONTEXT_LIMIT_PER_WORKSPACE).slice(0, available);
+    const value = cleanContext(contexts?.[route]?.aiContext, CONTEXT_LIMIT_PER_WORKSPACE).slice(0, available);
     if (!value) continue;
     const section = heading + value;
     sections.push(section);
