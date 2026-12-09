@@ -6,7 +6,7 @@
 
 ## Exact continuation point
 
-The ECHO AI gateway policy module has been integrated into a repository-owned Cloudflare Worker entrypoint. The latest known commit at the time this file was prepared is the Worker test commit; additional documentation/config commits may follow in the same branch.
+The ECHO AI gateway policy module has been integrated into a repository-owned Cloudflare Worker entrypoint. The latest known code correction is `222d3d48e1c23cf900f6c9a846e57c85921a79f1`, which fixes an extra closing brace reported by CI in the new private-chat handler.
 
 ## What changed
 
@@ -25,9 +25,9 @@ A CI failure revealed a pre-existing bug in `src/relations.js`: the control-char
 
 ## Next exact actions
 
-1. Inspect GitHub Actions for PR #18. The first run failed three `relations.test.js` assertions; those point to the sanitizer regex bug now fixed on this branch.
-2. If a rerun is still pending, inspect its job and logs. If a new run has not started, use the repository workflow controls or push a follow-up documentation update to trigger CI.
-3. Verify that `npm test` passes all tests, including the two new ECHO suites and relations tests.
+1. Inspect GitHub Actions after commit `222d3d48e1c23cf900f6c9a846e57c85921a79f1`; CI run #378 failed at syntax check due to one extra closing brace, now removed.
+2. Confirm CI runs on the latest PR head. If not, trigger it with a harmless documentation update.
+3. Verify `npm test` passes all tests, including both ECHO suites and relations tests.
 4. Verify `npm run check` passes.
 5. Compare `backend/echo-ai-gateway/worker.js` against the live Worker source before any upload.
 6. Implement persistent usage tracking and budget enforcement only after provisioning a real Cloudflare binding/database. Current production Worker has only `GROQ_API_KEY`; no usage DB/KV binding was found.
