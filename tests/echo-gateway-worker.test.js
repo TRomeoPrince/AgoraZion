@@ -259,3 +259,51 @@ test("global daily token ceiling rolls back actor reservation and blocks provide
   assert.equal(res.status,429);assert.match((await res.json()).error,/Agora Zion has reached/);
   assert.equal(budgetWrites,2);assert.equal(rollback,true);assert.equal(providerCalled,false);
 });
+
+
+test("admin analytics require an authenticated allowlisted administrator", async () => {
+  let analyticsQueries=0;
+  globalThis.fetch=async(url)=>String(url).includes("/api/auth/me")?response({user:{id:"ordinary-user"}}):response({});
+  const db={prepare(){analyticsQueries++;return{bind(){return{async all(){return{results:[]}}}}}}};
+  const req=new Request("https://echo.test/v1/admin/usage?days=7",{headers:{Authorization:"Bearer "+"a".repeat(48)}});
+  const res=await worker.fetch(req,{...env,USAGE_DB:db,ADMIN_USER_IDS:"admin-user"});
+  const body=await res.json();
+  assert.equal(res.status,403);
+  assert.match(body.error,/Administrator access is required/);
+  assert.equal(analyticsQueries,0);
+});
+
+test("admin analytics return aggregate trends, model routing, pseudonymous accounts and shared budgets", async () => {
+  const queries=[];
+  globalThis.fetch=async(url)=>String(url).includes("/api/auth/me")?response({user:{id:"admin-user"}}):response({});
+  const db={prepare(sql){return{bind(...args){queries.push({sql,args});return{async all(){
+    if(sql.includes("GROUP BY access_tier"))return{results:[{access_tier:"private",requests:4,prompt_tokens:120,completion_tokens:80,total_tokens:200,fallback_requests:1,actors:2}]};
+    if(sql.includes("date(created_at"))return{results:[{day:"2026-12-09",access_tier:"private",requests:4,total_tokens:200}]};
+    if(sql.includes("GROUP BY model"))return{results:[{model:"openai/gpt-oss-120b",routed_model:"openai/gpt-oss-120b",access_tier:"private",requests:4,total_tokens:200,fallback_requests:1}]};
+    if(sql.includes("substr(actor_hash"))return{results:[{account_ref:"abcdef012345",requests:4,total_tokens:200,fallback_requests:1}]};
+    if(sql.includes("ai_budget_windows"))return{results:[{access_tier:"public",reserved_tokens:10,used_tokens:40},{access_tier:"private",reserved_tokens:20,used_tokens:100}]};
+    throw new Error("Unexpected admin analytics SQL: "+sql);
+  }}}}};
+  const req=new Request("https://echo.test/v1/admin/usage?days=7",{headers:{Authorization:"Bearer "+"b".repeat(48)}});
+  const res=await worker.fetch(req,{...env,USAGE_DB:db,ADMIN_USER_IDS:"other-admin,admin-user",GLOBAL_PUBLIC_DAILY_TOKEN_LIMIT:"250000",GLOBAL_PRIVATE_DAILY_TOKEN_LIMIT:"1000000"});
+  const body=await res.json();
+  assert.equal(res.status,200);
+  assert.equal(body.analytics.period_days,7);
+  assert.equal(body.analytics.summary[0].total_tokens,200);
+  assert.equal(body.analytics.daily[0].day,"2026-12-09");
+  assert.equal(body.analytics.models[0].model,"openai/gpt-oss-120b");
+  assert.equal(body.analytics.top_private_accounts[0].account_ref,"abcdef012345");
+  assert.equal(body.analytics.daily_budgets.public.used_tokens,40);
+  assert.equal(body.analytics.daily_budgets.private.remaining_tokens,999880);
+  assert.ok(queries.every(query=>!query.sql.includes("prompt")&&!query.sql.includes("completion")));
+  assert.equal(JSON.stringify(body).includes("admin-user"),false);
+});
+
+test("admin access endpoint returns only the signed-in user's own allowlist status", async () => {
+  globalThis.fetch=async(url)=>String(url).includes("/api/auth/me")?response({user:{id:"admin-user"}}):response({});
+  const req=new Request("https://echo.test/v1/admin/access",{headers:{Authorization:"Bearer "+"c".repeat(48)}});
+  const res=await worker.fetch(req,{...env,ADMIN_USER_IDS:"admin-user"});
+  const body=await res.json();
+  assert.equal(res.status,200);
+  assert.deepEqual(body.access,{is_admin:true,configuration_required:false,user_id:"admin-user"});
+});
