@@ -167,7 +167,8 @@ test("private usage telemetry persists hashed identity and token counters only",
 test("usage telemetry failure does not break a successful chat response", async () => {
  globalThis.fetch=async()=>response({model:"openai/gpt-oss-20b",choices:[{message:{content:"Public answer."}}],usage:{prompt_tokens:3,completion_tokens:2,total_tokens:5}});
  const req=new Request("https://echo.test/v1/public/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:[{role:"user",content:"Hello public"}]})});
- const res=await worker.fetch(req,{...env,USAGE_DB:{prepare(){throw new Error("db unavailable")}}}),body=await res.json();
+ const db={prepare(sql){if(sql.includes("rate_limit_windows"))return{bind(){return{async first(){return{request_count:1}}}}};throw new Error("db unavailable")}};
+ const res=await worker.fetch(req,{...env,USAGE_DB:db}),body=await res.json();
  assert.equal(res.status,200);assert.equal(body.usage_persisted,false);
 });
 
