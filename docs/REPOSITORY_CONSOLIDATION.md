@@ -23,7 +23,6 @@ The import workflow places source repositories under `projects/<module>/` using 
 
 | Source repository | Destination | Source branch | Access |
 |---|---|---|---|
-| `CONTINUUM` | `projects/continuum-app` | main | public |
 | `SENTINEL.` | `projects/sentinel` | main | public |
 | `SPARK` | `projects/spark` | main | public |
 | `PrinceAI` | `projects/prince-ai` | main | private |
