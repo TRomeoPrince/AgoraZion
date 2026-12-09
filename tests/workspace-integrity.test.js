@@ -87,7 +87,7 @@ test('embedded workspaces validate shell-to-record navigation messages', () => {
     assert.match(source, /event\.origin !== location\.origin/, workspace.name + ' must reject cross-origin messages');
     assert.match(source, /event\.source !== window\.parent/, workspace.name + ' must accept messages only from the parent shell');
     assert.match(source, /agora:open-record/, workspace.name + ' must handle approved record navigation');
-    assert.match(source, /event\.data\.version !== 1/, workspace.name + ' must validate the bridge message version');
+    assert.match(source, /event\.data(?:\?\.)?\.version\s*(?:===|!==)\s*1/, workspace.name + ' must validate the bridge message version');
     assert.match(source, /typeof event\.data\.key !== ['"]string['"]/, workspace.name + ' must validate the record key type');
   }
   assert.match(read('lumen/app.js'), /!record \|\| !isUnlocked\(record\)/, 'LUMEN must not open future-dated letters early');
