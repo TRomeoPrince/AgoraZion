@@ -72,6 +72,15 @@ test('invalid workspace data is rejected before any storage is changed', () => {
   assert.equal(target.getItem('project-echo:v1'), 'keep-this');
 });
 
+test('older unified v1 backups without privacy settings remain restorable', () => {
+  const backup = createUnifiedBackup(seedStorage());
+  delete backup.entries['agora-zion:privacy:v1'];
+  assert.equal(validateUnifiedBackup(backup), backup);
+  const target = memoryStorage({ 'agora-zion:privacy:v1': JSON.stringify({ lumen: { search: true, ai: true } }) });
+  restoreUnifiedBackup(backup, target);
+  assert.equal(target.getItem('agora-zion:privacy:v1'), null);
+});
+
 test('rejects unsupported unified backup versions', () => {
   assert.throws(() => validateUnifiedBackup({ format:'agora-zion-unified-backup', version:99, entries:{} }), /supported Agora Zion/);
 });
