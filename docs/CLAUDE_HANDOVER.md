@@ -7,22 +7,12 @@
 
 ## Exact continuation point
 
-Phase 4.2 is merged. GitHub Pages deployment run #13 completed successfully, and post-merge quality run #385 passed. The live static site is published at:
-
+Phase 4.2 is merged and the Agora Zion static website is deployed:
 https://tromeoprince.github.io/AgoraZion/
 
-The repository-owned ECHO AI gateway source exists under `backend/echo-ai-gateway/`, but it has NOT yet been uploaded to Cloudflare. The live Worker `echo-ai-gateway` remains unchanged.
+The repository-owned ECHO AI gateway module graph has now been uploaded to the separate Cloudflare Worker `echo-ai-gateway-staging` (deployment ID `0a0ea98a0e9c4b73b63acf73e2302ac8`). It does not yet have a `GROQ_API_KEY` secret, so inference cannot be tested. Production Worker `echo-ai-gateway` remains unchanged.
 
-## What changed
-
-- Added `backend/echo-ai-gateway/policy.js` and a module-based Worker entrypoint `worker.js`.
-- Added policy and Worker integration tests.
-- Added Wrangler configuration.
-- Fixed the existing double-escaped control-character regex in `src/relations.js`; do not revert it.
-- Advanced the service-worker cache to `echo-static-v61`.
-- Merged PR #18 and deployed the static site via GitHub Pages.
-
-## Current source files
+## Source files
 
 - `backend/echo-ai-gateway/worker.js`
 - `backend/echo-ai-gateway/policy.js`
@@ -33,21 +23,21 @@ The repository-owned ECHO AI gateway source exists under `backend/echo-ai-gatewa
 
 ## Next exact actions
 
-1. Create/provision a separate staging Worker; do not overwrite production while testing.
-2. Configure the staging Worker secret `GROQ_API_KEY` securely. Cloudflare's existing production secret cannot be retrieved in plaintext, so the staging secret must be set from the user's secure source (dashboard or secret manager).
-3. Upload both Worker modules with the expected compatibility date and confirm the secret binding is present.
-4. Smoke-test `GET /health`, `POST /v1/public/chat`, authenticated `GET /v1/models`, and authenticated `POST /v1/chat`.
-5. Check CORS, Connect auth, public model restrictions, routing and fallback. Only then promote to production with explicit approval.
-6. For Phase 4.3, design persistent usage accounting, per-user/global budgets and distributed rate limiting. The current live Worker has only `GROQ_API_KEY`; do not assume a D1/KV/DO binding exists.
+1. Configure staging Worker secret `GROQ_API_KEY` securely in Cloudflare. The production secret cannot be retrieved in plaintext.
+2. Verify the staging health endpoint and ensure it reports inference configured.
+3. Smoke-test `POST /v1/public/chat`, authenticated `GET /v1/models`, and authenticated `POST /v1/chat`.
+4. Check CORS, Connect auth, public model restrictions, private routing and fallback.
+5. After all checks pass, promote the exact verified module graph to production Worker `echo-ai-gateway`.
+6. For Phase 4.3, design persistent usage accounting, per-user/global budgets and distributed rate limiting. No D1/KV/DO binding currently exists.
 
 ## Verified deployment and tests
 
 - PR #18 merged successfully; merge commit `8ad972a56b8c7a069cc8fb0d04d4dbb188eede38`.
-- PR CI run #384 passed.
-- Post-merge quality run #385 passed: syntax checks, all unit tests, manifest/source validation and service-worker cache guard.
-- GitHub Pages deployment run #13 passed.
-- No Cloudflare Worker deployment or secret change occurred. The live gateway is still the pre-Phase-4.2 Worker.
+- PR CI #384 passed; post-merge quality #385 passed.
+- GitHub Pages deployment #13 succeeded; documentation-only deployment #16 also succeeded.
+- Staging Worker script uploaded successfully; secret is not configured.
+- No production Worker deployment or secret change occurred.
 
 ## Safety
 
-Do not represent the ECHO AI gateway policy integration as live until the Cloudflare Worker is deployed and runtime-verified. Never copy secrets into source control, issue comments or documentation.
+Do not represent the ECHO AI gateway policy integration as live until staging runtime tests pass and the production Worker is promoted. Never copy secrets into source control, issue comments or documentation.
