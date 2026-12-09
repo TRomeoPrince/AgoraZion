@@ -3,7 +3,6 @@
    changing their schemas or moving ownership into the shell. Auth/session keys
    are intentionally excluded. */
 import { normalizeState } from './storage.js';
-import { loadActivity } from './activity.js';
 import { normalizeMeta } from './notifications.js';
 import { importArchive as importContinuumArchive } from '../continuum/src/core.js';
 import { normalizeData as normalizePrinceOS } from '../prince-os/src/core.js';
