@@ -8,7 +8,7 @@ import { THEME_COLORS, isTheme } from './themes.js';
 import { initEchoAI } from './echo-ai-ui.js';
 import { initEchoAdminPanel } from './echo-admin.js';
 import { ROUTE_LABELS, isRoute, galaxyWorkspaces } from './registry.js';
-import { loadActivity, persistActivity, snapshotState, diffSnapshots, appendActivity, describeActivity } from './activity.js';
+import { loadActivity, persistActivity, snapshotState, diffSnapshots, appendActivity, describeActivity, filterActivity, summarizeActivity } from './activity.js';
 import { CONNECTION_SPACES, createConnection, loadConnections, persistConnections } from './relations.js';
 import { sanitizeExternalEntries } from './search.js';
 import { loadPrivacySettings, savePrivacySettings, setPrivacyPermission, sanitizeWorkspacePayload, workspaceRouteForFrame, buildAIContext, SHAREABLE_WORKSPACES } from './workspace-privacy.js';
@@ -47,6 +47,8 @@ const routeName = () => { const r = location.hash.replace(/^#\/?/, '').split('?'
 let notifications = { refresh() {}, recordExport() {} };
 let activityLog = [];
 let activitySnapshot = null;
+let activityWorkspaceFilter = 'all';
+let activityRangeFilter = '30d';
 let connections = loadConnections(localStorage);
 const externalSearchIndex = new Map();
 let privacySettings = loadPrivacySettings();
@@ -503,14 +505,17 @@ function updateUniverseSearch() {
 }
 function sortDates(a,b){return b.date.localeCompare(a.date);}
 function renderTimeline(){
- const milestones=[...state.milestones].sort(sortDates);
- const activity=activityLog.slice(0,20);
- const activityMarkup=activity.length
-  ? activity.map(item=>`<article class="global-activity-item"><span class="global-activity-dot" aria-hidden="true"></span><div><strong>${e(describeActivity(item))}</strong><small>${e(labels[item.workspace]||'Agora Zion')} · ${e(new Date(item.at).toLocaleString())}</small></div><a href="#/${e(item.workspace)}" aria-label="Open ${e(labels[item.workspace]||'workspace')}">↗</a></article>`).join('')
-  : '<p class="muted">Changes in your connected workspaces will appear here as you use them.</p>';
- return `${sectionTop('THE TIME MACHINE','The story so far.','Not just the finished things. The beginnings, lessons, breakthroughs and brave attempts.',`<button class="primary-btn" data-action="new-milestone">＋ &nbsp; Capture a moment</button>`)}<section class="timeline-body">${milestones.map(m=>`<article class="timeline-item"><time class="timeline-date">${e(shortDate(m.date))}</time><div class="timeline-center" style="--marker:${orbitColor(m.category)}"><span></span></div><div class="timeline-card">${tag(m.category)}<h3>${e(m.title)}</h3><p>${e(m.description)}</p><div class="timeline-actions">${m.projectId&&state.projects.find(p=>p.id===m.projectId)?`<button class="ghost-btn" type="button" data-action="project-detail" data-id="${e(m.projectId)}">↗ See linked project</button>`:'<span></span>'}<span class="mini-actions"><button class="ghost-btn" data-action="edit-milestone" data-id="${e(m.id)}" aria-label="Edit ${e(m.title)}">Edit</button></span></div></div></article>`).join('')||emptyState('◷','Every story begins somewhere','Save your first milestone — even a small one counts.')}</section><section class="global-activity-feed surface-card"><div class="heading-inline"><div><h2>Across Agora Zion</h2><small>Recent changes from your connected workspaces and this shell.</small></div><span class="activity-count">${activity.length} recent</span></div><div class="global-activity-list">${activityMarkup}</div></section>`;
-}
-function renderLab() {
+  const milestones=[...state.milestones].sort(sortDates);
+  const summary=summarizeActivity(activityLog);
+  const activity=filterActivity(activityLog,{workspace:activityWorkspaceFilter,range:activityRangeFilter}).slice(0,30);
+  const workspaceOptions=[['all','All workspaces'],...SHAREABLE_WORKSPACES.map(item=>[item.route,item.label])];
+  const activityMarkup=activity.length
+   ? activity.map(item=>`<article class="global-activity-item"><span class="global-activity-dot" aria-hidden="true"></span><div><strong>${e(describeActivity(item))}</strong><small>${e(labels[item.workspace]||'Agora Zion')} · ${e(new Date(item.at).toLocaleString())}</small></div><a href="#/${e(item.workspace)}" aria-label="Open ${e(labels[item.workspace]||'workspace')}">↗</a></article>`).join('')
+   : '<p class="muted">No activity matches these filters. Try another workspace or time range.</p>';
+  const workspaceStats=workspaceOptions.slice(1).map(([route,label])=>{const item=summary.byWorkspace[route];return `<button type="button" class="activity-workspace-stat${activityWorkspaceFilter===route?' is-selected':''}" data-activity-workspace="${e(route)}"><strong>${item?.count||0}</strong><span>${e(label)}</span><small>${item?.latest?'Last active '+e(new Date(item.latest).toLocaleDateString()):'No activity yet'}</small></button>`;}).join('');
+  return `${sectionTop('THE TIME MACHINE','The story so far.','Not just the finished things. The beginnings, lessons, breakthroughs and brave attempts.',`<button class="primary-btn" data-action="new-milestone">＋ &nbsp; Capture a moment</button>`)}<section class="timeline-body">${milestones.map(m=>`<article class="timeline-item"><time class="timeline-date">${e(shortDate(m.date))}</time><div class="timeline-center" style="--marker:${orbitColor(m.category)}"><span></span></div><div class="timeline-card">${tag(m.category)}<h3>${e(m.title)}</h3><p>${e(m.description)}</p><div class="timeline-actions">${m.projectId&&state.projects.find(p=>p.id===m.projectId)?`<button class="ghost-btn" type="button" data-action="project-detail" data-id="${e(m.projectId)}">↗ See linked project</button>`:'<span></span>'}<span class="mini-actions"><button class="ghost-btn" data-action="edit-milestone" data-id="${e(m.id)}" aria-label="Edit ${e(m.title)}">Edit</button></span></div></div></article>`).join('')||emptyState('◷','Every story begins somewhere','Save your first milestone — even a small one counts.')}</section><section class="global-activity-feed surface-card"><div class="heading-inline"><div><h2>Across Agora Zion</h2><small>${summary.total} recorded changes · activity stays local to this browser.</small></div><span class="activity-count">${activity.length} shown</span></div><div class="activity-workspace-stats">${workspaceStats}</div><div class="activity-filter-row"><label>Workspace <select id="activity-workspace-filter">${workspaceOptions.map(([value,label])=>`<option value="${e(value)}" ${activityWorkspaceFilter===value?'selected':''}>${e(label)}</option>`).join('')}</select></label><label>Period <select id="activity-range-filter"><option value="7d" ${activityRangeFilter==='7d'?'selected':''}>Last 7 days</option><option value="30d" ${activityRangeFilter==='30d'?'selected':''}>Last 30 days</option><option value="all" ${activityRangeFilter==='all'?'selected':''}>All recorded</option></select></label></div><div class="global-activity-list">${activityMarkup}</div></section>`;
+ }
+ function renderLab() {
   return `${sectionTop('THE IDEA LABORATORY','Where “what if” lives.','Every extraordinary thing begins as a thought somebody decided to take seriously.',`<button class="primary-btn" data-action="new-idea">＋ &nbsp; Catch an idea</button>`)}<p class="lab-stats">${state.ideas.length} ideas collected &nbsp;·&nbsp; ${state.ideas.filter(i=>i.stage==='building').length} in motion &nbsp;·&nbsp; ${state.ideas.filter(i=>i.stage==='shipped').length} made real</p><section class="kanban" aria-label="Idea stages">${IDEA_STAGES.map(stage=>{const items=state.ideas.filter(i=>i.stage===stage.id);return `<div class="kanban-column"><div class="kanban-column-head"><span class="stage-icon">${stage.glyph}</span><div><h2>${e(stage.label)}</h2><p>${e(stage.blurb)}</p></div><span class="stage-count">${items.length}</span></div>${items.map(ideaCard).join('')||`<p class="empty-column">A little room for a new beginning.</p>`}<button class="add-dashed" data-action="new-idea" data-stage="${stage.id}">＋ &nbsp; Add an idea</button></div>`}).join('')}</section>`;
 }
 function ideaCard(i) {return `<article class="idea-card"><span class="idea-tag">${e(i.tag||'Uncategorized')}</span><h3>${e(i.title)}</h3><p>${e(i.description)}</p><div class="idea-card-foot"><span>${e(i.source||'From you')}</span><span class="idea-actions">${i.stage==='shipped'?'':`<button class="ghost-btn" data-action="promote-idea" data-id="${e(i.id)}">Make it a project</button>`}<button class="ghost-btn" data-action="edit-idea" data-id="${e(i.id)}">Open ↗</button></span></div></article>`;}
@@ -704,6 +709,8 @@ async function githubSync(){
  }catch(err){render();toast(err.name==='AbortError'?'GitHub took too long to respond. Try again when online.':err.message||'GitHub is unavailable right now.','error');}
 }
 function handleClick(event){
+  const workspaceStat=event.target.closest('[data-activity-workspace]');
+  if(workspaceStat?.dataset?.activityWorkspace){activityWorkspaceFilter=workspaceStat.dataset.activityWorkspace;render();return;}
  const target=event.target.closest('[data-action]');if(!target)return;
  const a=target.dataset.action,id=target.dataset.id;
  if(['connect-github','install-github-app','refresh-github','logout-github'].includes(a)){handleConnectAction(a,toast,main).catch(error=>toast(error.message||'Echo Connect could not complete that action.','error'));return;}
@@ -772,6 +779,8 @@ function handleClick(event){
  }
 }
 function handleChange(event){
+  if(event.target.id==='activity-workspace-filter'){activityWorkspaceFilter=event.target.value;render();return;}
+  if(event.target.id==='activity-range-filter'){activityRangeFilter=event.target.value;render();return;}
  if(event.target.matches('[data-privacy-workspace][data-privacy-capability]')){updateWorkspacePermission(event.target.dataset.privacyWorkspace,event.target.dataset.privacyCapability,event.target.checked);return;}
  if(event.target.id==='motion-toggle'){state.profile.reducedMotion=event.target.checked;save();render();}
  if(event.target.id==='import-input'){importBackup(event.target.files?.[0]);event.target.value='';}
