@@ -53,6 +53,10 @@ function setAccess(value) {
   showWelcome();
 }
 function resetConversation() { messages = []; showWelcome(); }
+function simpleGreeting(content) {
+  const normalized = content.toLowerCase().trim().replace(/[.!?,]+$/g, '').replace(/\\s+/g, ' ');
+  return /^(hi|hello|hey|hiya|howdy|good morning|good afternoon|good evening|how are you|how are you doing)$/.test(normalized);
+}
 async function submitMessage(event) {
   event.preventDefault();
   if (busy) return;
@@ -65,15 +69,21 @@ async function submitMessage(event) {
     return;
   }
   messages.push({ role: 'user', content });
-  addMessage('user', content); input.value = ''; setBusy(true);
+  addMessage('user', content); input.value = '';
+  if (simpleGreeting(content)) {
+    const greeting = "Hello! I'm ECHO AI, Agora Zion's assistant. I can help with questions about the company, our projects, partnerships, or customer support. What would you like to know?";
+    messages.push({ role: 'assistant', content: greeting });
+    addMessage('assistant', greeting);
+    return;
+  }
+  setBusy(true);
   try {
     const context = messages.slice(-20);
     const result = access === 'private'
       ? await echoAIChat([{ role: 'system', content: 'You are ECHO AI, the private shared intelligence assistant for Agora Zion. Be accurate and practical. Never claim access to systems or data not supplied to you.' }, ...context], { mode })
       : await echoAIPublicChat(context);
     messages.push({ role: 'assistant', content: result.content });
-    const modelName = result.model === 'openai/gpt-oss-120b' ? 'GPT-OSS 120B' : 'GPT-OSS 20B';
-    addMessage('assistant', result.content, access === 'public' ? 'Public customer assistant · ' + modelName : modelName + (result.fallback_used ? ' · fallback route' : ' · private'));
+    addMessage('assistant', result.content);
   } catch (error) { addMessage('notice', error.message || 'ECHO AI could not complete that request.'); }
   finally { setBusy(false); input?.focus(); }
 }
