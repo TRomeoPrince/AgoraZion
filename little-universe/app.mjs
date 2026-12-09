@@ -20,6 +20,15 @@ let activeFilter = "all";
 let searchTerm = "";
 let editingId = null;
 let toastTimer = 0;
+registerWorkspaceContextProvider(() => ({
+  searchEntries: archive.memories.map(memory => ({ key: memory.id, title: memory.title, subtitle: CATEGORY_LABELS[memory.category] || memory.category, kind: 'memory' })),
+  aiContext: [
+    'For: ' + archive.to,
+    'From: ' + archive.from,
+    'Memories:\n' + archive.memories.map(memory => '- ' + memory.title + ': ' + memory.note).join('\n'),
+    'Keepsake letter:\n' + archive.letter
+  ].join('\n\n').slice(0, 6000)
+}));
 
 function announce(message) {
   const el = $("toast");
