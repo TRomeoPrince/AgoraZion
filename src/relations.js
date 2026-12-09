@@ -21,10 +21,10 @@ export function normalizeConnections(raw) {
     if (!item || typeof item !== 'object') continue;
     const id = clip(item.id, 100), title = clip(item.title, 120);
     const from = clip(item.from, 40), to = clip(item.to, 40);
-    const createdAt = new Date(item.createdAt).toISOString?.() || '';
+    if (!Number.isFinite(Date.parse(item.createdAt))) continue;
+    const createdAt = new Date(item.createdAt).toISOString();
     const url = cleanUrl(item.url);
     if (!id || seen.has(id) || !title || !CONNECTION_SPACES[from] || !CONNECTION_SPACES[to] || from === to || (item.url && !url)) continue;
-    if (!Number.isFinite(Date.parse(item.createdAt))) continue;
     seen.add(id);
     out.push({ id, title, from, to, url, createdAt });
     if (out.length >= CONNECTION_LIMIT) break;
