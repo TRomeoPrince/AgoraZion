@@ -126,3 +126,25 @@ test('ECHO workspace intelligence excludes stale activity and all activity when 
   const brief = buildWorkspaceIntelligenceContext({}, settings, activity, Date.parse('2026-12-09T09:00:00.000Z'));
   assert.equal(brief, '');
 });
+
+
+test('ECHO flags old activity as an attention signal without claiming a project is stalled', () => {
+  const settings = setPrivacyPermission(defaultPrivacySettings(), 'engineering', 'ai', true);
+  const now = Date.parse('2026-12-09T09:00:00.000Z');
+  const activity = [
+    { kind: 'workspace', action: 'updated', workspace: 'engineering', at: '2026-11-01T08:00:00.000Z', subject: 'untrusted', detail: 'private text' },
+    { kind: 'workspace', action: 'updated', workspace: 'lumen', at: '2026-12-08T08:00:00.000Z' },
+    { kind: 'workspace', action: 'updated', workspace: 'prince-os', at: '2026-07-01T08:00:00.000Z' }
+  ];
+  const brief = buildWorkspaceIntelligenceContext({}, settings, activity, now);
+  assert.match(brief, /CONTINUUM: last recorded update was .* days ago/);
+  assert.match(brief, /not proof that a project is stalled/);
+  assert.doesNotMatch(brief, /LUMEN|PRINCE OS|untrusted|private text/);
+});
+
+test('ECHO distinguishes absent activity from an evidenced stalled project', () => {
+  const settings = setPrivacyPermission(defaultPrivacySettings(), 'engineering', 'ai', true);
+  const brief = buildWorkspaceIntelligenceContext({}, settings, [], Date.parse('2026-12-09T09:00:00.000Z'));
+  assert.match(brief, /no workspace activity is recorded in the last 90 days/);
+  assert.doesNotMatch(brief, /stalled project|overdue|blocked/);
+});
