@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { buildNotifications, unreadCount, markAllRead, normalizeMeta, loadMeta, persistMeta, NOTIFY_KEY, MAX_READ_IDS, MAX_ACTIVITY, BACKUP_REMIND_DAYS } from '../src/notifications.js';
+import { buildNotifications, unreadCount, markAllRead, markNotificationRead, normalizeMeta, loadMeta, persistMeta, NOTIFY_KEY, MAX_READ_IDS, MAX_ACTIVITY, BACKUP_REMIND_DAYS } from '../src/notifications.js';
 
 const NOW = new Date('2026-12-08T10:00:00.000Z');
 const TODAY = '2026-12-08';
@@ -90,4 +90,16 @@ test('stored notification state is validated and bounded; storage failures are h
   store.set(NOTIFY_KEY, '{broken');
   assert.deepEqual(loadMeta(storage).read, []);
   assert.equal(persistMeta({ setItem() { throw new Error('quota'); } }, {}), false);
+});
+
+
+test('opening and closing the notification centre does not silently mark everything read', () => {
+  const list = build({ activity: [act(1), act(2)] });
+  const untouched = normalizeMeta({});
+  assert.equal(unreadCount(list), 2);
+  assert.deepEqual(untouched.read, []);
+  const oneRead = markNotificationRead(untouched, list[0].id);
+  assert.deepEqual(oneRead.read, [list[0].id]);
+  assert.equal(unreadCount(build({ activity: [act(1), act(2)], meta: oneRead })), 1);
+  assert.deepEqual(markNotificationRead(oneRead, ''), oneRead);
 });
