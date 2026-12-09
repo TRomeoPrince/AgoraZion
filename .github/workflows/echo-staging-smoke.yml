@@ -1,0 +1,38 @@
+name: ECHO staging gateway smoke
+
+on:
+  workflow_dispatch:
+    inputs:
+      require_inference:
+        description: "Require GROQ_API_KEY to be configured in the staging Worker"
+        required: false
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: echo-staging-smoke
+  cancel-in-progress: false
+
+jobs:
+  smoke:
+    name: Verify staging gateway boundary
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Run safe gateway smoke checks
+        env:
+          ECHO_GATEWAY_URL: https://echo-ai-gateway-staging.echo-hub-romeo.workers.dev
+          ECHO_FRONTEND_ORIGIN: https://tromeoprince.github.io
+          ECHO_REQUIRE_INFERENCE: ${{ inputs.require_inference && '1' || '0' }}
+        run: node scripts/echo-gateway-smoke.mjs
