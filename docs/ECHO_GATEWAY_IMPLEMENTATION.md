@@ -62,3 +62,14 @@ Add rate-limit response feedback: successful chat responses include RateLimit-Li
 3. Only after successful staging runtime verification, consider production promotion with separate production resources/secrets.
 4. Design explicit monetary budgets separately; request-count limits are not spend caps.
 \n## Phase 4.7 — administrator operations analytics\n- Adds authenticated `GET /v1/admin/access` and `GET /v1/admin/usage?days=7|30`.\n- Admin analytics require the authenticated Echo Connect user ID to match the comma-separated `ADMIN_USER_IDS` Worker variable. The endpoint fails closed when the allowlist is missing or the user is not listed.\n- Settings includes an operations panel with request/token totals, tier breakdown, daily trend, served/routed model distribution, fallback counts, shared daily budget status and top private accounts represented only by shortened SHA-256 references.\n- No prompts, completions, bearer tokens, raw account IDs or email addresses are returned or stored by the dashboard.\n- Staging still needs the founder's own Connect user ID added to `ADMIN_USER_IDS` before the panel can show metrics. The panel displays the signed-in user's ID and copy action when the allowlist is not configured.\n- Production gateway and its configuration remain untouched.\n
+## Phase 4.7 — administrator operations analytics (merged)
+- PR #24 merged as `ed9c009d3ab63e8bdd80f9d85ab654368a660ffa`; quality run #48260621216 passed and Pages deploy #48260621073 succeeded.
+- PR #25 merged as `4773ba8190e9f96a82d87eef9ea525875c262c33`; quality run #48260788518 passed.
+- Staging Worker updated with admin endpoints; deployment ID `515264a3f80c43b5a0dfa192aad8df08`.
+- Dashboard admin requests are routed only to `echo-ai-gateway-staging`; public/private chat remains on production.
+- Admin APIs: `GET /v1/admin/access`, `GET /v1/admin/usage?days=7|30`. Both require a verified Echo Connect session; analytics additionally require the ID in `ADMIN_USER_IDS`.
+- Dashboard is in Settings and includes aggregate usage, daily trend, model/fallback breakdown, shared daily budgets and top private-account totals with shortened SHA-256 references.
+- Staging D1 binding and existing budget variables were verified after Worker upload. No migration was required for this phase.
+- Staging `ADMIN_USER_IDS` is not yet configured because the founder's Connect user ID has not been copied from the dashboard. Until configured, admin analytics correctly fail closed. Open Settings → ECHO AI Operations while signed in to copy the ID, then add it as the staging Worker variable `ADMIN_USER_IDS`.
+- Live HTTP smoke tests from the Cloudflare execution environment returned an upstream Forbidden response; do not treat those checks as successful. Verify access from the actual Agora Zion browser after setting the allowlist.
+- Production Worker remains untouched.
