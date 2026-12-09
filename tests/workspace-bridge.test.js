@@ -26,7 +26,7 @@ function boot() {
     URLSearchParams,
     CustomEvent: function CustomEvent(type, options) { this.type = type; this.detail = options.detail; }
   };
-  vm.runInNewContext(source + '\\nthis.__publishWorkspaceActivity = publishWorkspaceActivity;', sandbox);
+  vm.runInNewContext(source + '\nthis.__publishWorkspaceActivity = publishWorkspaceActivity;', sandbox);
   return { listeners, dispatched, parentMessages, parent, root, window, publishWorkspaceActivity: sandbox.__publishWorkspaceActivity };
 }
 
