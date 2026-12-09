@@ -38,7 +38,7 @@ test('privacy settings are persisted and unknown routes/capabilities are ignored
 test('search metadata and AI context are independently permission-gated', () => {
   const payload = {
     type: 'agora:workspace-context', version: 1,
-    searchEntries: [{ key: 'm1', title: 'A saved memory', subtitle: 'Keepsake', kind: 'memory' }],
+    searchEntries: [{ key: 'm1', title: 'A saved memory', subtitle: 'Keepsake', keywords: 'garden reflections and notes', kind: 'memory' }],
     aiContext: 'Private note body'
   };
   const off = sanitizeWorkspacePayload('lumen', payload, defaultPrivacySettings());
@@ -46,6 +46,7 @@ test('search metadata and AI context are independently permission-gated', () => 
   const settings = setPrivacyPermission(defaultPrivacySettings(), 'lumen', 'search', true);
   const searchOnly = sanitizeWorkspacePayload('lumen', payload, settings);
   assert.equal(searchOnly.searchEntries.length, 1);
+  assert.equal(searchOnly.searchEntries[0].keywords, 'garden reflections and notes');
   assert.equal(searchOnly.aiContext, '');
   const both = setPrivacyPermission(settings, 'lumen', 'ai', true);
   assert.equal(sanitizeWorkspacePayload('lumen', payload, both).aiContext, 'Private note body');
@@ -56,7 +57,7 @@ test('workspace payloads are bounded, cleaned, deduplicated and reject unknown r
   const result = sanitizeWorkspacePayload('engineering', {
     type: 'agora:workspace-context', version: 1,
     searchEntries: [
-      { key: 'x', title: 'First\u0000 title' },
+      { key: 'x', title: 'First\u0000 title', keywords: 'searchable context' },
       { key: 'x', title: 'Duplicate' },
       { key: '', title: 'No key' }
     ],
@@ -64,6 +65,7 @@ test('workspace payloads are bounded, cleaned, deduplicated and reject unknown r
   }, settings);
   assert.equal(result.searchEntries.length, 1);
   assert.equal(result.searchEntries[0].title, 'First  title');
+  assert.equal(result.searchEntries[0].keywords, 'searchable context');
   assert.equal(sanitizeWorkspacePayload('unknown', {}, settings), null);
 });
 
