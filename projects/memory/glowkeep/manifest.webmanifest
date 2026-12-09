@@ -1,0 +1,18 @@
+{
+  "name": "Glowkeep — A little light to carry",
+  "short_name": "Glowkeep",
+  "description": "A private, offline-first memory garden.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f8f7f1",
+  "theme_color": "#f8f7f1",
+  "icons": [
+    {
+      "src": "./assets/glowkeep.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
