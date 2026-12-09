@@ -35,7 +35,7 @@ export function createConnection(input, id = () => Math.random().toString(36).sl
   const title = clip(input?.title, 120), from = clip(input?.from, 40), to = clip(input?.to, 40);
   const rawUrl = clip(input?.url, 2048), url = cleanUrl(rawUrl);
   if (!title) throw new Error('Give this connection a short title.');
-  if (!CONNECTION_SPACES[from] || !CONNECTION_SPACES[to] || from === to) throw new Error('Choose two different Agora Zion spaces.');
+  if (!Object.hasOwn(CONNECTION_SPACES, from) || !Object.hasOwn(CONNECTION_SPACES, to) || from === to) throw new Error('Choose two different Agora Zion spaces.');
   if (rawUrl && !url) throw new Error('Use a full http:// or https:// link, or leave the link empty.');
   return { id: clip(id(), 100), title, from, to, url, createdAt: now() };
 }
