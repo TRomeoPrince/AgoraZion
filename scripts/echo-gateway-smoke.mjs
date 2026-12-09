@@ -10,7 +10,7 @@
  */
 import assert from 'node:assert/strict';
 
-const base = (process.env.ECHO_GATEWAY_URL || 'https://echo-ai-gateway-staging.echo-hub-romeo.workers.dev').replace(/\\/$/, '');
+const base = (process.env.ECHO_GATEWAY_URL || 'https://echo-ai-gateway-staging.echo-hub-romeo.workers.dev').replace(/\\/+$/, '');
 const origin = process.env.ECHO_FRONTEND_ORIGIN || 'https://tromeoprince.github.io';
 const checks = [];
 async function check(name, fn) {
@@ -66,7 +66,7 @@ await check('admin access endpoint requires authentication', async () => {
 await check('unknown routes return a JSON 404', async () => {
   const response = await request('/__smoke_check_unknown_route__');
   assert.equal(response.status, 404);
-  assert.match(response.headers.get('content-type') || '', /application\\/json/i);
+  assert.match(response.headers.get('content-type') || '', .includes('application/json'));
 });
 
 const failed = checks.filter(item => !item.ok);
