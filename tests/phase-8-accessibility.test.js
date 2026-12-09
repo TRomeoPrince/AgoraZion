@@ -69,11 +69,16 @@ test('PRINCE OS editor and command dialogs have names and keyboard focus contain
   const app = read('prince-os/src/app.js');
   assert.match(layout, /role='dialog' aria-modal='true' aria-labelledby='modal-title'/);
   assert.match(layout, /<h2 id='modal-title'>/);
+  assert.match(layout, /aria-label='Open settings'/);
   assert.match(layout, /aria-label='Command palette'/);
   assert.match(app, /event\.key === 'Tab' && \(ui\.modal \|\| ui\.commandOpen\)/);
   assert.match(app, /event\.shiftKey[\s\S]*last\.focus\(\)/);
   assert.match(app, /dialogReturnFocus/);
   assert.match(app, /restoreDialogFocus\(\)/);
+  assert.match(app, /function openCommandPalette\(\)/);
+  assert.match(app, /function closeCommandPalette\(\)/);
+  assert.match(app, /restoreCommandFocus\(\)/);
+  assert.match(app, /root\.querySelector\('#main-content'\)\?\.focus\(\)/);
 });
 
 test('native workspace dialogs reference visible headings', () => {
