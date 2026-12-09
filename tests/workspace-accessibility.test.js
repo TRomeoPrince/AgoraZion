@@ -53,3 +53,13 @@ test('shared workspace shell and frame sizing are present in the root experience
   assert.match(css, /@media \(max-width: 650px\)/);
   assert.match(css, /prefers-reduced-motion: reduce/);
 });
+
+
+test('CONTINUUM provides a visible keyboard skip link to its main content', () => {
+  const html = read('continuum/index.html');
+  const css = read('continuum/src/styles.css');
+  assert.match(html, /class="skip-link" href="#main"/);
+  assert.match(html, /<main class="content" id="main"/);
+  assert.match(css, /\.skip-link:focus\s*\{/);
+  assert.match(css, /outline:\s*3px solid var\(--accent\)/);
+});

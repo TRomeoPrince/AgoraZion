@@ -608,3 +608,25 @@ svg { display: inline-block; vertical-align: middle; flex: none; }
 :root[data-theme^="agora-"] .file-list { scrollbar-color:var(--border) transparent; }
 :root[data-theme^="agora-"] .note-field textarea:focus { outline-color:var(--accent); }
 :root[data-theme^="agora-"] ::selection { background:var(--accent-soft); color:var(--ink); }
+
+
+/* Let keyboard users bypass the persistent sidebar. */
+.skip-link {
+  position: fixed;
+  z-index: 1000;
+  top: 12px;
+  left: 12px;
+  transform: translateY(calc(-100% - 16px));
+  padding: 11px 15px;
+  border: 2px solid var(--accent);
+  border-radius: 9px;
+  background: var(--surface);
+  color: var(--ink);
+  font-weight: 750;
+  box-shadow: var(--shadow);
+}
+.skip-link:focus {
+  transform: translateY(0);
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
