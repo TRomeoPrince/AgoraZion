@@ -1,4 +1,4 @@
-import { registerWorkspaceContextProvider, refreshWorkspaceContext } from '../../src/workspace-bridge.js';
+import { registerWorkspaceContextProvider, refreshWorkspaceContext, publishWorkspaceActivity } from '../../src/workspace-bridge.js';
 import {
   parseRepository, projectId, dateOf, relativeDate, compactNumber,
   analyzeProject, languageBreakdown, activityDays, folderOverview,
@@ -73,6 +73,7 @@ function notify(message, kind = "success") {
 function persist() {
   const saved = saveWorkspace(state);
   refreshWorkspaceContext();
+  if (saved) publishWorkspaceActivity();
   if (!saved) notify("Browser storage is unavailable or full. Export a backup to keep your changes.", "error");
   return saved;
 }
