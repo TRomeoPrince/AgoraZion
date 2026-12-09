@@ -35,6 +35,15 @@ Branch: `phase-4-5-rate-limit-feedback`.
 ## Phase 4.5 behavior
 Successful public/private chat responses include `RateLimit-Limit`, `RateLimit-Remaining`, and `RateLimit-Reset`. A 429 response includes `Retry-After` and zero remaining quota. Existing thresholds are unchanged.
 
+## Phase 4.6 branch in progress
+Branch: `phase-4-6-daily-token-budgets`.
+- Added `0003_daily_token_budgets.sql` with hashed actor and global counters.
+- Staging-only flag enables preflight token reservations before Groq, atomic per-actor and per-tier global daily ceilings, settlement to actual token usage, and release on failed provider attempts.
+- Defaults: public 30,000 per visitor/day and 250,000 global/day; private 150,000 per account/day and 1,000,000 global/day. UTC reset. Staging vars are configured in `wrangler.toml`.
+- Authenticated `/v1/usage` includes daily account budget values.
+- This is token-based control, not exact currency billing. If Worker execution is terminated before settlement, the reservation remains conservative until the UTC day resets.
+- Tests cover successful reserve/settle, actor budget exhaustion, missing D1 fail-closed, and global cap rollback. Await CI before merge/deploy.
+
 ## Current blocker
 Cloudflare secret listing still returns no staging `GROQ_API_KEY`. The health URL could not be independently reached by the available probe, so staging runtime smoke tests are still outstanding. Configure it in Cloudflare Dashboard → Workers & Pages → `echo-ai-gateway-staging` → Settings → Variables and Secrets. Never commit or paste the secret into chat.
 
