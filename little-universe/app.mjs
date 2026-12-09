@@ -22,7 +22,7 @@ let searchTerm = "";
 let editingId = null;
 let toastTimer = 0;
 registerWorkspaceContextProvider(() => ({
-  searchEntries: archive.memories.map(memory => ({ key: memory.id, title: memory.title, subtitle: CATEGORY_LABELS[memory.category] || memory.category, kind: 'memory' })),
+  searchEntries: archive.memories.map(memory => ({ key: memory.id, title: memory.title, subtitle: CATEGORY_LABELS[memory.category] || memory.category, keywords: memory.note, kind: 'memory' })),
   aiContext: [
     'For: ' + archive.to,
     'From: ' + archive.from,
