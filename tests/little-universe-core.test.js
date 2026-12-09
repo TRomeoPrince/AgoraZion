@@ -94,11 +94,12 @@ test('workspace context shares only authored memories and uses real line breaks'
     letter: 'A private gift letter that must never leave this workspace.',
     memories: [
       { id: 'm1', title: 'A kind afternoon', note: 'We walked beneath the trees.', category: 'gratitude', starter: false },
+      { id: 'm2', title: 'A brave beginning', note: 'We tried something new together.', category: 'courage', starter: false },
       { id: 'starter', title: 'Starter prompt', note: 'A generic prompt.', category: 'joy', starter: true }
     ]
   };
   const context = buildWorkspaceContext(archive);
-  assert.equal(context.searchEntries.length, 1);
+  assert.equal(context.searchEntries.length, 2);
   assert.equal(context.searchEntries[0].title, 'A kind afternoon');
   assert.match(context.aiContext, /A kind afternoon/);
   assert.ok(context.aiContext.includes('\\n'), 'AI context entries should be separated by actual newline characters');
