@@ -119,6 +119,6 @@ export function buildWorkspaceContext(archive) {
       keywords: memory.note,
       kind: 'memory'
     })),
-    aiContext: memories.map(memory => '- ' + memory.title + ': ' + memory.note).join('\\n').slice(0, 6000)
+    aiContext: memories.map(memory => '- ' + memory.title + ': ' + memory.note).join('\n').slice(0, 6000)
   };
 }
