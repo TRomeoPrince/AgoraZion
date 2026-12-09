@@ -1,5 +1,5 @@
 /* Notification centre UI: topbar bell with an unread badge and a native dialog. */
-import { buildNotifications, unreadCount, markAllRead, loadMeta, persistMeta, normalizeMeta } from './notifications.js';
+import { buildNotifications, unreadCount, markAllRead, markNotificationRead, loadMeta, persistMeta, normalizeMeta } from './notifications.js';
 import { todayISO } from './storage.js';
 import { e } from './ui.js';
 
@@ -35,7 +35,7 @@ export function initNotifications({ getActivity, getLetters, go, invoke }) {
   const close = () => { if (dialog.open) dialog.close(); };
 
   button.addEventListener('click', () => { render(); dialog.showModal(); });
-  dialog.addEventListener('close', () => { meta = markAllRead(meta, items); save(); render(); });
+  dialog.addEventListener('close', () => { render(); });
   dialog.addEventListener('click', event => { if (event.target === dialog) close(); });
   readBtn?.addEventListener('click', () => { meta = markAllRead(meta, compute()); save(); render(); });
   dialog.addEventListener('change', event => {
@@ -48,7 +48,10 @@ export function initNotifications({ getActivity, getLetters, go, invoke }) {
     const row = event.target.closest('[data-index]');
     const item = row && items[Number(row.dataset.index)];
     if (!item) return;
+    meta = markNotificationRead(meta, item.id);
+    save();
     close();
+    render();
     if (item.action) invoke(item.action); else if (item.route) go(item.route);
   });
   compute(); paintBadge();
