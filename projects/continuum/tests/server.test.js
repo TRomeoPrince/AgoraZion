@@ -3,8 +3,12 @@ import assert from "node:assert/strict";
 import http from "node:http";
 import { spawn } from "node:child_process";
 import { once } from "node:events";
+import { dirname } from "node:path";
+import { fileURLToPath } from "node:url";
 
 const PORT = 4187;
+const SERVER_FILE = fileURLToPath(new URL("../server.js", import.meta.url));
+const SERVER_DIR = dirname(SERVER_FILE);
 
 function request(path) {
   return new Promise((resolve, reject) => {
@@ -17,7 +21,7 @@ function request(path) {
 }
 
 test("local server serves the actual app and returns 404 for missing files", async t => {
-  const child = spawn(process.execPath, ["server.js"], { env: { ...process.env, PORT: String(PORT) }, stdio: ["ignore", "pipe", "pipe"] });
+  const child = spawn(process.execPath, [SERVER_FILE], { cwd: SERVER_DIR, env: { ...process.env, PORT: String(PORT) }, stdio: ["ignore", "pipe", "pipe"] });
   t.after(() => child.kill());
   await Promise.race([
     once(child.stdout, "data"),
