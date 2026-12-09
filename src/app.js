@@ -378,6 +378,10 @@ function renderToolbox() {
       <div><strong>${ready}</strong><span>ready inside or outside Echo</span></div>
       <div><strong>${projects.length}</strong><span>project links gathered</span></div>
     </section>
+    <section class="toolbox-activity surface-card">
+      <div class="heading-inline"><div><h2>Recently active</h2><small>A shared pulse from your Agora Zion workspaces.</small></div><a class="text-link" href="#/timeline">Open Time Machine ↗</a></div>
+      <div class="toolbox-activity-list">${activityLog.slice(0,4).map(item=>`<a class="toolbox-activity-item" href="#/${e(item.workspace)}"><span class="toolbox-activity-mark" aria-hidden="true">✦</span><span><strong>${e(describeActivity(item))}</strong><small>${e(labels[item.workspace]||'Agora Zion')} · ${e(new Date(item.at).toLocaleString())}</small></span><span aria-hidden="true">↗</span></a>`).join('') || '<p class="muted">Your recent workspace activity will appear here.</p>'}</div>
+    </section>
     <section class="connect-launch-card"><div><div class="eyebrow">ACCOUNT CONNECTIONS</div><h2>Bring your services closer.</h2><p>Connect GitHub and manage the accounts that belong to you.</p></div><a class="primary-btn" href="#/connect">Open Echo Connect ↗</a></section>
     <section class="toolbox-controls" aria-label="Find a tool">
       <label class="tool-search-wrap"><span aria-hidden="true">⌕</span><input id="tool-search" type="search" placeholder="Search tools, projects and repositories…" value="${e(toolSearch)}" autocomplete="off"></label>
