@@ -10,6 +10,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
@@ -20,3 +22,7 @@ jobs:
       - name: Validate manifest and source files
         run: |
           node -e "const fs=require('fs');JSON.parse(fs.readFileSync('manifest.webmanifest'));JSON.parse(fs.readFileSync('lumen/manifest.webmanifest'));['index.html','styles.css','sw.js','assets/icon.svg','lumen/index.html','lumen/style.css','lumen/app.js','lumen/service-worker.js'].forEach(f=>{if(!fs.existsSync(f))process.exit(1)})"
+      - name: Enforce service-worker cache versioning
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node scripts/check-cache-version.mjs
