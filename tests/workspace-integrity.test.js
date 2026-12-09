@@ -91,5 +91,5 @@ test('embedded workspaces validate shell-to-record navigation messages', () => {
     assert.match(source, /typeof event\.data\.key\s*(?:===|!==)\s*['"]string['"]/, workspace.name + ' must validate the record key type');
   }
   assert.match(read('lumen/app.js'), /!record \|\| !isUnlocked\(record\)/, 'LUMEN must not open future-dated letters early');
-  assert.match(read('little-universe/app.mjs'), /memory\.starter !== true/, 'Little Universe must not expose starter prompts as private records');
+  assert.match(read('little-universe/app.mjs'), /item\.starter !== true/, 'Little Universe must not expose starter prompts as private records');
 });
