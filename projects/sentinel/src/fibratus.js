@@ -25,7 +25,7 @@ export function normalizeFibratusEvent(raw) {
   const pid = number(pick([raw, process, params], ['pid','Pid','processId','ProcessId']));
   const parentPid = number(pick([process, raw, params], ['ppid','Ppid','parentPid','ParentPid']));
   const processPath = clean(pick([process, raw, params], ['exe','Exe','path','Path','image','Image','pexe','Pexe']));
-  const processName = clean(pick([process, raw, params], ['name','Name','pname','Pname'])) || nameOf(processPath);
+  const processName = clean(pick([process], ['name','Name','pname','Pname'])) || clean(pick([raw, params], ['processName','ProcessName','pname','Pname'])) || nameOf(processPath);
   const observedAt = pick([raw], ['timestamp','Timestamp','time','Time','observedAt']);
   const common = {
     source: 'fibratus-etw',
