@@ -1,3 +1,21 @@
+## Desktop launcher (Windows 10/11)
+
+From an elevated or normal PowerShell session, run the installer from the repository root:
+
+```powershell
+.\\projects\\sentinel\\agent\\windows\\Install-SentinelDesktop.ps1 -StartNow
+```
+
+It creates a per-user Scheduled Task that starts the Node server hidden at sign-in, pins it to `127.0.0.1:4173`, writes logs under `%USERPROFILE%\\.sentinel\\logs`, and creates a **SENTINEL PC** desktop shortcut. The shortcut opens the dashboard in an Edge/Chrome app window (or the default browser if neither is found). Node.js 22+ is required.
+
+This is a lightweight desktop-window launcher around the existing local SENTINEL server, not yet a separately signed native installer. It does not expose the service to the network and does not install Fibratus; the Fibratus service remains a separate, explicit elevated installation.
+
+To stop the server, run `agent/windows/Stop-SentinelServer.ps1`. To remove the task and shortcut while preserving all local data, run:
+
+```powershell
+.\\projects\\sentinel\\agent\\windows\\Uninstall-SentinelDesktop.ps1
+```
+
 # Windows endpoint sensor — Fibratus ETW bridge
 
 ## Primary collector: Fibratus

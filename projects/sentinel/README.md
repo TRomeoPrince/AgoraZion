@@ -83,7 +83,9 @@ GitHub Actions runs syntax and integration checks on Node.js 22 and 24.
 
 ## Endpoint security (Windows 10/11)
 
-SENTINEL includes a local endpoint event timeline, authenticated loopback ingestion and two Windows collectors:
+SENTINEL includes a local endpoint event timeline, authenticated loopback ingestion and a Windows desktop-window launcher. Run `agent/windows/Install-SentinelDesktop.ps1 -StartNow` to create a per-user sign-in task and desktop shortcut. The shortcut opens the local dashboard in an Edge/Chrome app window; this is not yet a separately signed native installer.
+
+Windows collectors:
 - **Fibratus ETW bridge (primary):** structured process, TCP/UDP, DNS, file and registry events forwarded to the local SENTINEL API. See `agent/windows/fibratus.yml` and the [Windows setup guide](agent/windows/README.md).
 - **PowerShell polling fallback:** foreground snapshots for process starts/stops, established TCP connections and DNS-cache observations.
 - **Windows system audit:** read-only checks of Defender, Firewall, startup entries, scheduled tasks and automatic services, with explainable findings shown in the same timeline.
