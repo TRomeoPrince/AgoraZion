@@ -35,7 +35,7 @@ export class EndpointStore {
   constructor(file, limit=5000) { this.file=file; this.limit=limit; this.queue=Promise.resolve(); }
   async list(limit=200) {
     let raw=''; try { raw=await readFile(this.file,'utf8'); } catch (e) { if(e.code!=='ENOENT') throw e; }
-    const rows=raw.split('\\n').filter(Boolean).flatMap(line=>{try{return [JSON.parse(line)];}catch{return [];}});
+    const rows=raw.split('\n').filter(Boolean).flatMap(line=>{try{return [JSON.parse(line)];}catch{return [];}});
     const dnsByIp=new Map();
     for (const event of rows) {
       const at=Date.parse(event.observedAt);
