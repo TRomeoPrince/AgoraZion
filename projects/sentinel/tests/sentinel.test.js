@@ -348,3 +348,27 @@ test('Windows Event Log collector intake is protected and returns audit findings
  },{sensorToken:token});
 });
 
+
+test('Endpoint store attributes network events to observed process instances and parent ancestry',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'sentinel-process-tree-'));
+ try{
+  const store=new EndpointStore(join(dir,'events.jsonl'),30);
+  await store.appendBatch([
+   {type:'process_start',pid:10,processName:'explorer.exe',processPath:'C:\\\\Windows\\\\explorer.exe',observedAt:'2026-12-18T10:00:00Z'},
+   {type:'process_start',pid:20,processName:'browser.exe',processPath:'C:\\\\Browser\\\\browser.exe',parentPid:10,observedAt:'2026-12-18T10:01:00Z'},
+   {type:'network_connection',pid:20,protocol:'TCP',remoteAddress:'203.0.113.40',remotePort:443,observedAt:'2026-12-18T10:02:00Z'},
+   {type:'process_stop',pid:20,observedAt:'2026-12-18T10:03:00Z'},
+   {type:'network_connection',pid:20,protocol:'TCP',remoteAddress:'203.0.113.41',remotePort:443,observedAt:'2026-12-18T10:04:00Z'},
+   {type:'process_start',pid:20,processName:'replacement.exe',processPath:'C:\\\\Temp\\\\replacement.exe',parentPid:10,observedAt:'2026-12-18T10:05:00Z'},
+   {type:'network_connection',pid:20,protocol:'TCP',remoteAddress:'203.0.113.42',remotePort:443,observedAt:'2026-12-18T10:06:00Z'}
+  ]);
+  const rows=await store.list(30);
+  const first=rows.find(e=>e.remoteAddress==='203.0.113.40');
+  const stopped=rows.find(e=>e.remoteAddress==='203.0.113.41');
+  const reused=rows.find(e=>e.remoteAddress==='203.0.113.42');
+  assert.equal(first.processName,'browser.exe');assert.equal(first.parentProcessName,'explorer.exe');
+  assert.equal(stopped.processName,'');assert.equal(stopped.parentProcessName,'');
+  assert.equal(reused.processName,'replacement.exe');assert.equal(reused.parentProcessName,'explorer.exe');
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
+
