@@ -31,6 +31,17 @@ Fibratus can observe DNS queries/replies and process-attributed TCP/UDP connecti
 
 This bridge does not automatically block connections, kill processes, quarantine files, or modify Defender/Firewall. Microsoft Defender remains the baseline antivirus.
 
+## Read-only Windows system audit
+
+With SENTINEL running locally and the same 32+ character sensor token configured, open an elevated PowerShell window in `projects/sentinel` and run:
+
+```powershell
+$env:SENTINEL_SENSOR_TOKEN = 'same-secret-as-server-env'
+.\\agent\\windows\\Invoke-SentinelSystemAudit.ps1
+```
+
+This performs a one-time read-only review of Microsoft Defender status and exclusions, Windows Firewall profiles, startup Run keys/folders, automatic services and scheduled-task actions. It checks executable signatures and SHA-256 locally where accessible; only the audit findings and evidence are sent to SENTINEL over loopback. It does not change startup entries, services, scheduled tasks, Defender or firewall settings. A disabled Defender component is not flagged as disabled when Defender reports passive/EDR block mode. Findings are evidence to investigate, not automatic malware verdicts.
+
 ## Fallback collector: polling proof of concept
 
 If Fibratus is not installed, the foreground script can collect basic snapshots:
