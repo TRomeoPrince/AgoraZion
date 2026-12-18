@@ -62,3 +62,5 @@ Write-Host 'The config file is readable only by SYSTEM and Administrators.'
 Write-Host 'A per-user watchdog reports service state to the local SENTINEL API every minute.'
 Write-Host 'The watchdog does not start, stop or modify Fibratus.'
 try{& $watchdog -Server $Server}catch{Write-Warning 'The first heartbeat could not be sent; the scheduled task will retry on its next run.'}
+$eventMonitorInstaller=Join-Path $PSScriptRoot 'Install-SentinelEventLogMonitor.ps1'
+try{& $eventMonitorInstaller -ConfigPath $configPath}catch{Write-Warning ('Background Event Log monitor was not installed: '+$_.Exception.Message)}

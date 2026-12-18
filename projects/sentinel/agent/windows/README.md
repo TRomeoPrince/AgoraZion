@@ -76,7 +76,7 @@ Remove only the watchdog task with:
 .\\projects\\sentinel\\agent\\windows\\Remove-SentinelFibratusWatchdog.ps1
 ```
 
-This leaves the Fibratus service, its config and all SENTINEL data unchanged. The dashboard's Fibratus service state is a service-process check-in, not proof that ETW events are being captured; verify recent process/network events separately.
+This leaves the Fibratus service, its config and all SENTINEL data unchanged. Remove the separate Windows Event Log monitor with `Remove-SentinelEventLogMonitor.ps1`; its ProgramData checkpoints/logs are preserved. The dashboard's Fibratus service state is a service-process check-in, not proof that ETW events are being captured; verify recent process/network events separately.
 
 ## Windows Event Log review
 
