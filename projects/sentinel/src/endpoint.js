@@ -21,6 +21,8 @@ export function normalizeEndpointEvent(input) {
     remoteAddress: text(input.remoteAddress, 64), remotePort: integer(input.remotePort),
     domain: text(input.domain, 253).toLowerCase(), query: text(input.query, 253).toLowerCase(),
     operation: text(input.operation, 80), target: text(input.target, 1024),
+    answers: text(Array.isArray(input.answers) ? input.answers.join(', ') : input.answers, 1024),
+    resultCode: text(input.resultCode, 40), providerEvent: text(input.providerEvent, 100), category: text(input.category, 80),
     bytesSent: integer(input.bytesSent), bytesReceived: integer(input.bytesReceived),
   };
   if (event.type === 'network_connection' && (!event.remoteAddress || !event.protocol)) return null;
