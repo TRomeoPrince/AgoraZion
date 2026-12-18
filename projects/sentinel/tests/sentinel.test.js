@@ -301,5 +301,9 @@ test('Threat intelligence import API requires local sensor authentication',async
     assert.equal(accepted.status,202);assert.equal((await accepted.json()).added,1);
     const status=await jsonFetch(base,'/api/intel/status').then(r=>r.json());
     assert.equal(status.active,1);
+    const event=await fetch(base+'/api/endpoint/ingest',{method:'POST',headers:{'Content-Type':'application/json','x-sentinel-sensor-token':token},body:JSON.stringify({events:[{type:'dns_query',query:'bad.example',source:'test-sensor'}]})});
+    assert.equal(event.status,202);
+    const listed=await jsonFetch(base,'/api/endpoint/events?limit=20').then(r=>r.json());
+    assert.equal(listed.events[0].threatIntel[0].value,'bad.example');
   },{sensorToken:token});
 });
