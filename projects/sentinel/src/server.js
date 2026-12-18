@@ -7,7 +7,7 @@ import { randomBytes, timingSafeEqual } from 'node:crypto';
 import { Store, normalizeState } from './store.js';
 import { GitHubClient, GitHubError } from './github.js';
 import { buildHandover } from './handover.js';
-import { EndpointStore } from './endpoint.js';
+import { EndpointStore, summarizeNetworkEvents } from './endpoint.js';
 import { normalizeFibratusEvent } from './fibratus.js';
 import { evaluateSystemAudit } from './detection.js';
 import { IntelStore } from './intel.js';
@@ -181,11 +181,12 @@ export async function createApp(overrides = {}) {
           starred: store.state.starred,
           ...store.state.cache,
           integration: { mode: config.token ? 'authenticated' : 'public', username: store.state.settings.username },
-          endpoint: { status: await endpointStore.status(), events: await enrichEndpointEvents(await endpointStore.list(100)), intel: await intelStore.status() },
+          endpoint: { status: await endpointStore.status(), events: await enrichEndpointEvents(await endpointStore.list(100)), network: summarizeNetworkEvents(await enrichEndpointEvents(await endpointStore.list(1000))), intel: await intelStore.status() },
         });
       }
       if (path === '/api/endpoint/status' && method === 'GET') return json(res, 200, await endpointStore.status());
       if (path === '/api/endpoint/events' && method === 'GET') return json(res, 200, { events: await enrichEndpointEvents(await endpointStore.list(Number(new URL(req.url || '/', 'http://localhost').searchParams.get('limit') || 200))) });
+      if (path === '/api/endpoint/network' && method === 'GET') return json(res, 200, { connections: summarizeNetworkEvents(await enrichEndpointEvents(await endpointStore.list(1000))) });
       if (path === '/api/intel/status' && method === 'GET') return json(res, 200, await intelStore.status());
       if (path === '/api/sync' && method === 'POST') return json(res, 200, await sync());
       if (path === '/api/settings' && method === 'PATCH') {
