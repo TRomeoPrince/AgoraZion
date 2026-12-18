@@ -7,6 +7,7 @@ import { Store, normalizeState } from '../src/store.js';
 import { asEvent, asRepository, GitHubClient } from '../src/github.js';
 import { buildHandover } from '../src/handover.js';
 import { createApp } from '../src/server.js';
+import { EndpointStore, normalizeEndpointEvent } from '../src/endpoint.js';
 
 const sampleRepo = {
   id: 1, name: 'SENTINEL.', full_name: 'TRomeoPrince/SENTINEL.',
@@ -16,9 +17,9 @@ const sampleRepo = {
   topics: ['dashboard'], archived: false, private: false,
 };
 
-async function withServer(fn,{accessKey='', github}={}) {
+async function withServer(fn,{accessKey='', github, sensorToken='', endpointFile}={}) {
   const dir=await mkdtemp(join(tmpdir(),'sentinel-test-'));
-  const app=await createApp({ username:'TRomeoPrince', dataFile:join(dir,'workspace.json'), port:0, host:'127.0.0.1', accessKey,
+  const app=await createApp({ username:'TRomeoPrince', dataFile:join(dir,'workspace.json'), port:0, host:'127.0.0.1', accessKey, sensorToken, endpointFile:endpointFile||join(dir,'endpoint-events.jsonl'),
     github:github||{repositories:async()=>[asRepository(sampleRepo)],events:async()=>[],detail:async()=>({repository:asRepository(sampleRepo),commits:[],workflows:[],readme:'',languages:{JavaScript:300},fetchedAt:'2026-12-01T00:00:00Z'})} });
   await new Promise(resolve=>app.server.listen(0,'127.0.0.1',resolve));
   const base=`http://127.0.0.1:${app.server.address().port}`;
@@ -107,4 +108,42 @@ test('SENTINEL standalone interface meets Phase 7 accessibility and responsive c
   assert.match(css,/prefers-reduced-motion\s*:\s*reduce/,'SENTINEL must respect reduced-motion preferences');
   assert.match(css,/@media\s*\([^)]*max-width/i,'SENTINEL must provide narrow-screen layouts');
   assert.match(app,/heading\.id=['"]modal-title['"]/,'dynamic dialogs must label themselves from their visible heading');
+});
+
+
+test('Endpoint event normalization rejects incomplete network and DNS records',()=>{
+  assert.equal(normalizeEndpointEvent({type:'network_connection',remoteAddress:'1.2.3.4'}),null);
+  assert.equal(normalizeEndpointEvent({type:'dns_query'}),null);
+  const event=normalizeEndpointEvent({type:'network_connection',protocol:'tcp',remoteAddress:'1.2.3.4',remotePort:443,pid:42,processName:'browser.exe'});
+  assert.equal(event.protocol,'TCP');assert.equal(event.remotePort,443);assert.equal(event.pid,42);
+  assert.equal(event.commandLine,undefined);
+});
+
+test('Endpoint store keeps bounded, newest-first local telemetry',async()=>{
+  const dir=await mkdtemp(join(tmpdir(),'sentinel-endpoint-'));
+  try{
+    const store=new EndpointStore(join(dir,'events.jsonl'),2);
+    await store.append({type:'process_start',pid:1,processName:'one.exe'});
+    await store.append({type:'process_start',pid:2,processName:'two.exe'});
+    await store.append({type:'process_start',pid:3,processName:'three.exe'});
+    const rows=await store.list(10);
+    assert.equal(rows.length,2);assert.equal(rows[0].processName,'three.exe');assert.equal(rows[1].processName,'two.exe');
+  }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('Endpoint ingestion requires local sensor token and exposes read-only events',async()=>{
+  const token='sentinel-test-token-'.padEnd(48,'x');
+  await withServer(async(base)=>{
+    const denied=await jsonFetch(base,'/api/endpoint/ingest','POST',{events:[{type:'sensor_heartbeat'}]});
+    assert.equal(denied.status,401);
+    const accepted=await fetch(base+'/api/endpoint/ingest',{method:'POST',headers:{'Content-Type':'application/json','x-sentinel-sensor-token':token},body:JSON.stringify({events:[
+      {type:'process_start',pid:777,processName:'example.exe'},
+      {type:'network_connection',pid:777,processName:'example.exe',protocol:'TCP',remoteAddress:'203.0.113.10',remotePort:443}
+    ]})});
+    assert.equal(accepted.status,202);assert.equal((await accepted.json()).accepted,2);
+    const listed=await jsonFetch(base,'/api/endpoint/events?limit=20').then(r=>r.json());
+    assert.equal(listed.events.length,2);assert.equal(listed.events[0].type,'network_connection');
+    const status=await jsonFetch(base,'/api/endpoint/status').then(r=>r.json());
+    assert.equal(status.connected,true);assert.equal(status.eventCount,2);
+  },{sensorToken:token});
 });
