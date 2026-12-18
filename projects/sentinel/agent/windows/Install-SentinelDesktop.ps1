@@ -15,7 +15,7 @@ $nodePath = $node.Source.Replace("'","''")
 $logRoot = Join-Path (Join-Path $HOME '.sentinel') 'logs'
 New-Item -ItemType Directory -Force -Path $logRoot | Out-Null
 $logFile = (Join-Path $logRoot 'scheduled-server.log').Replace("'","''")
-$command = "$env:HOST='127.0.0.1'; $env:PORT='4173'; & '$nodePath' 'src/server.js' *>> '$logFile'"
+$command = '$env:HOST=''127.0.0.1''; $env:PORT=''4173''; & ''' + $nodePath + ''' ''src/server.js'' *>> ''' + $logFile + ''''
 $arguments = '-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -Command "' + $command + '"'
 $action = New-ScheduledTaskAction -Execute (Join-Path $PSHOME 'powershell.exe') -Argument $arguments -WorkingDirectory $ProjectRoot
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User $user
