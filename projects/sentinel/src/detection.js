@@ -45,7 +45,7 @@ export function evaluateSystemAudit(snapshot = {}) {
     if (!writable&&!badSignature) continue;
     const severity=badSignature?'high':'medium';
     const title=badSignature?'Auto-start item has an invalid or untrusted signature':'Auto-start item launches from a user-writable location';
-    const evidence=[`kind=${str(item.kind)}`,`name=${str(item.name)}`,`signature=${str(item.signatureStatus)||'not checked'}`,`command=${command}`].join('; ');
+    const evidence=[`kind=${str(item.kind)}`,`name=${str(item.name)}`,`signature=${str(item.signatureStatus)||'not checked'}`,`sha256=${str(item.sha256)}`,`command=${command}`].join('; ');
     results.push(finding('persistence',severity,title,item.name||command,evidence,'Verify the publisher and reason for persistence. If unexpected, investigate the file and its parent process before disabling or removing anything.',observedAt));
   }
   if (!results.length) results.push(finding('audit','info','Audit completed; no configured high-risk checks matched','Windows endpoint','Defender, firewall and available persistence inventory were evaluated. This is not proof that the device is clean.','Review the inventory and run a full Microsoft Defender scan if compromise is suspected.',observedAt));
