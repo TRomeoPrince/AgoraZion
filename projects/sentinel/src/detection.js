@@ -66,6 +66,26 @@ export function evaluateSystemAudit(snapshot = {}) {
     const evidence=[`kind=${str(item.kind)}`,`name=${str(item.name)}`,`signature=${str(item.signatureStatus)||'not checked'}`,`sha256=${str(item.sha256)}`,`command=${command}`].join('; ');
     results.push(finding('persistence',severity,title,item.name||command,evidence,'Verify the publisher and reason for persistence. If unexpected, investigate the file and its parent process before disabling or removing anything.',observedAt,item.sha256));
   }
-  if (!results.length) results.push(finding('audit','info','Audit completed; no configured high-risk checks matched','Windows endpoint','Defender, firewall and available persistence inventory were evaluated. This is not proof that the device is clean.','Review the inventory and run a full Microsoft Defender scan if compromise is suspected.',observedAt));
+
+  // Event records are reduced to allowlisted metadata by the Windows collector.
+  // Raw messages and PowerShell script-block contents are intentionally excluded.
+  for (const item of array(snapshot.eventLogFindings).slice(0,100)) {
+    const log=str(item.logName), id=Number(item.eventId), provider=str(item.provider)||log;
+    const user=str(item.user), ip=str(item.ipAddress), service=str(item.serviceName), task=str(item.taskName), process=str(item.processName);
+    const context=[log&&'log='+log,Number.isInteger(id)&&'eventId='+id,item.recordId!=null&&'recordId='+str(item.recordId),user&&'user='+user,ip&&'ip='+ip,service&&'service='+service,task&&'task='+task,process&&'process='+process].filter(Boolean).join('; ');
+    let severity='info', title='Windows event recorded', recommendation='Review this event in Windows Event Viewer if it is unexpected.';
+    if(log==='Microsoft-Windows-Windows Defender/Operational'&&id===1116){severity='high';title='Microsoft Defender reported a threat';recommendation='Open Windows Security Protection history and confirm the threat was contained or remediated.';}
+    else if(log==='Microsoft-Windows-Windows Defender/Operational'&&id===5001){severity='high';title='Microsoft Defender real-time protection was disabled';recommendation='Check Windows Security and investigate what changed the protection setting.';}
+    else if(log==='Microsoft-Windows-Windows Defender/Operational'&&id===5007){severity='medium';title='Microsoft Defender configuration changed';recommendation='Review the change in Defender Operational history and verify it was authorized.';}
+    else if(log==='Microsoft-Windows-Windows Defender/Operational'&&id===1117){severity='info';title='Microsoft Defender took action on a detected threat';recommendation='Confirm the recorded action succeeded and review the related detection.';}
+    else if(log==='Security'&&id===4625){severity='medium';title='Failed Windows sign-in attempt';recommendation='Check whether the account and source address are expected. A single failure does not establish a brute-force attack.';}
+    else if(log==='System'&&id===7045){severity='medium';title='A Windows service was installed';recommendation='Verify the service name, executable path and installing account. Investigate if it was not expected.';}
+    else if(log==='Microsoft-Windows-TaskScheduler/Operational'&&id===106){severity='medium';title='A scheduled task was registered';recommendation='Verify the task name, trigger and action in Task Scheduler.';}
+    else if(log==='Microsoft-Windows-TaskScheduler/Operational'&&id===140){severity='low';title='A scheduled task was updated';recommendation='Confirm the task change was expected.';}
+    else if(log==='Microsoft-Windows-TaskScheduler/Operational'&&id===141){severity='info';title='A scheduled task was deleted';recommendation='Check the task history if the deletion was unexpected.';}
+    else if(log==='Microsoft-Windows-PowerShell/Operational'&&[4103,4104].includes(id)){severity='info';title='PowerShell logging event observed (script content omitted)';recommendation='Review the corresponding event locally in Event Viewer if the activity is unexpected.';}
+    results.push(finding('windows-event',severity,title,service||task||process||ip||provider,context||('provider='+provider),recommendation,typeof item.observedAt==='string'&&Number.isFinite(Date.parse(item.observedAt))?item.observedAt:observedAt));
+  }
+\n  if (!results.length) results.push(finding('audit','info','Audit completed; no configured high-risk checks matched','Windows endpoint','Defender, firewall and available persistence inventory were evaluated. This is not proof that the device is clean.','Review the inventory and run a full Microsoft Defender scan if compromise is suspected.',observedAt));
   return results.slice(0,100);
 }

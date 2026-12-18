@@ -322,3 +322,29 @@ test('Network activity summaries group by process and destination and aggregate 
   assert.equal(browser.domain,'cdn.example.com');assert.equal(browser.connectionCount,1);assert.equal(browser.dataEventCount,1);
   assert.equal(browser.bytesSent,512);assert.equal(browser.threatIntel.length,1);
 });
+
+test('Windows Event Log records become explainable findings without raw script content',()=>{
+ const findings=evaluateSystemAudit({eventLogFindings:[
+  {logName:'Microsoft-Windows-Windows Defender/Operational',eventId:1116,provider:'Microsoft-Windows-Windows Defender',recordId:42,observedAt:'2026-12-18T05:00:00Z'},
+  {logName:'Security',eventId:4625,user:'alice',ipAddress:'203.0.113.4'},
+  {logName:'System',eventId:7045,serviceName:'UnknownUpdater'},
+  {logName:'Microsoft-Windows-PowerShell/Operational',eventId:4104,provider:'PowerShell'}
+ ]});
+ assert.equal(findings.length,4);assert.equal(findings[0].severity,'high');assert.match(findings[0].finding,/Defender reported a threat/);
+ assert.equal(findings[1].severity,'medium');assert.match(findings[1].recommendation,/does not establish a brute-force/i);
+ assert.match(findings[2].finding,/service was installed/i);assert.match(findings[3].finding,/script content omitted/i);
+ assert.doesNotMatch(JSON.stringify(findings),/ScriptBlockText|secret-command-content/i);
+});
+
+test('Windows Event Log collector intake is protected and returns audit findings',async()=>{
+ const token='sentinel-eventlog-token-'.padEnd(48,'x');
+ await withServer(async(base)=>{
+  const denied=await fetch(base+'/api/endpoint/audit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({snapshot:{eventLogFindings:[{logName:'Security',eventId:4625}]}})});
+  assert.equal(denied.status,401);
+  const accepted=await fetch(base+'/api/endpoint/audit',{method:'POST',headers:{'Content-Type':'application/json','x-sentinel-sensor-token':token},body:JSON.stringify({snapshot:{eventLogFindings:[{logName:'System',eventId:7045,serviceName:'ExampleSvc',observedAt:'2026-12-18T05:00:00Z'}]}})});
+  assert.equal(accepted.status,202);
+  const data=await jsonFetch(base,'/api/endpoint/events?limit=20').then(r=>r.json());
+  assert.equal(data.events[0].type,'system_audit');assert.match(data.events[0].finding,/service was installed/i);
+ },{sensorToken:token});
+});
+
