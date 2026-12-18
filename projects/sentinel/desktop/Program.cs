@@ -100,7 +100,7 @@ internal sealed class MainWindow : Form
             _status.Text = "STARTUP FAILED";
             MessageBox.Show(this,
                 "SENTINEL PC could not start.\n\n" + error.Message +
-                "\n\nCheck Node.js 22+, the WebView2 Evergreen Runtime and ~/.sentinel/logs.",
+                "\n\nCheck the bundled Node runtime (or Node.js 22+ on PATH), the WebView2 Evergreen Runtime and ~/.sentinel/logs.",
                 "SENTINEL PC startup", MessageBoxButtons.OK, MessageBoxIcon.Error);
             BeginInvoke(new Action(Close));
         }
@@ -135,16 +135,23 @@ internal sealed class MainWindow : Form
         try { Process.Start(new ProcessStartInfo(uri.ToString()) { UseShellExecute = true }); } catch { }
     }
 
+    private static string ResolveNodeExecutable()
+    {
+        var bundled = Path.Combine(AppContext.BaseDirectory, "runtime", "node.exe");
+        return File.Exists(bundled) ? bundled : "node";
+    }
+
     private async Task EnsureLocalServerAsync(string root)
     {
         using var client = new HttpClient { Timeout = TimeSpan.FromSeconds(2) };
         if (await IsHealthyAsync(client)) return;
 
-        var versionInfo = new ProcessStartInfo("node", "--version")
+        var nodeExecutable = ResolveNodeExecutable();
+        var versionInfo = new ProcessStartInfo(nodeExecutable, "--version")
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
         };
-        using (var version = Process.Start(versionInfo) ?? throw new InvalidOperationException("Node.js 22 or newer is required."))
+        using (var version = Process.Start(versionInfo) ?? throw new InvalidOperationException("The bundled Node runtime is missing and Node.js 22 or newer is not on PATH."))
         {
             var text = (await version.StandardOutput.ReadToEndAsync()).Trim().TrimStart('v');
             await version.WaitForExitAsync();
@@ -152,7 +159,7 @@ internal sealed class MainWindow : Form
                 throw new InvalidOperationException("Node.js 22 or newer is required. Detected: " + text);
         }
 
-        var start = new ProcessStartInfo("node", "src/server.js")
+        var start = new ProcessStartInfo(nodeExecutable, "src/server.js")
         {
             WorkingDirectory = root, UseShellExecute = false, CreateNoWindow = true,
             RedirectStandardOutput = true, RedirectStandardError = true

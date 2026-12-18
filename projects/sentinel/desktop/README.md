@@ -5,7 +5,7 @@ This is the native Windows desktop shell for the existing local SENTINEL applica
 ## Requirements
 
 - Windows 10 or 11 (x64 package by default).
-- Node.js 22 or newer on PATH. The desktop host starts the existing local Node server when it is not already running.
+- The Windows package includes a verified Node.js 22 runtime. A Node.js 22+ installation on PATH is used only when running the host from a source build without the bundled runtime.
 - Microsoft Edge WebView2 Evergreen Runtime. Install the official runtime if it is missing: https://developer.microsoft.com/microsoft-edge/webview2/.
 
 ## Build and install
@@ -38,4 +38,4 @@ Uninstalling preserves `%USERPROFILE%\.sentinel`, Fibratus, the scheduled server
 
 ## Packaging status
 
-The project builds a native Windows executable, but the first package is not code-signed and is not an MSI/MSIX installer. The user must already have Node.js 22+ and the WebView2 Runtime. Windows execution, installer UX, runtime recovery and signing still require device-level validation before public release.
+The project builds a native Windows executable, but the first package is not code-signed and is not an MSI/MSIX installer. The user must have the Microsoft Edge WebView2 Runtime; Node.js is bundled in the Windows package. Windows execution, installer UX, runtime recovery and signing still require device-level validation before public release.
