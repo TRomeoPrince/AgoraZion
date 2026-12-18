@@ -160,7 +160,7 @@ export class EndpointStore {
     const network=events.filter(event=>event.type==='network_connection');
     const attributed=network.filter(event=>event.pid!=null&&!!event.processName);
     const domains=network.filter(event=>!!event.domain);
-    const ambiguous=network.filter(event=>!!event.domainCandidates);
+    const ambiguous=network.filter(event=>!event.domain&&!!event.domainCandidates);
     const bytes=network.filter(event=>event.bytesSent!=null||event.bytesReceived!=null);
     const count=items=>items.length;
     const percent=(value,total)=>total?Math.round(value/total*100):null;
@@ -185,7 +185,8 @@ export class EndpointStore {
       }
     };
   }
-\n  async status() {
+
+  async status() {
     const events=await this.list(1000), latest=events[0]||null;
     const heartbeat=events.find(e=>e.type==='sensor_heartbeat')||null;
     const lastSeenAt=latest?.observedAt||null;
