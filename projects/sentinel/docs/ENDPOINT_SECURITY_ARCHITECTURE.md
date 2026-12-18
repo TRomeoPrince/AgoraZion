@@ -127,6 +127,10 @@ Use SQLite for structured local history when the sensor feature is introduced. K
 - Add documentation and architecture decision records only; no privileged changes.
 
 ### Phase B — Read-only sensor proof of concept
+- Initial polling proof of concept is now present at `agent/windows/Start-SentinelSensor.ps1`; it emits process start/stop snapshots, established TCP connection starts and DNS client-cache observations.
+- The Node server accepts batches only from loopback with a separately configured 32+ character sensor token. Events are stored in a bounded JSONL file separate from project memory and exposed through read-only dashboard routes.
+- This polling collector is a bootstrap, not the final deep sensor. It can miss short-lived activity and does not provide complete DNS query telemetry, byte counters, file/registry events, or ETW-grade coverage.
+- Next: replace/augment polling with a validated Fibratus or Rustinel ETW adapter while preserving the normalized event contract.
 - Build or package a Windows 10/11 sensor behind the adapter interface.
 - Collect process and network connection events, DNS where observable, and sensor-health metrics.
 - Run as a foreground diagnostic first; only then install as a background service.
