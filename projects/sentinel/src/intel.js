@@ -82,7 +82,7 @@ export class IntelStore {
       return normalized.value===item.value;
     }).slice(0,10);
   }
-  async matchEvent(event){
+  async matchEvent(event,indicatorSnapshot){
     const queries=[];
     if(event.domain)queries.push(['domain',event.domain]);
     if(event.query)queries.push(['domain',event.query]);
@@ -90,7 +90,7 @@ export class IntelStore {
     if(event.sha256)queries.push(['sha256',event.sha256]);
     for(const candidate of clean(event.domainCandidates,1024).split(',').map(v=>v.trim()).filter(Boolean))queries.push(['domain',candidate]);
     if(!queries.length)return [];
-    const indicators=await this.read(),now=Date.now(),matches=[];
+    const indicators=indicatorSnapshot||await this.read(),now=Date.now(),matches=[];
     for(const [type,value] of queries){
       const normalized=normalizeIndicator({type,value,source:'lookup'});
       if(!normalized)continue;
@@ -105,6 +105,13 @@ export class IntelStore {
     }
     const seen=new Set();
     return matches.filter(item=>{const key=item.id||item.value+item.source;if(seen.has(key))return false;seen.add(key);return true;}).slice(0,10);
+  }
+  async enrichEvents(events){
+    const indicators=await this.read();
+    return Promise.all(events.map(async event=>{
+      const threatIntel=await this.matchEvent(event,indicators);
+      return threatIntel.length?{...event,threatIntel}:event;
+    }));
   }
   async status(){
     const indicators=await this.read(),active=indicators.filter(item=>!item.expiresAt||Date.parse(item.expiresAt)>Date.now());
