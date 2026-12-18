@@ -1,8 +1,5 @@
 [CmdletBinding()]
-param(
- [string]$Server='http://127.0.0.1:4173',
- [switch]$Once
-)
+param([string]$Server='http://127.0.0.1:4173')
 $ErrorActionPreference='Stop'
 $logRoot=Join-Path (Join-Path $HOME '.sentinel') 'logs'
 $logFile=Join-Path $logRoot 'fibratus-watchdog.log'
