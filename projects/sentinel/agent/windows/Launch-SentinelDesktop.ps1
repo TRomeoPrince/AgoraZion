@@ -7,7 +7,22 @@ try {
   $health = Invoke-RestMethod -Uri ($Server.TrimEnd('/') + '/api/health') -TimeoutSec 2
   if ($health.status -ne 'ok') { throw 'Health check failed.' }
 } catch {
-  & $StartScript -Server $Server
+  $taskName = 'Agora Zion SENTINEL Local Server'
+  $task = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
+  if ($task) {
+    if ($task.State -ne 'Running') { Start-ScheduledTask -TaskName $taskName }
+  } else {
+    & $StartScript -Server $Server
+  }
+  $ready = $false
+  for ($i=0; $i -lt 30; $i++) {
+    Start-Sleep -Milliseconds 500
+    try {
+      $health = Invoke-RestMethod -Uri ($Server.TrimEnd('/') + '/api/health') -TimeoutSec 2
+      if ($health.status -eq 'ok') { $ready=$true; break }
+    } catch {}
+  }
+  if (-not $ready) { throw 'SENTINEL local server did not become healthy. Check ~/.sentinel/logs and the scheduled task.' }
 }
 
 $profile = Join-Path $env:LOCALAPPDATA 'AgoraZion\SentinelDesktopProfile'
