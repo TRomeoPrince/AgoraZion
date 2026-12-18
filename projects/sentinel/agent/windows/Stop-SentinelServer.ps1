@@ -1,6 +1,9 @@
 [CmdletBinding()]
 param()
 $ErrorActionPreference = 'SilentlyContinue'
+$taskName = 'Agora Zion SENTINEL Local Server'
+$task = Get-ScheduledTask -TaskName $taskName
+if ($task -and $task.State -eq 'Running') { Stop-ScheduledTask -TaskName $taskName; Write-Host 'Stopped SENTINEL logon task.' }
 $DataRoot = Join-Path $HOME '.sentinel'
 $PidFile = Join-Path $DataRoot 'server.pid'
 if (Test-Path -LiteralPath $PidFile) {
