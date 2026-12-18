@@ -61,9 +61,8 @@ foreach($target in $targets){
   if(-not $latest){continue}
   $last=if($checkpoints.ContainsKey($log)){$checkpoints[$log]}else{[long]$latest.RecordId}
   if([long]$latest.RecordId -lt [long]$last){
-   $pending[$log]=[long]$latest.RecordId
-   Write-MonitorLog ("Detected record-ID reset in "+$log)
-   continue
+   Write-MonitorLog ("Detected record-ID reset in "+$log+"; restarting this channel checkpoint.")
+   $last=[long]0
   }
   if(-not $checkpoints.ContainsKey($log)){$pending[$log]=[long]$latest.RecordId;continue}
   $idFilter=($target.Id|ForEach-Object{"EventID=$_"}) -join ' or '
