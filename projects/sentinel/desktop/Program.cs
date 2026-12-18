@@ -1,4 +1,4 @@
-using System.Diagnostics;
+using System.Diagnostics;\nusing System.Drawing;\nusing System.Windows.Forms;
 using System.Net;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
@@ -42,7 +42,7 @@ internal sealed class MainWindow : Form
         var brand = new Label
         {
             AutoSize = true, Dock = DockStyle.Left, Text = "◈  SENTINEL PC",
-            ForeColor = Color.FromArgb(232, 203, 126), Font = new Font("Segoe UI Semibold", 10F),
+            ForeColor = Color.FromArgb(232, 203, 126), Font = new Font("Segoe UI", 10F, FontStyle.Bold),
             TextAlign = ContentAlignment.MiddleLeft
         };
         var statusPanel = new Panel { Dock = DockStyle.Right, Width = 240 };
@@ -101,7 +101,7 @@ internal sealed class MainWindow : Form
                 "SENTINEL PC could not start.\n\n" + error.Message +
                 "\n\nCheck Node.js 22+, the WebView2 Evergreen Runtime and ~/.sentinel/logs.",
                 "SENTINEL PC startup", MessageBoxButtons.OK, MessageBoxIcon.Error);
-            BeginInvoke(Close);
+            BeginInvoke(new Action(Close));
         }
     }
 
