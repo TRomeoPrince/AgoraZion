@@ -44,7 +44,7 @@ function renderEndpoint(){
   const networks=events.filter(e=>e.type==='network_connection').length;
   const processes=events.filter(e=>e.type==='process_start').length;
   const dns=events.filter(e=>e.type==='dns_query').length;
-  const cards=[['Sensor status',status.connected?'Connected':'Not connected',status.lastSeenAt?'Last event '+relative(status.lastSeenAt):'Waiting for local sensor','shield'],['Network connections',networks,'Observed TCP connection starts','activity'],['Process starts',processes,'Observed process launches','overview'],['DNS observations',dns,'New cache entries seen','search']];
+  const cards=[['Recent activity',status.connected?'Receiving events':'No recent events',status.lastSeenAt?'Last event '+relative(status.lastSeenAt):'Waiting for endpoint telemetry','shield'],['Network connections',networks,'Observed TCP connection starts','activity'],['Process starts',processes,'Observed process launches','overview'],['DNS observations',dns,'New cache entries seen','search']];
   $('#endpoint-stats').innerHTML=cards.map(([name,value,caption,symbol])=>'<div class="stat-card"><div class="stat-head"><span class="stat-name">'+escapeHTML(name)+'</span><span class="stat-icon">'+icon(symbol)+'</span></div><div class="stat-value endpoint-stat-value">'+escapeHTML(value)+'</div><div class="stat-caption">'+escapeHTML(caption)+'</div></div>').join('');
   $('#endpoint-updated').textContent=status.lastSeenAt?'LAST EVENT · '+shortDate(status.lastSeenAt):'NO SENSOR DATA';
   $('#endpoint-events').innerHTML=events.length?events.slice(0,100).map(e=>{
