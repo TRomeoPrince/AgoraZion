@@ -140,12 +140,17 @@ Use SQLite for structured local history when the sensor feature is introduced. K
 - No firewall changes or quarantine.
 
 ### Phase C — Dashboard and event history
+- Endpoint timeline now shows Fibratus network send/receive activity, observed DNS answers and process attribution.
+- Network-to-domain correlation uses only observed DNS answer IPs from the prior 15 minutes; unique matches are labeled, shared-IP collisions remain ambiguous.
 - Add endpoint overview, live connections, application attribution, domain history, traffic counters and event search to the existing SENTINEL UI.
 - Add retention, export and privacy settings.
 - Keep the existing repository intelligence and memory workflows unchanged.
 
 ### Phase D — System audit and detections
-- Add startup/persistence, services, scheduled tasks, local groups, drivers, firewall and DNS configuration audits.
+- Initial read-only Windows audit is implemented in `agent/windows/Invoke-SentinelSystemAudit.ps1` and `src/detection.js`.
+- It checks Defender state/exclusions, firewall profiles, startup Run keys/folders, automatic services and scheduled-task actions. Findings include severity, evidence, local executable hash when available and a recommendation.
+- Defender passive/EDR block mode is accounted for to reduce false positives. User-writable auto-start paths and invalid signatures are treated as review signals, not proof of malware.
+- Continue with local groups, drivers, WMI persistence, DNS/firewall configuration baselines and richer event-log collection.
 - Add YARA-X/YARA rule scanning and Sigma-style behavioral rules.
 - Add Defender scan orchestration and explainable findings.
 
