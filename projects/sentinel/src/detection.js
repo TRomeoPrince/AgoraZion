@@ -4,8 +4,8 @@ const userWritable = value => /(?:\\users\\[^\\]+\\(?:appdata|downloads|desktop)
 const invalidSignature = value => str(value)==='HashMismatch';
 const untrustedSignature = value => str(value)==='NotTrusted';
 
-function finding(category, severity, title, target, evidence, recommendation, observedAt) {
-  return { type:'system_audit', source:'sentinel-system-audit', observedAt, category, severity, finding:title,
+function finding(category, severity, title, target, evidence, recommendation, observedAt, sha256='') {
+  return { type:'system_audit', source:'sentinel-system-audit', observedAt, category, severity, finding:title, sha256:str(sha256).toLowerCase(),
     target:str(target).slice(0,1024), evidence:str(evidence).slice(0,1800), recommendation:str(recommendation).slice(0,1000) };
 }
 
@@ -43,7 +43,7 @@ export function evaluateSystemAudit(snapshot = {}) {
       const identifier=str(rule.identifier||rule.name||'unnamed-rule');
       const namespace=str(rule.namespace||'default');
       const details=JSON.stringify(metadata).slice(0,1200);
-      results.push(finding('yara',severity,'YARA-X rule matched: '+identifier,match.path||'Scanned file',`rule=${identifier}; namespace=${namespace}; metadata=${details}`,'Inspect the matched file and rule provenance. Confirm the match before taking action; SENTINEL does not automatically quarantine or delete files.',observedAt));
+      results.push(finding('yara',severity,'YARA-X rule matched: '+identifier,match.path||'Scanned file',`rule=${identifier}; namespace=${namespace}; metadata=${details}`,'Inspect the matched file and rule provenance. Confirm the match before taking action; SENTINEL does not automatically quarantine or delete files.',observedAt,match.sha256));
     }
   }
   if (snapshot.yaraScanCompleted === true && !array(snapshot.yaraFindings).length) {
@@ -64,7 +64,7 @@ export function evaluateSystemAudit(snapshot = {}) {
     const severity=badSignature?'high':'medium';
     const title=badSignature?'Auto-start executable signature hash does not match':untrusted?'Auto-start item has an untrusted publisher':'Auto-start item launches from a user-writable location';
     const evidence=[`kind=${str(item.kind)}`,`name=${str(item.name)}`,`signature=${str(item.signatureStatus)||'not checked'}`,`sha256=${str(item.sha256)}`,`command=${command}`].join('; ');
-    results.push(finding('persistence',severity,title,item.name||command,evidence,'Verify the publisher and reason for persistence. If unexpected, investigate the file and its parent process before disabling or removing anything.',observedAt));
+    results.push(finding('persistence',severity,title,item.name||command,evidence,'Verify the publisher and reason for persistence. If unexpected, investigate the file and its parent process before disabling or removing anything.',observedAt,item.sha256));
   }
   if (!results.length) results.push(finding('audit','info','Audit completed; no configured high-risk checks matched','Windows endpoint','Defender, firewall and available persistence inventory were evaluated. This is not proof that the device is clean.','Review the inventory and run a full Microsoft Defender scan if compromise is suspected.',observedAt));
   return results.slice(0,100);
