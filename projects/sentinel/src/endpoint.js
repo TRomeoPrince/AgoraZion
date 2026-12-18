@@ -16,7 +16,8 @@ export function normalizeEndpointEvent(input) {
     source: text(input.source || 'local-sensor', 80),
     pid: integer(input.pid), processName: text(input.processName, 260),
     processPath: text(input.processPath, 1024), parentPid: integer(input.parentPid),
-    parentProcessName: text(input.parentProcessName, 260), parentProcessPath: text(input.parentProcessPath, 1024),\n    processStartedAt: typeof input.processStartedAt === 'string' && Number.isFinite(Date.parse(input.processStartedAt)) ? new Date(input.processStartedAt).toISOString() : '',
+    parentProcessName: text(input.parentProcessName, 260), parentProcessPath: text(input.parentProcessPath, 1024),
+    processStartedAt: typeof input.processStartedAt === 'string' && Number.isFinite(Date.parse(input.processStartedAt)) ? new Date(input.processStartedAt).toISOString() : '',
     protocol: text(input.protocol, 12).toUpperCase(),
     direction: ['inbound','outbound','unknown'].includes(input.direction) ? input.direction : 'unknown',
     localAddress: text(input.localAddress, 64), localPort: integer(input.localPort),
@@ -88,7 +89,8 @@ export class EndpointStore {
         event.processPath=event.processPath||current.processPath;
         event.parentPid=event.parentPid??current.parentPid;
         event.parentProcessName=event.parentProcessName||current.parentProcessName;
-        event.parentProcessPath=event.parentProcessPath||current.parentProcessPath;\n        event.processStartedAt=event.processStartedAt||current.startedAtIso;
+        event.parentProcessPath=event.parentProcessPath||current.parentProcessPath;
+        event.processStartedAt=event.processStartedAt||current.startedAtIso;
       }
       if(event.parentPid!=null){
         const parent=activeProcesses.get(event.parentPid);
@@ -98,6 +100,7 @@ export class EndpointStore {
         }
       }
       if(event.type==='process_start'&&event.pid!=null){
+        event.processStartedAt=event.observedAt;
         activeProcesses.set(event.pid,{
           processName:event.processName,processPath:event.processPath,parentPid:event.parentPid,
           parentProcessName:event.parentProcessName,parentProcessPath:event.parentProcessPath,startedAt:at,startedAtIso:event.observedAt
