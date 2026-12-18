@@ -9,6 +9,7 @@ import { GitHubClient, GitHubError } from './github.js';
 import { buildHandover } from './handover.js';
 import { EndpointStore } from './endpoint.js';
 import { normalizeFibratusEvent } from './fibratus.js';
+import { evaluateSystemAudit } from './detection.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = join(root, 'public');
@@ -122,6 +123,16 @@ export async function createApp(overrides = {}) {
         if (!normalized.length) return errorResponse(res, 422, 'No supported Fibratus telemetry events were found.');
         const events = await endpointStore.appendBatch(normalized);
         return json(res, 202, { accepted: events.length, ignored: rawEvents.length - events.length, lastEventId: events.at(-1).id });
+      }
+      if (path === '/api/endpoint/audit' && method === 'POST') {
+        const remote = String(req.socket.remoteAddress || '');
+        const localOnly = remote === '127.0.0.1' || remote === '::1' || remote === '::ffff:127.0.0.1';
+        const supplied = Buffer.from(String(req.headers['x-sentinel-sensor-token'] || ''));
+        const expected = Buffer.from(config.sensorToken);
+        if (!localOnly || expected.length < 32 || supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) return errorResponse(res, 401, 'Local sensor authentication failed.');
+        const body = await readJson(req, 512 * 1024);
+        const events = await endpointStore.appendBatch(evaluateSystemAudit(body.snapshot || body));
+        return json(res, 202, { accepted: events.length, lastEventId: events.at(-1).id });
       }
       const authed = !config.accessKey || sessions.has(cookie(req, 'sentinel_session'));
       if (path === '/api/auth/state' && method === 'GET') return json(res, 200, { required: !!config.accessKey, authenticated: authed });
