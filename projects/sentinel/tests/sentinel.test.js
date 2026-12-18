@@ -10,6 +10,7 @@ import { createApp } from '../src/server.js';
 import { EndpointStore, normalizeEndpointEvent } from '../src/endpoint.js';
 import { normalizeFibratusEvent } from '../src/fibratus.js';
 import { evaluateSystemAudit } from '../src/detection.js';
+import { IntelStore, normalizeIndicator } from '../src/intel.js';
 
 const sampleRepo = {
   id: 1, name: 'SENTINEL.', full_name: 'TRomeoPrince/SENTINEL.',
@@ -259,4 +260,44 @@ test('YARA-X scan matches retain rule provenance and default to review severity'
 test('YARA-X no-match scan is reported without claiming the target is clean',()=>{
   const result=evaluateSystemAudit({yaraScanCompleted:true,yaraTarget:'C:\\\\Samples'});
   assert.equal(result[0].severity,'info');assert.match(result[0].recommendation,/not proof/i);
+});
+
+
+test('Threat intelligence normalization validates domains, IPs and SHA-256 hashes',()=>{
+  assert.equal(normalizeIndicator({type:'domain',value:'Sub.Example.com.'}).value,'sub.example.com');
+  assert.equal(normalizeIndicator({type:'ip',value:'203.0.113.7'}).type,'ip');
+  assert.equal(normalizeIndicator({type:'ip',value:'999.999.999.999'}),null);
+  assert.equal(normalizeIndicator({type:'sha256',value:'a'.repeat(64)}).value,'a'.repeat(64));
+  assert.equal(normalizeIndicator({type:'sha256',value:'not-a-hash'}),null);
+});
+
+test('Local threat intelligence imports, expires and matches domain subdomains and IPs',async()=>{
+  const dir=await mkdtemp(join(tmpdir(),'sentinel-intel-'));
+  try{
+    const intel=new IntelStore(join(dir,'intel.json'));
+    const result=await intel.importBatch([
+      {type:'domain',value:'malware.example',source:'test-feed',threatType:'c2',confidence:'high'},
+      {type:'ip',value:'203.0.113.44',source:'test-feed',threatType:'botnet'},
+      {type:'domain',value:'expired.example',source:'old-feed',expiresAt:'2020-01-01T00:00:00Z'}
+    ]);
+    assert.equal(result.added,3);assert.equal(result.ignored,0);
+    const domainMatches=await intel.matchEvent({domain:'cdn.malware.example'});
+    assert.equal(domainMatches.length,1);assert.equal(domainMatches[0].threatType,'c2');
+    const ipMatches=await intel.matchEvent({remoteAddress:'203.0.113.44'});
+    assert.equal(ipMatches.length,1);
+    assert.equal((await intel.matchEvent({domain:'expired.example'})).length,0);
+    assert.equal((await intel.status()).active,2);
+  }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('Threat intelligence import API requires local sensor authentication',async()=>{
+  const token='sentinel-intel-token-'.padEnd(48,'x');
+  await withServer(async(base)=>{
+    const denied=await fetch(base+'/api/intel/import',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({indicators:[{type:'domain',value:'bad.example'}]})});
+    assert.equal(denied.status,401);
+    const accepted=await fetch(base+'/api/intel/import',{method:'POST',headers:{'Content-Type':'application/json','x-sentinel-sensor-token':token},body:JSON.stringify({indicators:[{type:'domain',value:'bad.example',source:'unit-test'}]})});
+    assert.equal(accepted.status,202);assert.equal((await accepted.json()).added,1);
+    const status=await jsonFetch(base,'/api/intel/status').then(r=>r.json());
+    assert.equal(status.active,1);
+  },{sensorToken:token});
 });
