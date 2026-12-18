@@ -388,3 +388,39 @@ test('Network summaries keep reused PIDs in separate process instances',()=>{
  assert.deepEqual(new Set(groups.map(group=>group.processName)),new Set(['first.exe','second.exe']));
 });
 
+
+test('Endpoint coverage reports process, domain and byte-counter visibility without guessing',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'sentinel-coverage-'));
+ try{
+  const store=new EndpointStore(join(dir,'events.jsonl'),20);
+  await store.appendBatch([
+   {type:'process_start',pid:1,processName:'browser.exe'},
+   {type:'network_connection',pid:1,processName:'browser.exe',protocol:'TCP',remoteAddress:'203.0.113.1',remotePort:443,domain:'one.example',bytesSent:10,bytesReceived:20},
+   {type:'network_connection',pid:2,protocol:'TCP',remoteAddress:'203.0.113.2',remotePort:443,domainCandidates:'two.example, three.example'},
+   {type:'network_connection',pid:3,processName:'unknown.exe',protocol:'UDP',remoteAddress:'203.0.113.3',remotePort:53}
+  ]);
+  const coverage=await store.coverage(20);
+  assert.equal(coverage.sampleSize,4);
+  assert.equal(coverage.network.total,3);
+  assert.equal(coverage.network.processAttributed,2);
+  assert.equal(coverage.network.processUnattributed,1);
+  assert.equal(coverage.network.processAttributionPercent,67);
+  assert.equal(coverage.network.domainObserved,1);
+  assert.equal(coverage.network.domainAmbiguous,1);
+  assert.equal(coverage.network.domainUnresolved,1);
+  assert.equal(coverage.network.byteCountersObserved,1);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('Endpoint coverage API exposes retained telemetry summary',async()=>{
+ await withServer(async(base)=>{
+  const token='sentinel-coverage-token-'.padEnd(48,'x');
+  const intake=await fetch(base+'/api/endpoint/ingest',{method:'POST',headers:{'Content-Type':'application/json','x-sentinel-sensor-token':token},body:JSON.stringify({events:[
+   {type:'network_connection',pid:5,processName:'browser.exe',protocol:'TCP',remoteAddress:'203.0.113.5',remotePort:443}
+  ]})});
+  assert.equal(intake.status,202);
+  const result=await jsonFetch(base,'/api/endpoint/coverage').then(r=>r.json());
+  assert.equal(result.network.total,1);assert.equal(result.network.processAttributed,1);
+ },{sensorToken:'sentinel-coverage-token-'.padEnd(48,'x')});
+});
+

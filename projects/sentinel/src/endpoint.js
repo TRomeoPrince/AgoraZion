@@ -154,7 +154,38 @@ export class EndpointStore {
     };
     const task=this.queue.then(write,write); this.queue=task.catch(()=>{}); return task;
   }
-  async status() {
+
+  async coverage(limit=1000) {
+    const events=await this.list(limit);
+    const network=events.filter(event=>event.type==='network_connection');
+    const attributed=network.filter(event=>event.pid!=null&&!!event.processName);
+    const domains=network.filter(event=>!!event.domain);
+    const ambiguous=network.filter(event=>!!event.domainCandidates);
+    const bytes=network.filter(event=>event.bytesSent!=null||event.bytesReceived!=null);
+    const count=items=>items.length;
+    const percent=(value,total)=>total?Math.round(value/total*100):null;
+    const eventCounts={};
+    for(const event of events)eventCounts[event.type]=(eventCounts[event.type]||0)+1;
+    return {
+      sampleSize:events.length,
+      lastEventAt:events[0]?.observedAt||null,
+      oldestEventAt:events.at(-1)?.observedAt||null,
+      eventCounts,
+      network:{
+        total:count(network),
+        processAttributed:count(attributed),
+        processUnattributed:count(network)-count(attributed),
+        processAttributionPercent:percent(count(attributed),count(network)),
+        domainObserved:count(domains),
+        domainAmbiguous:count(ambiguous),
+        domainUnresolved:count(network)-count(domains)-count(ambiguous),
+        domainObservationPercent:percent(count(domains),count(network)),
+        byteCountersObserved:count(bytes),
+        byteCounterCoveragePercent:percent(count(bytes),count(network))
+      }
+    };
+  }
+\n  async status() {
     const events=await this.list(1000), latest=events[0]||null;
     const heartbeat=events.find(e=>e.type==='sensor_heartbeat')||null;
     const lastSeenAt=latest?.observedAt||null;
