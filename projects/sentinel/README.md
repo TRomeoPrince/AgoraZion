@@ -83,16 +83,15 @@ GitHub Actions runs syntax and integration checks on Node.js 22 and 24.
 
 ## Endpoint security (Windows 10/11)
 
-SENTINEL includes an initial read-only Windows telemetry collector under `agent/windows/Start-SentinelSensor.ps1`. Configure `SENTINEL_SENSOR_TOKEN` in the server's private `.env` file (random value, 32+ characters), restart the local server, then open **Endpoint security** in the dashboard. In PowerShell, set the same token for the current session and run:
+SENTINEL includes a local endpoint event timeline, authenticated loopback ingestion and two Windows collectors:
+- **Fibratus ETW bridge (primary):** structured process, TCP/UDP, DNS, file and registry events forwarded to the local SENTINEL API. See `agent/windows/fibratus.yml` and the [Windows setup guide](agent/windows/README.md).
+- **PowerShell polling fallback:** foreground snapshots for process starts/stops, established TCP connections and DNS-cache observations.
 
-```powershell
-$env:SENTINEL_SENSOR_TOKEN = 'paste-the-same-local-secret-here'
-.\\agent\\windows\\Start-SentinelSensor.ps1
-```
+Set a private `SENTINEL_SENSOR_TOKEN` in the server's `.env` (random 32+ character secret), restart SENTINEL and configure the same value in the Fibratus HTTP output header or PowerShell session. Both collectors send only to `127.0.0.1`. Endpoint telemetry is retained separately in `~/.sentinel/endpoint-events.jsonl` (override with `SENTINEL_ENDPOINT_FILE`).
 
-The foreground collector polls process snapshots, established TCP connections and the Windows DNS client cache. It sends events only to `127.0.0.1`; stop it with Ctrl+C. Telemetry is stored separately in `~/.sentinel/endpoint-events.jsonl` (override with `SENTINEL_ENDPOINT_FILE`). The local ingest API requires the sensor token and loopback source address.
+Fibratus requires an elevated Windows service for ETW access; its installer registers and starts that service. Verify the official release checksum and review the configuration before installation. The supplied configuration disables Fibratus' debug privilege and routes events to the local receiver only.
 
-**Coverage limits:** this is a polling proof of concept, not a kernel/ETW sensor or full antivirus. Short-lived connections may be missed between polls; DNS records are cache observations, not a complete query history; encrypted HTTPS payloads are not inspected; process command lines and file contents are not collected. It does not change firewall rules, quarantine files, install a service, or replace Microsoft Defender. Run the script manually while the dashboard server is running.
+**Coverage limits:** ETW gives deeper event visibility than polling, but does not decrypt HTTPS payloads. DNS over HTTPS/TLS may not be visible as ordinary DNS, and a domain must never be inferred solely from an IP address. Sensor loss and process attribution must be reported honestly. This is not yet a full antivirus replacement. Microsoft Defender remains the baseline. No firewall changes, process termination or quarantine are performed.
 
 ## Keyboard shortcuts
 
