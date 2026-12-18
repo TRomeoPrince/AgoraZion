@@ -38,15 +38,17 @@ export function normalizeFibratusEvent(raw) {
   if (['createprocess','processstart','process_start'].includes(eventName)) return { ...common, type:'process_start' };
   if (['terminateprocess','processstop','process_stop'].includes(eventName)) return { ...common, type:'process_stop' };
 
-  if (['connect','accept','reconnect','networkconnect','network_connection'].includes(eventName)) {
+  if (['connect','accept','reconnect','send','recv','disconnect','retransmit','networkconnect','network_connection'].includes(eventName)) {
     const remoteAddress = clean(pick(candidates, ['dip','Dip','remoteAddress','RemoteAddress','destinationAddress']));
     const localAddress = clean(pick(candidates, ['sip','Sip','localAddress','LocalAddress','sourceAddress']));
     const protocol = clean(pick(candidates, ['l4_proto','L4Proto','protocol','Protocol'])).toUpperCase();
     const remotePort = number(pick(candidates, ['dport','Dport','remotePort','RemotePort']));
     const localPort = number(pick(candidates, ['sport','Sport','localPort','LocalPort']));
     if (!remoteAddress || !protocol) return null;
+    const size = number(pick(candidates, ['size','Size','data_size','DataSize','io_size','IoSize','length','Length']));
     return { ...common, type:'network_connection', remoteAddress, localAddress, remotePort, localPort, protocol,
-      direction: eventName === 'accept' ? 'inbound' : eventName === 'connect' ? 'outbound' : 'unknown' };
+      operation:eventName, bytesSent:eventName==='send'?size:null, bytesReceived:eventName==='recv'?size:null,
+      direction: ['accept','recv'].includes(eventName) ? 'inbound' : ['connect','send'].includes(eventName) ? 'outbound' : 'unknown' };
   }
 
   if (['querydns','replydns','dns_query','dns_reply'].includes(eventName)) {
