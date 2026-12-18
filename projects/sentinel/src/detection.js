@@ -61,7 +61,8 @@ export function evaluateSystemAudit(snapshot = {}) {
       'Do not open the file. Verify the detection and signature, then use Windows Security or an approved response process to isolate it. SENTINEL does not delete or quarantine files.',
       observed,sha256,'clamav'));
   }
-\n  const persistence=[
+
+  const persistence=[
     ...array(snapshot.startupEntries).map(item=>({...item,kind:item.kind||'startup'})),
     ...array(snapshot.scheduledTasks).map(item=>({...item,kind:item.kind||'scheduled-task'})),
     ...array(snapshot.services).map(item=>({...item,kind:item.kind||'service'})),
