@@ -150,6 +150,7 @@ Use SQLite for structured local history when the sensor feature is introduced. K
 - Initial read-only Windows audit is implemented in `agent/windows/Invoke-SentinelSystemAudit.ps1` and `src/detection.js`.
 - It checks Defender state/exclusions, firewall profiles, startup Run keys/folders, automatic services and scheduled-task actions. Findings include severity, evidence, local executable hash when available and a recommendation.
 - Defender passive/EDR block mode is accounted for to reduce false positives. User-writable auto-start paths and invalid signatures are treated as review signals, not proof of malware.
+- Optional YARA-X scan adapter is now available through `agent/windows/Invoke-SentinelYaraScan.ps1`; it accepts user-supplied rules, reports rule provenance and does not quarantine files.
 - Continue with local groups, drivers, WMI persistence, DNS/firewall configuration baselines and richer event-log collection.
 - Add YARA-X/YARA rule scanning and Sigma-style behavioral rules.
 - Add Defender scan orchestration and explainable findings.

@@ -86,7 +86,8 @@ GitHub Actions runs syntax and integration checks on Node.js 22 and 24.
 SENTINEL includes a local endpoint event timeline, authenticated loopback ingestion and two Windows collectors:
 - **Fibratus ETW bridge (primary):** structured process, TCP/UDP, DNS, file and registry events forwarded to the local SENTINEL API. See `agent/windows/fibratus.yml` and the [Windows setup guide](agent/windows/README.md).
 - **PowerShell polling fallback:** foreground snapshots for process starts/stops, established TCP connections and DNS-cache observations.
-- **Windows system audit:** read-only checks of Defender, Firewall, startup entries, scheduled tasks and automatic services, with explainable findings shown in the same timeline. Run `agent/windows/Invoke-SentinelSystemAudit.ps1` from an elevated PowerShell session.
+- **Windows system audit:** read-only checks of Defender, Firewall, startup entries, scheduled tasks and automatic services, with explainable findings shown in the same timeline.
+- **Optional YARA-X scan:** targeted local file/folder scanning with a user-supplied rule pack; matches are reported for review, never auto-quarantined. Run `agent/windows/Invoke-SentinelSystemAudit.ps1` from an elevated PowerShell session.
 
 Set a private `SENTINEL_SENSOR_TOKEN` in the server's `.env` (random 32+ character secret), restart SENTINEL and configure the same value in the Fibratus HTTP output header or PowerShell session. Both collectors send only to `127.0.0.1`. Endpoint telemetry is retained separately in `~/.sentinel/endpoint-events.jsonl` (override with `SENTINEL_ENDPOINT_FILE`).
 
