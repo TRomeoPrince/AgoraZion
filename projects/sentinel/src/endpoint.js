@@ -21,6 +21,8 @@ export function normalizeEndpointEvent(input) {
     remoteAddress: text(input.remoteAddress, 64), remotePort: integer(input.remotePort),
     domain: text(input.domain, 253).toLowerCase(), query: text(input.query, 253).toLowerCase(),
     operation: text(input.operation, 80), target: text(input.target, 1024),
+    answers: text(Array.isArray(input.answers) ? input.answers.join(', ') : input.answers, 1024),
+    resultCode: text(input.resultCode, 40), providerEvent: text(input.providerEvent, 100), category: text(input.category, 80),
     bytesSent: integer(input.bytesSent), bytesReceived: integer(input.bytesReceived),
   };
   if (event.type === 'network_connection' && (!event.remoteAddress || !event.protocol)) return null;
@@ -35,26 +37,30 @@ export class EndpointStore {
     return raw.split('\n').filter(Boolean).slice(-Math.min(Math.max(Number(limit)||200,1),1000)).reverse().flatMap(line=>{try{return [JSON.parse(line)];}catch{return [];}});
   }
   async append(input) {
-    const event=normalizeEndpointEvent(input);
-    if(!event) throw Object.assign(new Error('Unsupported or incomplete endpoint event.'),{status:400});
-    const write=async()=>{
-      await mkdir(dirname(this.file),{recursive:true});
-      await appendFile(this.file,JSON.stringify(event)+'\n',{encoding:'utf8',mode:0o600});
-      const all=await readFile(this.file,'utf8');
-      const lines=all.split('\n').filter(Boolean);
-      if(lines.length>this.limit) {
-        const kept=lines.slice(-this.limit);
-        const temp=this.file+'.tmp';
-        await writeFile(temp,kept.join('\n')+'\n',{encoding:'utf8',mode:0o600});
-        await rename(temp,this.file);
-      }
-      return event;
-    };
-    const task=this.queue.then(write,write); this.queue=task.catch(()=>{}); return task;
+    const [event] = await this.appendBatch([input]);
+    return event;
   }
   async appendBatch(items) {
     if(!Array.isArray(items)||items.length<1||items.length>100) throw Object.assign(new Error('Send between 1 and 100 events per batch.'),{status:400});
-    const result=[]; for(const item of items) result.push(await this.append(item)); return result;
+    const events=items.map(normalizeEndpointEvent);
+    if(events.some(event=>!event)) throw Object.assign(new Error('Batch contains an unsupported or incomplete endpoint event.'),{status:400});
+    const write=async()=>{
+      await mkdir(dirname(this.file),{recursive:true});
+      let existing='';
+      try { existing=await readFile(this.file,'utf8'); } catch(e) { if(e.code!=='ENOENT') throw e; }
+      const lines=existing.split('\n').filter(Boolean);
+      const additions=events.map(event=>JSON.stringify(event));
+      if(lines.length+additions.length>this.limit) {
+        const kept=lines.concat(additions).slice(-this.limit);
+        const temp=this.file+'.tmp';
+        await writeFile(temp,kept.join('\n')+'\n',{encoding:'utf8',mode:0o600});
+        await rename(temp,this.file);
+      } else {
+        await appendFile(this.file,additions.join('\n')+'\n',{encoding:'utf8',mode:0o600});
+      }
+      return events;
+    };
+    const task=this.queue.then(write,write); this.queue=task.catch(()=>{}); return task;
   }
   async status() {
     const events=await this.list(1000), latest=events[0]||null;

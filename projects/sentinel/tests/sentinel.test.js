@@ -8,6 +8,7 @@ import { asEvent, asRepository, GitHubClient } from '../src/github.js';
 import { buildHandover } from '../src/handover.js';
 import { createApp } from '../src/server.js';
 import { EndpointStore, normalizeEndpointEvent } from '../src/endpoint.js';
+import { normalizeFibratusEvent } from '../src/fibratus.js';
 
 const sampleRepo = {
   id: 1, name: 'SENTINEL.', full_name: 'TRomeoPrince/SENTINEL.',
@@ -145,5 +146,34 @@ test('Endpoint ingestion requires local sensor token and exposes read-only event
     assert.equal(listed.events.length,2);assert.equal(listed.events[0].type,'network_connection');
     const status=await jsonFetch(base,'/api/endpoint/status').then(r=>r.json());
     assert.equal(status.connected,true);assert.equal(status.eventCount,2);
+  },{sensorToken:token});
+});
+
+
+test('Fibratus ETW events normalize process, network and DNS telemetry',()=>{
+  const process=normalizeFibratusEvent({name:'CreateProcess',timestamp:'2026-12-18T00:00:00Z',pid:88,process:{name:'chrome.exe',exe:'C:\\\\Program Files\\\\Chrome\\\\chrome.exe'},params:{ppid:12}});
+  assert.equal(process.type,'process_start');assert.equal(process.pid,88);assert.equal(process.processName,'chrome.exe');
+  const network=normalizeFibratusEvent({name:'Connect',pid:88,process:{name:'chrome.exe'},params:{dip:'203.0.113.8',dport:443,sip:'192.0.2.10',sport:52000,l4_proto:'tcp'}});
+  assert.equal(network.type,'network_connection');assert.equal(network.remoteAddress,'203.0.113.8');assert.equal(network.direction,'outbound');assert.equal(network.protocol,'TCP');
+  const dns=normalizeFibratusEvent({name:'ReplyDns',pid:88,params:{name:'Example.COM',answers:['203.0.113.5'],rcode:'NOERROR'}});
+  assert.equal(dns.type,'dns_query');assert.equal(dns.query,'Example.COM');assert.deepEqual(dns.answers,['203.0.113.5']);assert.equal(dns.resultCode,'NOERROR');
+  const file=normalizeFibratusEvent({name:'WriteFile',pid:88,params:{file_path:'C:\\\\Users\\\\Public\\\\sample.tmp',io_size:64}});
+  assert.equal(file.type,'file_event');assert.equal(file.target,'C:\\\\Users\\\\Public\\\\sample.tmp');
+  const registry=normalizeFibratusEvent({name:'RegSetValue',pid:88,params:{reg_path:'HKCU\\\\Software\\\\Run'}});
+  assert.equal(registry.type,'registry_event');
+  assert.equal(normalizeFibratusEvent({name:'UnknownEvent',pid:88}),null);
+});
+
+test('Fibratus intake accepts authenticated raw ETW events and rejects unknown events',async()=>{
+  const token='fibratus-test-token-'.padEnd(48,'x');
+  await withServer(async(base)=>{
+    const denied=await fetch(base+'/api/endpoint/fibratus',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:'Connect',params:{dip:'203.0.113.9',dport:443,l4_proto:'tcp'}})});
+    assert.equal(denied.status,401);
+    const response=await fetch(base+'/api/endpoint/fibratus',{method:'POST',headers:{'Content-Type':'application/json','x-sentinel-sensor-token':token},body:JSON.stringify({name:'Connect',pid:321,process:{name:'browser.exe'},params:{dip:'203.0.113.9',dport:443,sip:'192.0.2.2',sport:50100,l4_proto:'tcp'}})});
+    assert.equal(response.status,202);assert.equal((await response.json()).accepted,1);
+    const unsupported=await fetch(base+'/api/endpoint/fibratus',{method:'POST',headers:{'Content-Type':'application/json','x-sentinel-sensor-token':token},body:JSON.stringify({name:'UnknownEvent'})});
+    assert.equal(unsupported.status,422);
+    const data=await jsonFetch(base,'/api/endpoint/events?limit=20').then(r=>r.json());
+    assert.equal(data.events.length,1);assert.equal(data.events[0].source,'fibratus-etw');
   },{sensorToken:token});
 });

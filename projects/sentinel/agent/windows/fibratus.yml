@@ -1,0 +1,30 @@
+# SENTINEL Fibratus ETW bridge
+# Copy this configuration into the Fibratus config directory after installing Fibratus.
+# Replace the token placeholder with the same private value in SENTINEL's .env.
+# Keep this endpoint on loopback; do not change it to a public address.
+
+debug-privilege: false
+
+eventsource:
+  enable-net: true
+  enable-dns: true
+  enable-registry: true
+  enable-fileio: true
+
+handle:
+  init-snapshot: false
+  enumerate-handles: false
+
+output:
+  console:
+    enabled: false
+  http:
+    enabled: true
+    endpoints:
+      - http://127.0.0.1:4173/api/endpoint/fibratus
+    timeout: 5s
+    method: POST
+    serializer: json
+    enable-gzip: false
+    headers:
+      x-sentinel-sensor-token: REPLACE_WITH_THE_SAME_32_PLUS_CHARACTER_SECRET
