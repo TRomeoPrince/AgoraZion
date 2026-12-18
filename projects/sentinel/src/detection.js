@@ -34,6 +34,21 @@ export function evaluateSystemAudit(snapshot = {}) {
     const action=str(threat.action||threat.actionSuccess||'');
     results.push(finding('defender','medium','Microsoft Defender has a recorded threat detection',resource||name,`Threat=${name}; action=${action}`,'Review Protection history and confirm the threat was successfully remediated.',observedAt));
   }
+  for (const match of array(snapshot.yaraFindings).slice(0,50)) {
+    const rules=array(match.rules);
+    for (const rule of rules.slice(0,20)) {
+      const metadata=rule.metadata&&typeof rule.metadata==='object'?rule.metadata:{};
+      const requested=str(metadata.severity||metadata.Severity).toLowerCase();
+      const severity=['critical','high','medium','low'].includes(requested)?requested:'medium';
+      const identifier=str(rule.identifier||rule.name||'unnamed-rule');
+      const namespace=str(rule.namespace||'default');
+      const details=JSON.stringify(metadata).slice(0,1200);
+      results.push(finding('yara',severity,'YARA-X rule matched: '+identifier,match.path||'Scanned file',`rule=${identifier}; namespace=${namespace}; metadata=${details}`,'Inspect the matched file and rule provenance. Confirm the match before taking action; SENTINEL does not automatically quarantine or delete files.',observedAt));
+    }
+  }
+  if (snapshot.yaraScanCompleted === true && !array(snapshot.yaraFindings).length) {
+    results.push(finding('yara','info','YARA-X scan completed; no supplied rules matched',snapshot.yaraTarget||'Selected target','YARA-X completed the requested scan and returned no rule matches.','This is not proof that the target is clean. Rule coverage depends on the supplied rule pack and scan limits.',observedAt));
+  }
   const persistence=[
     ...array(snapshot.startupEntries).map(item=>({...item,kind:item.kind||'startup'})),
     ...array(snapshot.scheduledTasks).map(item=>({...item,kind:item.kind||'scheduled-task'})),
