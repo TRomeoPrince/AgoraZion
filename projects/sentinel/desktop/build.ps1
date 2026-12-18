@@ -15,8 +15,8 @@ if($LASTEXITCODE -ne 0){throw 'Native desktop publish failed.'}
 $nodeCommand=Get-Command node -ErrorAction Stop
 $nodePath=$nodeCommand.Source
 $nodeVersion=(& $nodePath --version).Trim().TrimStart('v')
-if($LASTEXITCODE -ne 0 -or -not [Version]::TryParse($nodeVersion,[ref]([Version]$null))){throw 'The Node.js 22 runtime could not be verified.'}
-$parsedNode=[Version]$nodeVersion
+$parsedNode=$null
+if($LASTEXITCODE -ne 0 -or -not [Version]::TryParse($nodeVersion,[ref]$parsedNode)){throw 'The Node.js 22 runtime could not be verified.'}
 if($parsedNode.Major -lt 22){throw "Node.js 22+ is required to build the package. Found $nodeVersion."}
 $runtimeOut=Join-Path $output 'runtime'
 New-Item -ItemType Directory -Force -Path $runtimeOut | Out-Null
