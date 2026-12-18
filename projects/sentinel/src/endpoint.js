@@ -191,6 +191,7 @@ export class EndpointStore {
     const heartbeat=events.find(e=>e.type==='sensor_heartbeat')||null;
     const lastSeenAt=latest?.observedAt||null;
     const age=lastSeenAt?Date.now()-Date.parse(lastSeenAt):Infinity;
-    return { connected:age<45000, lastSeenAt, lastHeartbeatAt:heartbeat?.observedAt||null, eventCount:events.length, source:latest?.source||null, mode:'read-only telemetry intake' };
+    const heartbeatAge=heartbeat?.observedAt?Math.max(0,Math.floor((Date.now()-Date.parse(heartbeat.observedAt))/1000)):null;
+    return { connected:age<45000, lastSeenAt, lastHeartbeatAt:heartbeat?.observedAt||null, heartbeatState:heartbeat?.operation||'', heartbeatFresh:heartbeatAge!=null&&heartbeatAge<90, heartbeatAgeSeconds:heartbeatAge, eventCount:events.length, source:latest?.source||null, mode:'read-only telemetry intake' };
   }
 }

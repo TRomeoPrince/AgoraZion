@@ -424,3 +424,17 @@ test('Endpoint coverage API exposes retained telemetry summary',async()=>{
  },{sensorToken:'sentinel-coverage-token-'.padEnd(48,'x')});
 });
 
+
+test('Endpoint status reports the latest Fibratus service heartbeat separately from event activity',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'sentinel-heartbeat-'));
+ try{
+  const store=new EndpointStore(join(dir,'events.jsonl'),20);
+  await store.append({type:'sensor_heartbeat',source:'fibratus-service-watchdog',operation:'service-running',target:'Fibratus Windows service',observedAt:new Date().toISOString()});
+  const status=await store.status();
+  assert.equal(status.heartbeatState,'service-running');
+  assert.equal(status.heartbeatFresh,true);
+  assert.ok(status.heartbeatAgeSeconds<90);
+  assert.equal(status.lastHeartbeatAt!=null,true);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
+

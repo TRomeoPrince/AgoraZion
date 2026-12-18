@@ -60,6 +60,24 @@ $env:SENTINEL_SENSOR_TOKEN = 'same-secret-as-server-env'
 
 This performs a one-time read-only review of Microsoft Defender status and exclusions, Windows Firewall profiles, startup Run keys/folders, automatic services and scheduled-task actions. It checks executable signatures and SHA-256 locally where accessible; only the audit findings and evidence are sent to SENTINEL over loopback. It does not change startup entries, services, scheduled tasks, Defender or firewall settings. A disabled Defender component is not flagged as disabled when Defender reports passive/EDR block mode. Findings are evidence to investigate, not automatic malware verdicts.
 
+## Fibratus service configuration and heartbeat
+
+After installing Fibratus from its official, checksum- and signature-verified Windows MSI, run this helper from an elevated PowerShell window:
+
+```powershell
+.\\projects\\sentinel\\agent\\windows\\Install-SentinelFibratus.ps1
+```
+
+The helper expects the standard Fibratus install directory `%ProgramFiles%\\Fibratus` (use `-InstallDir` if customized), copies the repository's loopback-only config into `Config\\fibratus.yml`, injects the token from the project `.env` or `%USERPROFILE%\\.sentinel\\.env`, restricts that config to SYSTEM and Administrators, restarts the service and installs a per-user one-minute watchdog task. The watchdog reports only whether the Windows service is running, stopped or missing; it does not control the service. If the local SENTINEL server is not running, it logs the failure and retries at the next interval.
+
+Remove only the watchdog task with:
+
+```powershell
+.\\projects\\sentinel\\agent\\windows\\Remove-SentinelFibratusWatchdog.ps1
+```
+
+This leaves the Fibratus service, its config and all SENTINEL data unchanged. The dashboard's Fibratus service state is a service-process check-in, not proof that ETW events are being captured; verify recent process/network events separately.
+
 ## Windows Event Log review
 
 Run the bounded, read-only collector from an elevated PowerShell window when possible (Security log access may otherwise be denied):
