@@ -66,7 +66,7 @@ A GitHub Pages-hosted Agora Zion page cannot be assumed to have permission to ca
 Keep the current Node.js 22+ application and native browser modules. Do not introduce a second WPF app or duplicate dashboard.
 
 ### Sensor
-Use a replaceable sensor adapter boundary. Evaluate Fibratus as the primary Windows ETW sensor candidate and Rustinel as an alternative/reference implementation. Do not fork or vendor either codebase until telemetry coverage, build/release process, event schema, maintenance status and licensing are verified against the exact upstream revision.
+Use a replaceable sensor adapter boundary. Fibratus is the primary Windows ETW integration candidate because it exposes process-attributed network and DNS events and supports JSON HTTP output sinks. Rustinel remains a comparator/reference for event-loss accounting, normalized telemetry and detection architecture. SENTINEL integrates upstream output through an adapter and does not vendor either codebase. Re-verify upstream schema, release integrity and licensing at each packaged release.
 
 The sensor must report:
 - process start/stop, image path, signer/hash and parent/ancestor context
@@ -127,10 +127,12 @@ Use SQLite for structured local history when the sensor feature is introduced. K
 - Add documentation and architecture decision records only; no privileged changes.
 
 ### Phase B — Read-only sensor proof of concept
-- Initial polling proof of concept is now present at `agent/windows/Start-SentinelSensor.ps1`; it emits process start/stop snapshots, established TCP connection starts and DNS client-cache observations.
+- Initial polling proof of concept is present at `agent/windows/Start-SentinelSensor.ps1`; it emits process start/stop snapshots, established TCP connection starts and DNS client-cache observations.
+- Fibratus ETW bridge is implemented under `src/fibratus.js` and `/api/endpoint/fibratus`. It normalizes supported process, Connect/Accept, DNS, file and registry events and accepts JSON event batches from a loopback-only HTTP sink.
+- A starter upstream configuration is provided at `agent/windows/fibratus.yml`; it enables network, DNS, registry and file-I/O event sources, routes JSON only to `127.0.0.1`, and disables Fibratus debug privilege. The installation/service remains an explicit Windows setup step.
 - The Node server accepts batches only from loopback with a separately configured 32+ character sensor token. Events are stored in a bounded JSONL file separate from project memory and exposed through read-only dashboard routes.
 - This polling collector is a bootstrap, not the final deep sensor. It can miss short-lived activity and does not provide complete DNS query telemetry, byte counters, file/registry events, or ETW-grade coverage.
-- Next: replace/augment polling with a validated Fibratus or Rustinel ETW adapter while preserving the normalized event contract.
+- Next: validate the Fibratus event schema against live Windows captures, add process-instance correlation and event-loss/health reporting, then harden the background service lifecycle.
 - Build or package a Windows 10/11 sensor behind the adapter interface.
 - Collect process and network connection events, DNS where observable, and sensor-health metrics.
 - Run as a foreground diagnostic first; only then install as a background service.
