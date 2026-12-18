@@ -30,11 +30,11 @@ $profile = Join-Path $env:LOCALAPPDATA 'AgoraZion\SentinelDesktopProfile'
 New-Item -ItemType Directory -Force -Path $profile | Out-Null
 $edgePaths = @(
   (Join-Path $env:ProgramFiles 'Microsoft\Edge\Application\msedge.exe'),
-  (Join-Path $env:ProgramFiles(x86) 'Microsoft\Edge\Application\msedge.exe')
+  (Join-Path ([Environment]::GetEnvironmentVariable('ProgramFiles(x86)')) 'Microsoft\Edge\Application\msedge.exe')
 )
 $chromePaths = @(
   (Join-Path $env:ProgramFiles 'Google\Chrome\Application\chrome.exe'),
-  (Join-Path $env:ProgramFiles(x86) 'Google\Chrome\Application\chrome.exe')
+  (Join-Path ([Environment]::GetEnvironmentVariable('ProgramFiles(x86)')) 'Google\Chrome\Application\chrome.exe')
 )
 $browser = $edgePaths + $chromePaths | Where-Object { $_ -and (Test-Path -LiteralPath $_) } | Select-Object -First 1
 if ($browser) {
