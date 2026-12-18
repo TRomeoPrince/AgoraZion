@@ -23,7 +23,7 @@ function daysSince(date) { const n=Date.parse(date); return Number.isFinite(n) ?
 function relative(date) { const d=daysSince(date); return d===Infinity?'Unknown':d===0?'Today':d===1?'Yesterday':d<30?`${d}d ago`:d<365?`${Math.floor(d/30)}mo ago`:`${Math.floor(d/365)}y ago`; }
 function shortDate(value) { if (!value || Number.isNaN(Date.parse(value))) return 'Unknown'; return new Date(value).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}); }
 function status(repo) { if(repo.archived) return ['Archived','archived'];const d=daysSince(repo.pushedAt);return d<=14?['In motion','active']:d<=60?['Recently active','']:['Quiet','']; }
-const state={repos:[],ideas:[],notes:{},starred:[],events:[],syncedAt:null,endpoint:{status:{connected:false,eventCount:0},events:[],intel:{total:0,active:0,sources:[]}},integration:{mode:'public',username:'TRomeoPrince'},page:'overview',query:'',filter:'all',sort:'recent',details:{},selectedRepo:null,detailTab:'overview',report:'',reportRepo:'',syncing:false};
+const state={repos:[],ideas:[],notes:{},starred:[],events:[],syncedAt:null,endpoint:{status:{connected:false,eventCount:0},events:[],network:[],intel:{total:0,active:0,sources:[]}},integration:{mode:'public',username:'TRomeoPrince'},page:'overview',query:'',filter:'all',sort:'recent',details:{},selectedRepo:null,detailTab:'overview',report:'',reportRepo:'',syncing:false};
 let authRequired=false;
 
 async function api(path, options={}) {
@@ -36,9 +36,18 @@ function showToast(message,type='success') {const item=document.createElement('d
 function showLock(){$('#lock-screen').hidden=false;$('#app-shell').setAttribute('inert','');$('#access-key').focus();}
 function hideLock(){$('#lock-screen').hidden=true;$('#app-shell').removeAttribute('inert');}
 async function init(){injectIcons();try{const auth=await api('/auth/state');authRequired=auth.required;if(!auth.authenticated){showLock();return;}await load();}catch(e){showToast(e.message,'error');setConnection('offline');}}
-async function load(){hideLock();const data=await api('/bootstrap');Object.assign(state,{repos:data.repositories||[],ideas:data.ideas||[],notes:data.notes||{},starred:data.starred||[],events:data.events||[],syncedAt:data.syncedAt,integration:data.integration,endpoint:data.endpoint||{status:{connected:false,eventCount:0},events:[],intel:{total:0,active:0,sources:[]}}});render();setConnection(state.syncedAt?'online':'pending');const elapsed=Date.now()-Date.parse(state.syncedAt);if(!state.syncedAt||elapsed>20*60*1000) sync();}
+async function load(){hideLock();const data=await api('/bootstrap');Object.assign(state,{repos:data.repositories||[],ideas:data.ideas||[],notes:data.notes||{},starred:data.starred||[],events:data.events||[],syncedAt:data.syncedAt,integration:data.integration,endpoint:data.endpoint||{status:{connected:false,eventCount:0},events:[],network:[],intel:{total:0,active:0,sources:[]}}});render();setConnection(state.syncedAt?'online':'pending');const elapsed=Date.now()-Date.parse(state.syncedAt);if(!state.syncedAt||elapsed>20*60*1000) sync();}
 function setConnection(mode){const el=$('#connection-pill');el.className=`connection-pill ${mode}`;el.lastElementChild.textContent=mode==='online'?(state.integration.mode==='authenticated'?'GITHUB CONNECTED':'PUBLIC GITHUB'):mode==='offline'?'OFFLINE':'READY TO SYNC';}
 async function sync(){if(state.syncing)return;state.syncing=true;$('#refresh-btn').classList.add('spinning');setConnection('pending');try{const data=await api('/sync',{method:'POST',body:'{}'});state.repos=data.repositories||[];state.events=data.events||[];state.syncedAt=data.syncedAt;render();setConnection('online');showToast(`Synced ${state.repos.length} repositories from GitHub.`);}catch(e){setConnection('offline');showToast(`${e.message} Cached workspace remains available.`,'error');}finally{state.syncing=false;$('#refresh-btn').classList.remove('spinning');}}
+function renderNetworkActivity(){
+  const connections=state.endpoint?.network||[];
+  $('#endpoint-network-list').innerHTML=connections.length?connections.map(item=>{
+    const destination=item.domain?item.domain:item.domainCandidates?'Possible: '+item.domainCandidates:item.remoteAddress;
+    const traffic=[item.bytesSent?('Sent '+item.bytesSent.toLocaleString()+' B'):'',item.bytesReceived?('Received '+item.bytesReceived.toLocaleString()+' B'):''].filter(Boolean).join(' · ')||'Byte totals unavailable';
+    const match=item.threatIntel?.length?'<span class="network-ioc">IOC MATCH</span>':'';
+    return '<div class="network-activity-row"><div class="network-process"><strong>'+escapeHTML(item.processName||'Unknown process')+'</strong><small>'+(item.pid?'PID '+item.pid:'PID unknown')+' · '+escapeHTML(item.direction||'unknown')+'</small><small class="network-process-path">'+escapeHTML(item.processPath||'Process path unavailable')+'</small></div><div class="network-destination"><strong>'+escapeHTML(destination||'Unknown destination')+'</strong><small>'+escapeHTML(item.protocol||'')+(item.remotePort?' · port '+item.remotePort:'')+' · '+item.connectionCount+' connection events · '+item.dataEventCount+' data events</small><small>'+escapeHTML(traffic)+' · last '+escapeHTML(relative(item.lastSeenAt))+'</small>'+match+'</div></div>';
+  }).join(''):'<div class="endpoint-empty"><h3>No network destinations observed</h3><p>Start the Fibratus ETW sensor to build a process-attributed network view.</p></div>';
+}
 function renderEndpoint(){
   const status=state.endpoint?.status||{}, events=state.endpoint?.events||[];
   const networks=events.filter(e=>e.type==='network_connection').length;
@@ -49,6 +58,7 @@ function renderEndpoint(){
   const iocMatches=events.filter(e=>e.threatIntel?.length).length;
   const cards=[['Recent activity',status.connected?'Receiving events':'No recent events',status.lastSeenAt?'Last event '+relative(status.lastSeenAt):'Waiting for endpoint telemetry','shield'],['Network activity',networks,'Observed connection and data events','activity'],['IOC matches',iocMatches,'Recent events matching local indicators','search'],['Audit findings',audits.length,highAudits+' high/critical findings in recent events','overview']];
   $('#endpoint-stats').innerHTML=cards.map(([name,value,caption,symbol])=>'<div class="stat-card"><div class="stat-head"><span class="stat-name">'+escapeHTML(name)+'</span><span class="stat-icon">'+icon(symbol)+'</span></div><div class="stat-value endpoint-stat-value">'+escapeHTML(value)+'</div><div class="stat-caption">'+escapeHTML(caption)+'</div></div>').join('');
+  renderNetworkActivity();
   $('#endpoint-updated').textContent=status.lastSeenAt?'LAST EVENT · '+shortDate(status.lastSeenAt):'NO SENSOR DATA';
   $('#intel-status').textContent=intel.active+' active indicators';
   $('#intel-sources').textContent=intel.sources?.length?'Sources: '+intel.sources.join(', '):'No threat feed imported yet. Local indicators stay on this computer.';
@@ -64,7 +74,7 @@ function renderEndpoint(){
   }).join(''):'<div class="endpoint-empty"><h3>No endpoint events yet</h3><p>Start the local Windows sensor script to populate this view.</p></div>';
 }
 async function refreshEndpoint(){
-  try{const result=await Promise.all([api('/endpoint/status'),api('/endpoint/events?limit=200'),api('/intel/status')]);state.endpoint={status:result[0],events:result[1].events||[],intel:result[2]};renderEndpoint();$('#endpoint-count-side').textContent=result[0].eventCount||0;showToast('Endpoint telemetry refreshed.');}
+  try{const result=await Promise.all([api('/endpoint/status'),api('/endpoint/events?limit=200'),api('/intel/status'),api('/endpoint/network')]);state.endpoint={status:result[0],events:result[1].events||[],intel:result[2],network:result[3].connections||[]};renderEndpoint();$('#endpoint-count-side').textContent=result[0].eventCount||0;showToast('Endpoint telemetry refreshed.');}
   catch(e){showToast(e.message,'error');}
 }
 function navigate(view){if(!['overview','repositories','activity','ideas','handover','endpoint','settings'].includes(view))return;state.page=view;$$('.view').forEach(el=>el.classList.toggle('active',el.id===`view-${view}`));$$('[data-view]').forEach(el=>{const active=el.dataset.view===view;el.classList.toggle('active',active);if(active)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});$('#page-breadcrumb').textContent={overview:'Overview',repositories:'Repositories',activity:'Activity',ideas:'Idea vault',handover:'Handover engine',endpoint:'Endpoint security',settings:'Settings'}[view];$('#sidebar').classList.remove('open');$('#mobile-backdrop').hidden=true;window.scrollTo({top:0,behavior:'instant'});if(view==='handover')populateHandoverSelect();}

@@ -140,7 +140,7 @@ Use SQLite for structured local history when the sensor feature is introduced. K
 - No firewall changes or quarantine.
 
 ### Phase C — Dashboard and event history
-- Endpoint timeline now shows Fibratus network send/receive activity, observed DNS answers and process attribution.
+- Endpoint timeline now shows Fibratus network send/receive activity, observed DNS answers and process attribution. A grouped network-destination panel summarizes each process/remote endpoint, connection/data event counts, available byte totals and local IOC matches.
 - Network-to-domain correlation uses only observed DNS answer IPs from the prior 15 minutes; unique matches are labeled, shared-IP collisions remain ambiguous.
 - Add endpoint overview, live connections, application attribution, domain history, traffic counters and event search to the existing SENTINEL UI.
 - Add retention, export and privacy settings.

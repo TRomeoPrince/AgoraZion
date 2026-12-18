@@ -7,7 +7,7 @@ import { Store, normalizeState } from '../src/store.js';
 import { asEvent, asRepository, GitHubClient } from '../src/github.js';
 import { buildHandover } from '../src/handover.js';
 import { createApp } from '../src/server.js';
-import { EndpointStore, normalizeEndpointEvent } from '../src/endpoint.js';
+import { EndpointStore, normalizeEndpointEvent, summarizeNetworkEvents } from '../src/endpoint.js';
 import { normalizeFibratusEvent } from '../src/fibratus.js';
 import { evaluateSystemAudit } from '../src/detection.js';
 import { IntelStore, normalizeIndicator } from '../src/intel.js';
@@ -148,6 +148,8 @@ test('Endpoint ingestion requires local sensor token and exposes read-only event
     assert.equal(listed.events.length,2);assert.equal(listed.events[0].type,'network_connection');
     const status=await jsonFetch(base,'/api/endpoint/status').then(r=>r.json());
     assert.equal(status.connected,true);assert.equal(status.eventCount,2);
+    const network=await jsonFetch(base,'/api/endpoint/network').then(r=>r.json());
+    assert.equal(network.connections.length,1);assert.equal(network.connections[0].processName,'example.exe');
   },{sensorToken:token});
 });
 
@@ -306,4 +308,17 @@ test('Threat intelligence import API requires local sensor authentication',async
     const listed=await jsonFetch(base,'/api/endpoint/events?limit=20').then(r=>r.json());
     assert.equal(listed.events[0].threatIntel[0].value,'bad.example');
   },{sensorToken:token});
+});
+
+
+test('Network activity summaries group by process and destination and aggregate observed traffic',()=>{
+  const groups=summarizeNetworkEvents([
+    {type:'network_connection',pid:12,processName:'browser.exe',processPath:'C:\\\\Browser\\\\browser.exe',protocol:'TCP',remoteAddress:'203.0.113.30',remotePort:443,direction:'outbound',operation:'connect',observedAt:'2026-12-18T10:00:00Z',domain:'cdn.example.com',bytesSent:0,bytesReceived:0,threatIntel:[{id:'ioc-1',source:'test-feed'}]},
+    {type:'network_connection',pid:12,processName:'browser.exe',protocol:'TCP',remoteAddress:'203.0.113.30',remotePort:443,direction:'outbound',operation:'send',observedAt:'2026-12-18T10:00:02Z',bytesSent:512,bytesReceived:0,threatIntel:[{id:'ioc-1',source:'test-feed'}]},
+    {type:'network_connection',pid:99,processName:'other.exe',protocol:'TCP',remoteAddress:'203.0.113.30',remotePort:443,direction:'outbound',operation:'connect',observedAt:'2026-12-18T10:00:03Z'}
+  ]);
+  assert.equal(groups.length,2);
+  const browser=groups.find(item=>item.pid===12);
+  assert.equal(browser.domain,'cdn.example.com');assert.equal(browser.connectionCount,1);assert.equal(browser.dataEventCount,1);
+  assert.equal(browser.bytesSent,512);assert.equal(browser.threatIntel.length,1);
 });
