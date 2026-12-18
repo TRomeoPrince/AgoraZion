@@ -1,7 +1,8 @@
 const str = value => typeof value === 'string' ? value.trim() : '';
 const array = value => Array.isArray(value) ? value : [];
 const userWritable = value => /(?:\\users\\[^\\]+\\(?:appdata|downloads|desktop)|\\windows\\temp|\\temp\\|%temp%|%localappdata%)/i.test(str(value));
-const invalidSignature = value => ['HashMismatch','NotTrusted'].includes(str(value));
+const invalidSignature = value => str(value)==='HashMismatch';
+const untrustedSignature = value => str(value)==='NotTrusted';
 
 function finding(category, severity, title, target, evidence, recommendation, observedAt) {
   return { type:'system_audit', source:'sentinel-system-audit', observedAt, category, severity, finding:title,
@@ -43,9 +44,10 @@ export function evaluateSystemAudit(snapshot = {}) {
     if (!command) continue;
     const writable=userWritable(command);
     const badSignature=invalidSignature(item.signatureStatus);
-    if (!writable&&!badSignature) continue;
+    const untrusted=untrustedSignature(item.signatureStatus);
+    if (!writable&&!badSignature&&!untrusted) continue;
     const severity=badSignature?'high':'medium';
-    const title=badSignature?'Auto-start item has an invalid or untrusted signature':'Auto-start item launches from a user-writable location';
+    const title=badSignature?'Auto-start executable signature hash does not match':untrusted?'Auto-start item has an untrusted publisher':'Auto-start item launches from a user-writable location';
     const evidence=[`kind=${str(item.kind)}`,`name=${str(item.name)}`,`signature=${str(item.signatureStatus)||'not checked'}`,`sha256=${str(item.sha256)}`,`command=${command}`].join('; ');
     results.push(finding('persistence',severity,title,item.name||command,evidence,'Verify the publisher and reason for persistence. If unexpected, investigate the file and its parent process before disabling or removing anything.',observedAt));
   }
