@@ -30,6 +30,8 @@ This document records how the supplied projects inform the design. They are refe
 
 ## Licensing and supply-chain gate
 
+Important license findings from the supplied repositories: ClamAV is GPLv2; Wazuh contains GPL-2.0 and AGPL-3.0 components; Kanvas is GPL-3.0; PersistenceSniper adds a Commons Clause restriction to MIT; OpenEDR uses the Comodo Available Source License with free-application-only conditions; Owlyshield is EUPL-1.2; Rustinel is Apache-2.0; and YARA-X is BSD-3-Clause. Fibratus is presented upstream under Apache-2.0. These are not interchangeable. Obtain legal review before distributing a combined binary or modifying/reusing copyleft components.
+
 Before adding any upstream source, binary, rule pack or script:
 - Pin an exact release/tag/commit and record its SHA.
 - Read the license at that revision, plus licenses of bundled dependencies and rules.
