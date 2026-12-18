@@ -4,6 +4,7 @@ $ErrorActionPreference='Stop'
 $logRoot=Join-Path (Join-Path $HOME '.sentinel') 'logs'
 $logFile=Join-Path $logRoot 'fibratus-watchdog.log'
 New-Item -ItemType Directory -Force -Path $logRoot | Out-Null
+if((Test-Path -LiteralPath $logFile)-and (Get-Item -LiteralPath $logFile).Length -gt 1048576){Move-Item -LiteralPath $logFile -Destination ($logFile+'.1') -Force}
 function Write-WatchdogLog([string]$Message){
  Add-Content -LiteralPath $logFile -Value ("{0} {1}" -f [DateTimeOffset]::Now.ToString('o'),$Message)
 }
