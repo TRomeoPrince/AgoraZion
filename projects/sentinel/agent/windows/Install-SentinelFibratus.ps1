@@ -1,8 +1,6 @@
 [CmdletBinding()]
-param(
- [string]$InstallDir=(Join-Path $env:ProgramFiles 'Fibratus'),
- [string]$Server='http://127.0.0.1:4173'
-)
+param([string]$InstallDir=(Join-Path $env:ProgramFiles 'Fibratus'))
+$Server='http://127.0.0.1:4173'
 $ErrorActionPreference='Stop'
 $identity=[Security.Principal.WindowsIdentity]::GetCurrent()
 $principal=New-Object Security.Principal.WindowsPrincipal($identity)
