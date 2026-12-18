@@ -29,7 +29,7 @@ $targets=@(
  @{Log='Microsoft-Windows-TaskScheduler/Operational';Id=@(106,140,141)},
  @{Log='Microsoft-Windows-PowerShell/Operational';Id=@(4103,4104)}
 )
-$allowedData=@('TargetUserName','IpAddress','WorkstationName','LogonType','ServiceName','ImagePath','AccountName','TaskName')
+$allowedData=@('TargetUserName','IpAddress','ServiceName','TaskName')
 $checkpoints=@{}
 if(Test-Path -LiteralPath $checkpointPath){
  try{
