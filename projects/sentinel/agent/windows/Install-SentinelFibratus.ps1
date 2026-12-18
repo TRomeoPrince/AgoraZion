@@ -42,9 +42,8 @@ if(Test-Path -LiteralPath $configPath){
  & icacls.exe $backup '/inheritance:r' '/grant:r' '*S-1-5-18:(R)' '*S-1-5-32-544:(F)' | Out-Null
  if($LASTEXITCODE -ne 0){throw 'Could not restrict permissions on the Fibratus config backup.'}
 }
-$wasRunning=$service.Status -eq 'Running'
-if($wasRunning){Stop-Service -Name 'fibratus' -Force; (Get-Service -Name 'fibratus').WaitForStatus('Stopped',(New-TimeSpan -Seconds 30))}
-[IO.File]::WriteAllText($configPath,$rendered,(New-Object System.Text.UTF8Encoding($false)))
+if($service.Status -eq 'Running'){Stop-Service -Name 'fibratus' -Force; (Get-Service -Name 'fibratus').WaitForStatus('Stopped',(New-TimeSpan -Seconds 30))}
+[IO.File]::WriteAllText($configPath,$rendered,([System.Text.UTF8Encoding]::new($false)))
 & icacls.exe $configPath '/inheritance:r' '/grant:r' '*S-1-5-18:(R)' '*S-1-5-32-544:(F)' | Out-Null
 if($LASTEXITCODE -ne 0){throw 'Could not restrict Fibratus config permissions to SYSTEM and Administrators.'}
 Start-Service -Name 'fibratus'
