@@ -177,3 +177,34 @@ test('Fibratus intake accepts authenticated raw ETW events and rejects unknown e
     assert.equal(data.events.length,1);assert.equal(data.events[0].source,'fibratus-etw');
   },{sensorToken:token});
 });
+
+
+test('Endpoint store attributes a domain only from a recent observed DNS answer',async()=>{
+  const dir=await mkdtemp(join(tmpdir(),'sentinel-domain-'));
+  try{
+    const store=new EndpointStore(join(dir,'events.jsonl'),20);
+    await store.appendBatch([
+      {type:'dns_query',source:'fibratus-etw',observedAt:'2026-12-18T10:00:00Z',query:'example.com',answers:['203.0.113.20']},
+      {type:'network_connection',source:'fibratus-etw',observedAt:'2026-12-18T10:01:00Z',protocol:'TCP',remoteAddress:'203.0.113.20',remotePort:443},
+      {type:'dns_query',source:'fibratus-etw',observedAt:'2026-12-18T10:02:00Z',query:'alpha.example',answers:['203.0.113.21']},
+      {type:'dns_query',source:'fibratus-etw',observedAt:'2026-12-18T10:02:10Z',query:'beta.example',answers:['203.0.113.21']},
+      {type:'network_connection',source:'fibratus-etw',observedAt:'2026-12-18T10:03:00Z',protocol:'TCP',remoteAddress:'203.0.113.21',remotePort:443},
+      {type:'dns_query',source:'fibratus-etw',observedAt:'2026-12-18T09:00:00Z',query:'old.example',answers:['203.0.113.22']},
+      {type:'network_connection',source:'fibratus-etw',observedAt:'2026-12-18T10:00:00Z',protocol:'TCP',remoteAddress:'203.0.113.22',remotePort:443}
+    ]);
+    const rows=await store.list(20);
+    const exact=rows.find(e=>e.remoteAddress==='203.0.113.20');
+    const ambiguous=rows.find(e=>e.remoteAddress==='203.0.113.21');
+    const stale=rows.find(e=>e.remoteAddress==='203.0.113.22');
+    assert.equal(exact.domain,'example.com');assert.equal(exact.domainConfidence,'dns-answer-match');
+    assert.equal(ambiguous.domain,'');assert.equal(ambiguous.domainConfidence,'ambiguous-shared-ip');assert.match(ambiguous.domainCandidates,/alpha\.example.*beta\.example/);
+    assert.equal(stale.domain,'');assert.equal(stale.domainConfidence,'');
+  }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+test('Fibratus maps network send and receive byte counters',()=>{
+  const sent=normalizeFibratusEvent({name:'Send',pid:1,params:{dip:'203.0.113.1',dport:443,sip:'192.0.2.1',sport:50000,l4_proto:'tcp',size:1200}});
+  const received=normalizeFibratusEvent({name:'Recv',pid:1,params:{dip:'203.0.113.1',dport:443,sip:'192.0.2.1',sport:50000,l4_proto:'tcp',size:3400}});
+  assert.equal(sent.bytesSent,1200);assert.equal(sent.direction,'outbound');
+  assert.equal(received.bytesReceived,3400);assert.equal(received.direction,'inbound');
+});
