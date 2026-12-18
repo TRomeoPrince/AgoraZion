@@ -35,6 +35,11 @@ foreach ($item in @($response.data)) {
     default { continue }
   }
   if (-not $type -or -not $value) { continue }
+  $expiry = $null
+  try {
+    $expiryBase = if ($item.first_seen) { [DateTimeOffset]::Parse([string]$item.first_seen) } else { [DateTimeOffset]::Parse([string]$item.last_seen) }
+    $expiry = $expiryBase.AddDays(180).ToUniversalTime().ToString('o')
+  } catch {}
   $confidence = 'unknown'
   $score = 0
   try { $score=[int]$item.confidence_level } catch {}
@@ -46,6 +51,7 @@ foreach ($item in @($response.data)) {
     confidence=$confidence
     firstSeen=[string]$item.first_seen
     lastSeen=[string]$item.last_seen
+    expiresAt=$expiry
     reference=[string]$item.reference
   })
   if ($indicators.Count -ge 5000) { break }
