@@ -41,7 +41,7 @@ if($token.Length -lt 32){
  }
 }
 if($token.Length -lt 32){throw 'A 32+ character SENTINEL_SENSOR_TOKEN is required in the project .env, user .sentinel .env or process environment.'}
-$arguments=@('--infected','--recursive','--stdout','--max-filesize=100M','--max-scansize=500M','--max-files=10000','--max-recursion=16','--cross-fs=no')+$targets
+$arguments=@('--infected','--recursive','--max-filesize=100M','--max-scansize=500M','--max-files=10000','--max-recursion=16','--cross-fs=no')+$targets
 Write-ScanLog ("Starting ClamAV scan: "+($targets -join '; '))
 $output=@(& $ClamScanPath @arguments 2>&1)
 $exitCode=$LASTEXITCODE
