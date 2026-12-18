@@ -151,7 +151,7 @@ internal sealed class MainWindow : Form
         {
             UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, RedirectStandardError = true
         };
-        using (var version = Process.Start(versionInfo) ?? throw new InvalidOperationException("The bundled Node runtime is missing and Node.js 22 or newer is not on PATH."))
+        using (var version = Process.Start(versionInfo) ?? throw new InvalidOperationException("Could not start the bundled Node runtime; check the package or install Node.js 22+ on PATH."))
         {
             var text = (await version.StandardOutput.ReadToEndAsync()).Trim().TrimStart('v');
             await version.WaitForExitAsync();
