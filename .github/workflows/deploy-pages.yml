@@ -28,7 +28,7 @@ jobs:
       - name: Prepare public site artifact
         run: |
           mkdir -p _site
-          rsync -a --exclude='.git/' --exclude='projects/sentinel/' ./ _site/
+          rsync -a --exclude='.git/' --exclude='_site/' --exclude='projects/sentinel/' ./ _site/
           if [ -e _site/projects/sentinel ]; then
             echo 'Local SENTINEL PC files must not be published to GitHub Pages.' >&2
             exit 1
