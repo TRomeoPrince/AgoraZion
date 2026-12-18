@@ -459,3 +459,17 @@ test('ClamAV findings become high-severity review events with file hashes',()=>{
  assert.match(findings[0].recommendation,/does not delete or quarantine/i);
 });
 
+
+test('ClamAV audit intake requires the local sensor token and stores detections',async()=>{
+ const token='sentinel-clamav-token-'.padEnd(48,'x');
+ await withServer(async(base)=>{
+  const denied=await fetch(base+'/api/endpoint/audit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({snapshot:{clamFindings:[{filePath:'C:\\\\Temp\\\\bad.exe',signature:'Win.Test.Malware'}]}})});
+  assert.equal(denied.status,401);
+  const accepted=await fetch(base+'/api/endpoint/audit',{method:'POST',headers:{'Content-Type':'application/json','x-sentinel-sensor-token':token},body:JSON.stringify({snapshot:{clamFindings:[{filePath:'C:\\\\Temp\\\\bad.exe',signature:'Win.Test.Malware',sha256:'b'.repeat(64)}]}})});
+  assert.equal(accepted.status,202);
+  const data=await jsonFetch(base,'/api/endpoint/events?limit=20').then(r=>r.json());
+  const finding=data.events.find(event=>event.source==='clamav');
+  assert.ok(finding);assert.equal(finding.severity,'high');assert.match(finding.finding,/ClamAV signature match/);
+ },{sensorToken:token});
+});
+
