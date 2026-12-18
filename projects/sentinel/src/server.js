@@ -72,10 +72,7 @@ export async function createApp(overrides = {}) {
   const client = overrides.github || new GitHubClient(config.token);
   const endpointStore = new EndpointStore(config.endpointFile);
   const intelStore = new IntelStore(config.intelFile);
-  const enrichEndpointEvents = async events => Promise.all(events.map(async event => {
-    const threatIntel = await intelStore.matchEvent(event);
-    return threatIntel.length ? { ...event, threatIntel } : event;
-  }));
+  const enrichEndpointEvents = events => intelStore.enrichEvents(events);
   const sessions = new Set();
   const loginAttempts = new Map();
   let syncPromise = null;
