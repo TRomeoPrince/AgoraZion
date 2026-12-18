@@ -278,6 +278,7 @@ test('Local threat intelligence imports, expires and matches domain subdomains a
     const result=await intel.importBatch([
       {type:'domain',value:'malware.example',source:'test-feed',threatType:'c2',confidence:'high'},
       {type:'ip',value:'203.0.113.44',source:'test-feed',threatType:'botnet'},
+      {type:'sha256',value:'b'.repeat(64),source:'hash-feed',threatType:'malware'},
       {type:'domain',value:'expired.example',source:'old-feed',expiresAt:'2020-01-01T00:00:00Z'}
     ]);
     assert.equal(result.added,3);assert.equal(result.ignored,0);
@@ -286,7 +287,8 @@ test('Local threat intelligence imports, expires and matches domain subdomains a
     const ipMatches=await intel.matchEvent({remoteAddress:'203.0.113.44'});
     assert.equal(ipMatches.length,1);
     assert.equal((await intel.matchEvent({domain:'expired.example'})).length,0);
-    assert.equal((await intel.status()).active,2);
+    assert.equal((await intel.matchEvent({sha256:'b'.repeat(64)})).length,1);
+    assert.equal((await intel.status()).active,3);
   }finally{await rm(dir,{recursive:true,force:true});}
 });
 
