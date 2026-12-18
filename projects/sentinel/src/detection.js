@@ -1,7 +1,7 @@
 const str = value => typeof value === 'string' ? value.trim() : '';
 const array = value => Array.isArray(value) ? value : [];
-const userWritable = value => /(?:\\\\users\\\\[^\\\\]+\\\\(?:appdata|downloads|desktop)|\\\\windows\\\\temp|\\\\temp\\\\|%temp%|%localappdata%)/i.test(str(value));
-const invalidSignature = value => ['NotSigned','HashMismatch','NotTrusted','UnknownError'].includes(str(value));
+const userWritable = value => /(?:\\users\\[^\\]+\\(?:appdata|downloads|desktop)|\\windows\\temp|\\temp\\|%temp%|%localappdata%)/i.test(str(value));
+const invalidSignature = value => ['HashMismatch','NotTrusted'].includes(str(value));
 
 function finding(category, severity, title, target, evidence, recommendation, observedAt) {
   return { type:'system_audit', source:'sentinel-system-audit', observedAt, category, severity, finding:title,
