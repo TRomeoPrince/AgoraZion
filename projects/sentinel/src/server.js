@@ -296,7 +296,8 @@ export async function createApp(overrides = {}) {
 
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
   if (typeof process.loadEnvFile === 'function') {
-    try { process.loadEnvFile(resolve(root, '.env')); } catch (error) { if (error.code !== 'ENOENT') console.error('[sentinel] project .env:', error.message); }\n    try { process.loadEnvFile(join(homedir(), '.sentinel', '.env')); } catch (error) { if (error.code !== 'ENOENT') console.error('[sentinel] user .env:', error.message); }
+    try { process.loadEnvFile(resolve(root, '.env')); } catch (error) { if (error.code !== 'ENOENT') console.error('[sentinel] project .env:', error.message); }
+    try { process.loadEnvFile(join(homedir(), '.sentinel', '.env')); } catch (error) { if (error.code !== 'ENOENT') console.error('[sentinel] user .env:', error.message); }
   }
   createApp().then(({ server, config }) => {
     server.listen(config.port, config.host, () => {
