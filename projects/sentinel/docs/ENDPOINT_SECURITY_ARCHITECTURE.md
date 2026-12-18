@@ -128,7 +128,7 @@ Use SQLite for structured local history when the sensor feature is introduced. K
 
 ### Phase B — Read-only sensor proof of concept
 - Initial polling proof of concept is present at `agent/windows/Start-SentinelSensor.ps1`; it emits process start/stop snapshots, established TCP connection starts and DNS client-cache observations.
-- Fibratus ETW bridge is implemented under `src/fibratus.js` and `/api/endpoint/fibratus`. It normalizes supported process, Connect/Accept, DNS, file and registry events and accepts JSON event batches from a loopback-only HTTP sink.
+- Fibratus ETW bridge is implemented under `src/fibratus.js` and `/api/endpoint/fibratus`. It normalizes supported process, Connect/Accept/Send/Recv, DNS, file and registry events and accepts JSON event batches from a loopback-only HTTP sink. Recent DNS answer IPs are correlated to later network destinations for 15 minutes; only a unique observed domain is attributed, while shared-IP matches are marked ambiguous.
 - A starter upstream configuration is provided at `agent/windows/fibratus.yml`; it enables network, DNS, registry and file-I/O event sources, routes JSON only to `127.0.0.1`, and disables Fibratus debug privilege. The installation/service remains an explicit Windows setup step.
 - The Node server accepts batches only from loopback with a separately configured 32+ character sensor token. Events are stored in a bounded JSONL file separate from project memory and exposed through read-only dashboard routes.
 - This polling collector is a bootstrap, not the final deep sensor. It can miss short-lived activity and does not provide complete DNS query telemetry, byte counters, file/registry events, or ETW-grade coverage.
@@ -165,7 +165,7 @@ Use SQLite for structured local history when the sensor feature is introduced. K
 - No changes to existing personal archive schemas or embedded workspace storage.
 - Sensor can be stopped without damaging Windows networking.
 - Every network event is attributed to a process instance or explicitly marked unattributed.
-- DNS-to-connection correlation includes confidence and never fabricates a domain.
+- DNS-to-connection correlation includes confidence and never fabricates a domain. A shared IP with multiple recent DNS names remains ambiguous.
 - Byte counts are labeled with their measurement source and limitations.
 - Sensor reports dropped events and coverage gaps.
 - No external network requests occur except explicitly enabled reputation checks.
