@@ -36,6 +36,7 @@ export class EndpointStore {
   async list(limit=200) {
     let raw=''; try { raw=await readFile(this.file,'utf8'); } catch (e) { if(e.code!=='ENOENT') throw e; }
     const rows=raw.split('\n').filter(Boolean).flatMap(line=>{try{return [JSON.parse(line)];}catch{return [];}});
+    rows.sort((a,b)=>Date.parse(a.observedAt)-Date.parse(b.observedAt));
     const dnsByIp=new Map();
     for (const event of rows) {
       const at=Date.parse(event.observedAt);
