@@ -1,3 +1,24 @@
+## ## Optional ClamAV scanning
+
+Install ClamAV from its official Windows package, configure and update its signature database with FreshClam, then run an on-demand scan:
+
+```powershell
+.\projects\sentinel\agent\windows\Invoke-SentinelClamScan.ps1 -Path "$env:USERPROFILE\Downloads"
+```
+
+The script uses `clamscan.exe` (no daemon required), applies bounded file/container/count/recursion limits, records only detected file paths, signatures and SHA-256 hashes, and forwards findings to the authenticated loopback SENTINEL API. It never deletes, moves or quarantines files. Large files and containers beyond the configured limits may be skipped; a no-detection result is not proof that a path is clean. Ensure FreshClam has installed current signature databases first; its Windows command is `freshclam.exe` and it requires a valid `freshclam.conf`.
+
+## Native desktop app (Windows 10/11)
+
+The native WinForms + WebView2 host is maintained in `desktop/`. From the repository root, build and install it with:
+
+```powershell
+.\projects\sentinel\desktop\build.ps1
+.\projects\sentinel\desktop\Install-SentinelPC.ps1
+```
+
+The Windows package includes a bundled Node.js 22 runtime; only the Microsoft Edge WebView2 Evergreen Runtime must be installed separately. The host embeds the local dashboard, pins its server to loopback and preserves all data on uninstall. It is currently an unsigned executable package, not an MSI/MSIX installer. See `desktop/README.md` for details.
+
 ## Native desktop app (Windows 10/11)\n\nThe native WinForms + WebView2 host is maintained in `desktop/`. From the repository root, build and install it with:\n\n```powershell\n.\\projects\\sentinel\\desktop\\build.ps1\n.\\projects\\sentinel\\desktop\\Install-SentinelPC.ps1\n```\n\nIt requires Node.js 22+ and the Microsoft Edge WebView2 Evergreen Runtime. The host embeds the local dashboard, pins its server to loopback and preserves all data on uninstall. It is currently an unsigned executable package, not an MSI/MSIX installer. See `desktop/README.md` for details.\n\n## Legacy browser-window launcher (Windows 10/11)
 
 From an elevated or normal PowerShell session, run the installer from the repository root:
