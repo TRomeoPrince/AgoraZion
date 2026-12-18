@@ -1,14 +1,43 @@
-# Windows endpoint sensor — first-run guide
+# Windows endpoint sensor — Fibratus ETW bridge
 
-1. Keep SENTINEL bound to `127.0.0.1` and set a private `SENTINEL_SENSOR_TOKEN` in `.env`. Generate a random secret of at least 32 characters. Never commit it.
-2. Restart SENTINEL.
-3. Open PowerShell in `projects/sentinel`:
+## Primary collector: Fibratus
+
+SENTINEL now has an adapter for Fibratus' structured JSON event stream. Fibratus provides Windows ETW process, network, DNS, file and registry telemetry; SENTINEL maps supported events into its local endpoint timeline. The polling script below remains a fallback and bootstrap collector.
+
+### Configure the local bridge
+
+1. In SENTINEL's private `.env`, set `SENTINEL_SENSOR_TOKEN` to a random secret of at least 32 characters. Never commit the real value.
+2. Restart SENTINEL and keep it bound to `127.0.0.1`.
+3. Install the official Fibratus Windows AMD64 MSI from the upstream release page. Verify the downloaded MSI SHA-256 against the release page before installing. Fibratus requires Administrator or SYSTEM privileges for ETW. Its MSI registers and starts a Windows service.
+4. Stop the Fibratus service before replacing its configuration:
    ```powershell
+   fibratus service stop
+   ```
+5. Copy `fibratus.yml` into the Fibratus config directory (normally `%ProgramFiles%\Fibratus\Config\fibratus.yml`). Replace `REPLACE_WITH_THE_SAME_32_PLUS_CHARACTER_SECRET` under `output.http.headers` with the same value configured in SENTINEL's `.env`.
+6. Start the Fibratus service:
+   ```powershell
+   fibratus service start
+   fibratus service status
+   ```
+7. Open **Endpoint security** in SENTINEL. The event timeline should begin showing ETW events.
+
+The supplied configuration sends JSON events to `http://127.0.0.1:4173/api/endpoint/fibratus`, disables the console output, and sets `debug-privilege: false`. It enables network, DNS, registry and file-I/O event sources. The adapter accepts single events and event batches, and rejects unknown event types.
+
+### Important permissions and privacy
+
+Fibratus requires elevated privileges to read ETW. Its installer registers a Windows service; installing or uninstalling it changes the PC's service inventory. Review the upstream installer and release checksum before running it. Do not expose the HTTP receiver beyond loopback or change the endpoint to a public URL. The HTTP header token is a local shared secret.
+
+Fibratus can observe DNS queries/replies and process-attributed TCP/UDP connection activity, including send/receive events. HTTPS payloads remain encrypted; DNS over HTTPS/TLS may not produce ordinary DNS events. A domain is shown only when an observed DNS event provides it; SENTINEL must not guess a domain from an IP address. Event coverage and process attribution depend on what the upstream sensor emits.
+
+This bridge does not automatically block connections, kill processes, quarantine files, or modify Defender/Firewall. Microsoft Defender remains the baseline antivirus.
+
+## Fallback collector: polling proof of concept
+
+If Fibratus is not installed, the foreground script can collect basic snapshots:
+
+```powershell
 $env:SENTINEL_SENSOR_TOKEN = 'same-secret-as-server-env'
 .\agent\windows\Start-SentinelSensor.ps1
 ```
-4. Open Endpoint security in the dashboard. Stop collection with Ctrl+C.
 
-The script is a foreground polling proof of concept for Windows 10/11. It observes process starts/stops, established TCP connection starts and new names seen in the DNS client cache. DNS cache observations are not a complete DNS query log. Connection snapshots can miss short-lived connections. It does not inspect HTTPS payloads, command lines or file contents and does not change system settings.
-
-Events are sent only to the local loopback API and retained in a separate JSONL file. Ingest requires the configured sensor token and a loopback connection. This does not replace Microsoft Defender or provide full antivirus protection.
+It observes process starts/stops, established TCP connection starts and new names seen in the DNS client cache. DNS cache observations are not a complete DNS query log. Snapshot polling can miss short-lived connections. Stop it with Ctrl+C. It does not change system settings.
