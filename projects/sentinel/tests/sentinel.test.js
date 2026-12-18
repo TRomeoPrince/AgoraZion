@@ -441,6 +441,12 @@ test('Endpoint status reports the latest Fibratus service heartbeat separately f
   const withActivity=await store.status();
   assert.equal(withActivity.connected,true);
   assert.ok(withActivity.lastSeenAt);
+  assert.equal(status.connected,false);
+  assert.equal(status.lastSeenAt,null);
+  await store.append({type:'network_connection',pid:22,processName:'browser.exe',protocol:'TCP',remoteAddress:'203.0.113.22',remotePort:443,observedAt:new Date().toISOString()});
+  const withActivity=await store.status();
+  assert.equal(withActivity.connected,true);
+  assert.ok(withActivity.lastSeenAt);
  }finally{await rm(dir,{recursive:true,force:true});}
 });
 
