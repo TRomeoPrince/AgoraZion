@@ -34,6 +34,38 @@ export function normalizeEndpointEvent(input) {
   return event;
 }
 
+
+export function summarizeNetworkEvents(events=[]) {
+  const groups=new Map();
+  for(const event of events) {
+    if(event.type!=='network_connection'||!event.remoteAddress)continue;
+    const key=[event.pid??'unknown',event.remoteAddress,event.remotePort??'',event.protocol||''].join('|');
+    let group=groups.get(key);
+    if(!group){
+      group={id:key,pid:event.pid,processName:event.processName,processPath:event.processPath,domain:event.domain||'',domainCandidates:event.domainCandidates||'',
+        remoteAddress:event.remoteAddress,remotePort:event.remotePort,protocol:event.protocol,direction:event.direction||'unknown',
+        connectionCount:0,dataEventCount:0,eventCount:0,bytesSent:0,bytesReceived:0,firstSeenAt:event.observedAt,lastSeenAt:event.observedAt,
+        source:event.source||'sensor',threatIntel:[]};
+      groups.set(key,group);
+    }
+    group.eventCount++;
+    if(['connect','accept','reconnect','networkconnect'].includes(event.operation))group.connectionCount++;
+    if(['send','recv'].includes(event.operation))group.dataEventCount++;
+    group.bytesSent+=Number.isSafeInteger(event.bytesSent)?event.bytesSent:0;
+    group.bytesReceived+=Number.isSafeInteger(event.bytesReceived)?event.bytesReceived:0;
+    if(event.domain){group.domain=event.domain;group.domainCandidates='';}
+    if(event.domainCandidates&&!group.domain)group.domainCandidates=event.domainCandidates;
+    if(Date.parse(event.observedAt)<Date.parse(group.firstSeenAt))group.firstSeenAt=event.observedAt;
+    if(Date.parse(event.observedAt)>Date.parse(group.lastSeenAt))group.lastSeenAt=event.observedAt;
+    if(event.threatIntel?.length)group.threatIntel.push(...event.threatIntel);
+  }
+  return [...groups.values()].map(group=>{
+    const seen=new Set();
+    group.threatIntel=group.threatIntel.filter(item=>{const key=item.id||item.type+':'+item.value+':'+item.source;if(seen.has(key))return false;seen.add(key);return true;}).slice(0,10);
+    return group;
+  }).sort((a,b)=>Date.parse(b.lastSeenAt)-Date.parse(a.lastSeenAt)).slice(0,100);
+}
+
 export class EndpointStore {
   constructor(file, limit=5000) { this.file=file; this.limit=limit; this.queue=Promise.resolve(); }
   async list(limit=200) {
