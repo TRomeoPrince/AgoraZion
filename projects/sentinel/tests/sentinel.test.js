@@ -281,7 +281,7 @@ test('Local threat intelligence imports, expires and matches domain subdomains a
       {type:'sha256',value:'b'.repeat(64),source:'hash-feed',threatType:'malware'},
       {type:'domain',value:'expired.example',source:'old-feed',expiresAt:'2020-01-01T00:00:00Z'}
     ]);
-    assert.equal(result.added,3);assert.equal(result.ignored,0);
+    assert.equal(result.added,4);assert.equal(result.ignored,0);
     const domainMatches=await intel.matchEvent({domain:'cdn.malware.example'});
     assert.equal(domainMatches.length,1);assert.equal(domainMatches[0].threatType,'c2');
     const ipMatches=await intel.matchEvent({remoteAddress:'203.0.113.44'});
