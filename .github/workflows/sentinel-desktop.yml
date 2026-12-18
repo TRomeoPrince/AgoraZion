@@ -39,7 +39,10 @@ jobs:
             'projects/sentinel/agent/windows/Send-SentinelEventLogBatch.ps1',
             'projects/sentinel/agent/windows/Install-SentinelEventLogMonitor.ps1',
             'projects/sentinel/agent/windows/Remove-SentinelEventLogMonitor.ps1',
-            'projects/sentinel/agent/windows/Invoke-SentinelEventLogReview.ps1'
+            'projects/sentinel/agent/windows/Invoke-SentinelEventLogReview.ps1',
+            'projects/sentinel/desktop/build.ps1',
+            'projects/sentinel/desktop/Install-SentinelPC.ps1',
+            'projects/sentinel/desktop/Uninstall-SentinelPC.ps1'
           )
           foreach ($path in $paths) {
             $tokens = $null; $errors = $null
