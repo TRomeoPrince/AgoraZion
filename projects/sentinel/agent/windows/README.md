@@ -1,4 +1,4 @@
-## Desktop launcher (Windows 10/11)
+## Native desktop app (Windows 10/11)\n\nThe native WinForms + WebView2 host is maintained in `desktop/`. From the repository root, build and install it with:\n\n```powershell\n.\\projects\\sentinel\\desktop\\build.ps1\n.\\projects\\sentinel\\desktop\\Install-SentinelPC.ps1\n```\n\nIt requires Node.js 22+ and the Microsoft Edge WebView2 Evergreen Runtime. The host embeds the local dashboard, pins its server to loopback and preserves all data on uninstall. It is currently an unsigned executable package, not an MSI/MSIX installer. See `desktop/README.md` for details.\n\n## Legacy browser-window launcher (Windows 10/11)
 
 From an elevated or normal PowerShell session, run the installer from the repository root:
 

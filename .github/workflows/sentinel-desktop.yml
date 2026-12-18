@@ -1,0 +1,36 @@
+name: SENTINEL native desktop build
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'projects/sentinel/desktop/**'
+      - 'projects/sentinel/src/**'
+      - 'projects/sentinel/public/**'
+      - '.github/workflows/sentinel-desktop.yml'
+  pull_request:
+    paths:
+      - 'projects/sentinel/desktop/**'
+      - 'projects/sentinel/src/**'
+      - 'projects/sentinel/public/**'
+      - '.github/workflows/sentinel-desktop.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows-build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Publish native Windows desktop package
+        shell: pwsh
+        run: ./projects/sentinel/desktop/build.ps1 -RuntimeIdentifier win-x64
+      - name: Upload desktop package
+        uses: actions/upload-artifact@v4
+        with:
+          name: sentinel-pc-windows-x64
+          path: projects/sentinel/desktop/artifacts/win-x64/
+          if-no-files-found: error
+          retention-days: 14
