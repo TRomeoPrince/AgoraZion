@@ -40,10 +40,10 @@ export class EndpointStore {
     const write=async()=>{
       await mkdir(dirname(this.file),{recursive:true});
       await appendFile(this.file,JSON.stringify(event)+'\n',{encoding:'utf8',mode:0o600});
-      const rows=await this.list(this.limit+1);
-      if(rows.length>this.limit) {
-        const all=await readFile(this.file,'utf8');
-        const kept=all.split('\n').filter(Boolean).slice(-this.limit);
+      const all=await readFile(this.file,'utf8');
+      const lines=all.split('\n').filter(Boolean);
+      if(lines.length>this.limit) {
+        const kept=lines.slice(-this.limit);
         const temp=this.file+'.tmp';
         await writeFile(temp,kept.join('\n')+'\n',{encoding:'utf8',mode:0o600});
         await rename(temp,this.file);
