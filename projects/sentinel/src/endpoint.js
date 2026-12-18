@@ -3,7 +3,7 @@ import { dirname } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { isIP } from 'node:net';
 
-const TYPES = new Set(['process_start','process_stop','network_connection','dns_query','file_event','registry_event','sensor_heartbeat']);
+const TYPES = new Set(['process_start','process_stop','network_connection','dns_query','file_event','registry_event','system_audit','sensor_heartbeat']);
 const text = (value, max=512) => typeof value === 'string' ? value.replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max) : '';
 const integer = value => Number.isSafeInteger(value) && value >= 0 ? value : null;
 
@@ -24,10 +24,13 @@ export function normalizeEndpointEvent(input) {
     operation: text(input.operation, 80), target: text(input.target, 1024),
     answers: text(Array.isArray(input.answers) ? input.answers.join(', ') : input.answers, 1024),
     resultCode: text(input.resultCode, 40), providerEvent: text(input.providerEvent, 100), category: text(input.category, 80),
+    severity: ['critical','high','medium','low','info','unknown'].includes(input.severity) ? input.severity : '',
+    finding: text(input.finding, 260), evidence: text(input.evidence, 1800), recommendation: text(input.recommendation, 1000),
     bytesSent: integer(input.bytesSent), bytesReceived: integer(input.bytesReceived),
   };
   if (event.type === 'network_connection' && (!event.remoteAddress || !event.protocol)) return null;
   if (event.type === 'dns_query' && !event.query) return null;
+  if (event.type === 'system_audit' && !event.finding) return null;
   return event;
 }
 
