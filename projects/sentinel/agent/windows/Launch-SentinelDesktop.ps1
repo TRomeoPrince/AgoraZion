@@ -10,7 +10,8 @@ try {
   $taskName = 'Agora Zion SENTINEL Local Server'
   $task = Get-ScheduledTask -TaskName $taskName -ErrorAction SilentlyContinue
   if ($task) {
-    if ($task.State -ne 'Running') { Start-ScheduledTask -TaskName $taskName }
+    if ($task.State -eq 'Running') { Stop-ScheduledTask -TaskName $taskName; Start-Sleep -Seconds 1 }
+    Start-ScheduledTask -TaskName $taskName
   } else {
     & $StartScript -Server $Server
   }
