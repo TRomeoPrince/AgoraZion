@@ -445,3 +445,17 @@ test('Endpoint status reports the latest Fibratus service heartbeat separately f
  }finally{await rm(dir,{recursive:true,force:true});}
 });
 
+
+test('ClamAV findings become high-severity review events with file hashes',()=>{
+ const findings=evaluateSystemAudit({observedAt:'2026-12-18T10:00:00Z',clamFindings:[
+  {filePath:'C:\\\\Users\\\\Alice\\\\Downloads\\\\sample.exe',signature:'Win.Test.Malware',sha256:'A'.repeat(64),observedAt:'2026-12-18T09:59:00Z'}
+ ]});
+ assert.equal(findings.length,1);
+ assert.equal(findings[0].source,'clamav');
+ assert.equal(findings[0].category,'clamav');
+ assert.equal(findings[0].severity,'high');
+ assert.match(findings[0].evidence,/Win.Test.Malware/);
+ assert.equal(findings[0].sha256,'a'.repeat(64));
+ assert.match(findings[0].recommendation,/does not delete or quarantine/i);
+});
+

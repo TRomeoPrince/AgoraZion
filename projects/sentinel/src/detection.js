@@ -4,8 +4,8 @@ const userWritable = value => /(?:\\users\\[^\\]+\\(?:appdata|downloads|desktop)
 const invalidSignature = value => str(value)==='HashMismatch';
 const untrustedSignature = value => str(value)==='NotTrusted';
 
-function finding(category, severity, title, target, evidence, recommendation, observedAt, sha256='') {
-  return { type:'system_audit', source:'sentinel-system-audit', observedAt, category, severity, finding:title, sha256:str(sha256).toLowerCase(),
+function finding(category, severity, title, target, evidence, recommendation, observedAt, sha256='', source='sentinel-system-audit') {
+  return { type:'system_audit', source, observedAt, category, severity, finding:title, sha256:str(sha256).toLowerCase(),
     target:str(target).slice(0,1024), evidence:str(evidence).slice(0,1800), recommendation:str(recommendation).slice(0,1000) };
 }
 
@@ -49,7 +49,19 @@ export function evaluateSystemAudit(snapshot = {}) {
   if (snapshot.yaraScanCompleted === true && !array(snapshot.yaraFindings).length) {
     results.push(finding('yara','info','YARA-X scan completed; no supplied rules matched',snapshot.yaraTarget||'Selected target','YARA-X completed the requested scan and returned no rule matches.','This is not proof that the target is clean. Rule coverage depends on the supplied rule pack and scan limits.',observedAt));
   }
-  const persistence=[
+
+  for (const match of array(snapshot.clamFindings).slice(0,100)) {
+    const filePath=str(match.filePath||match.path);
+    const signature=str(match.signature||match.name||'ClamAV signature match');
+    if(!filePath)continue;
+    const sha256=str(match.sha256).toLowerCase();
+    const observed=typeof match.observedAt==='string'&&Number.isFinite(Date.parse(match.observedAt))?match.observedAt:observedAt;
+    results.push(finding('clamav','high','ClamAV signature match — verify detection',filePath,
+      `engine=ClamAV; signature=${signature}; sha256=${sha256||'not available'}`,
+      'Do not open the file. Verify the detection and signature, then use Windows Security or an approved response process to isolate it. SENTINEL does not delete or quarantine files.',
+      observed,sha256,'clamav'));
+  }
+\n  const persistence=[
     ...array(snapshot.startupEntries).map(item=>({...item,kind:item.kind||'startup'})),
     ...array(snapshot.scheduledTasks).map(item=>({...item,kind:item.kind||'scheduled-task'})),
     ...array(snapshot.services).map(item=>({...item,kind:item.kind||'service'})),
