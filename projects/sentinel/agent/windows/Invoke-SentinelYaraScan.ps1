@@ -27,24 +27,24 @@ $output = @(& $YaraXPath scan --output-format ndjson --print-meta --print-namesp
 $exitCode = $LASTEXITCODE
 if ($exitCode -ne 0) { throw "YARA-X scan failed with exit code $exitCode." }
 
-$matches = [System.Collections.Generic.List[object]]::new()
+$scanMatches = [System.Collections.Generic.List[object]]::new()
 foreach ($line in $output) {
   if ([string]::IsNullOrWhiteSpace([string]$line)) { continue }
   try {
     $item = ([string]$line | ConvertFrom-Json -ErrorAction Stop)
-    if ($item.rules) { $matches.Add($item) }
+    if ($item.rules) { $scanMatches.Add($item) }
   } catch {}
-  if ($matches.Count -ge 50) { break }
+  if ($scanMatches.Count -ge 50) { break }
 }
 
 $snapshot = @{
   observedAt=[DateTimeOffset]::UtcNow.ToString('o')
   yaraScanCompleted=$true
   yaraTarget=$target
-  yaraFindings=@($matches)
+  yaraFindings=@($scanMatches)
 }
 $body = @{snapshot=$snapshot} | ConvertTo-Json -Depth 12 -Compress
 $headers = @{'x-sentinel-sensor-token'=$token}
 $result = Invoke-RestMethod -Uri ($Server.TrimEnd('/') + '/api/endpoint/audit') -Method Post -Headers $headers -ContentType 'application/json' -Body $body -TimeoutSec 30
-Write-Host ("YARA-X scan complete. Matched files: {0}. SENTINEL findings recorded: {1}" -f $matches.Count, $result.accepted)
+Write-Host ("YARA-X scan complete. Matched files: {0}. SENTINEL findings recorded: {1}" -f $scanMatches.Count, $result.accepted)
 Write-Host 'Matches are evidence for review, not automatic malware verdicts. No files were changed, blocked or quarantined.'
