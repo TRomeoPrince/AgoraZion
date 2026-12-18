@@ -49,11 +49,12 @@ export function summarizeNetworkEvents(events=[]) {
       groups.set(key,group);
     }
     group.eventCount++;
-    if(['connect','accept','reconnect','networkconnect'].includes(event.operation))group.connectionCount++;
+    if(!event.operation||['connect','accept','reconnect','networkconnect'].includes(event.operation))group.connectionCount++;
     if(['send','recv'].includes(event.operation))group.dataEventCount++;
     group.bytesSent+=Number.isSafeInteger(event.bytesSent)?event.bytesSent:0;
     group.bytesReceived+=Number.isSafeInteger(event.bytesReceived)?event.bytesReceived:0;
     if(event.domain){group.domain=event.domain;group.domainCandidates='';}
+    if(event.direction&&event.direction!=='unknown')group.direction=event.direction;
     if(event.domainCandidates&&!group.domain)group.domainCandidates=event.domainCandidates;
     if(Date.parse(event.observedAt)<Date.parse(group.firstSeenAt))group.firstSeenAt=event.observedAt;
     if(Date.parse(event.observedAt)>Date.parse(group.lastSeenAt))group.lastSeenAt=event.observedAt;
