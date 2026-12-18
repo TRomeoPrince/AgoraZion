@@ -89,8 +89,20 @@ export class IntelStore {
     if(event.remoteAddress)queries.push(['ip',event.remoteAddress]);
     if(event.sha256)queries.push(['sha256',event.sha256]);
     for(const candidate of clean(event.domainCandidates,1024).split(',').map(v=>v.trim()).filter(Boolean))queries.push(['domain',candidate]);
-    const matches=[];
-    for(const [type,value] of queries)matches.push(...await this.lookup(type,value));
+    if(!queries.length)return [];
+    const indicators=await this.read(),now=Date.now(),matches=[];
+    for(const [type,value] of queries){
+      const normalized=normalizeIndicator({type,value,source:'lookup'});
+      if(!normalized)continue;
+      for(const item of indicators){
+        if(item.expiresAt&&Date.parse(item.expiresAt)<=now)continue;
+        if(item.type!==type)continue;
+        const matched=type==='domain'
+          ? normalized.value===item.value||normalized.value.endsWith('.'+item.value)
+          : normalized.value===item.value;
+        if(matched)matches.push(item);
+      }
+    }
     const seen=new Set();
     return matches.filter(item=>{const key=item.id||item.value+item.source;if(seen.has(key))return false;seen.add(key);return true;}).slice(0,10);
   }
