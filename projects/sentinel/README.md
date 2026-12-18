@@ -81,6 +81,19 @@ npm start      # start the application
 
 GitHub Actions runs syntax and integration checks on Node.js 22 and 24.
 
+## Endpoint security (Windows 10/11)
+
+SENTINEL includes an initial read-only Windows telemetry collector under `agent/windows/Start-SentinelSensor.ps1`. Configure `SENTINEL_SENSOR_TOKEN` in the server's private `.env` file (random value, 32+ characters), restart the local server, then open **Endpoint security** in the dashboard. In PowerShell, set the same token for the current session and run:
+
+```powershell
+$env:SENTINEL_SENSOR_TOKEN = 'paste-the-same-local-secret-here'
+.\\agent\\windows\\Start-SentinelSensor.ps1
+```
+
+The foreground collector polls process snapshots, established TCP connections and the Windows DNS client cache. It sends events only to `127.0.0.1`; stop it with Ctrl+C. Telemetry is stored separately in `~/.sentinel/endpoint-events.jsonl` (override with `SENTINEL_ENDPOINT_FILE`). The local ingest API requires the sensor token and loopback source address.
+
+**Coverage limits:** this is a polling proof of concept, not a kernel/ETW sensor or full antivirus. Short-lived connections may be missed between polls; DNS records are cache observations, not a complete query history; encrypted HTTPS payloads are not inspected; process command lines and file contents are not collected. It does not change firewall rules, quarantine files, install a service, or replace Microsoft Defender. Run the script manually while the dashboard server is running.
+
 ## Keyboard shortcuts
 
 - `Ctrl+K` / `Cmd+K` / `/` — search repositories
