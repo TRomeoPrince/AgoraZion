@@ -68,7 +68,7 @@ After installing Fibratus from its official, checksum- and signature-verified Wi
 .\\projects\\sentinel\\agent\\windows\\Install-SentinelFibratus.ps1
 ```
 
-The helper expects the standard Fibratus install directory `%ProgramFiles%\\Fibratus` (use `-InstallDir` if customized), copies the repository's loopback-only config into `Config\\fibratus.yml`, injects the token from the project `.env` or `%USERPROFILE%\\.sentinel\\.env`, restricts that config to SYSTEM and Administrators, restarts the service and installs a per-user one-minute watchdog task. The watchdog reports only whether the Windows service is running, stopped or missing; it does not control the service. If the local SENTINEL server is not running, it logs the failure and retries at the next interval.
+The helper expects the standard Fibratus install directory `%ProgramFiles%\\Fibratus` (use `-InstallDir` if customized), copies the repository's loopback-only config into `Config\\fibratus.yml`, injects the token from the project `.env` or `%USERPROFILE%\\.sentinel\\.env`, restricts that config to SYSTEM and Administrators, and restarts the service. It then installs two SYSTEM-level tasks: a service watchdog that reports whether Fibratus is running/stopped/missing, and a Windows Event Log monitor that forwards selected new Defender, Security, System, Task Scheduler and PowerShell event metadata every minute. Both run without a user logon; the watchdog only reports service state and never controls Fibratus. The Event Log monitor stores per-channel record-ID checkpoints under `%ProgramData%\\AgoraZion\\SENTINEL` and does not re-send the same records. Its initial baseline starts at installation time; use the manual 24-hour review script below to import earlier history. Raw event messages, command lines and PowerShell script-block content are never uploaded. If the local SENTINEL server is unavailable, events remain uncheckpointed and are retried on the next run.
 
 Remove only the watchdog task with:
 
@@ -76,7 +76,7 @@ Remove only the watchdog task with:
 .\\projects\\sentinel\\agent\\windows\\Remove-SentinelFibratusWatchdog.ps1
 ```
 
-This leaves the Fibratus service, its config and all SENTINEL data unchanged. The dashboard's Fibratus service state is a service-process check-in, not proof that ETW events are being captured; verify recent process/network events separately.
+This leaves the Fibratus service, its config and all SENTINEL data unchanged. Remove the separate Windows Event Log monitor with `Remove-SentinelEventLogMonitor.ps1`; its ProgramData checkpoints/logs are preserved. The dashboard's Fibratus service state is a service-process check-in, not proof that ETW events are being captured; verify recent process/network events separately.
 
 ## Windows Event Log review
 

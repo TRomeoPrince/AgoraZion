@@ -1,33 +1,24 @@
 [CmdletBinding()]
-param([string]$Server='http://127.0.0.1:4173')
+param(
+ [string]$Server='http://127.0.0.1:4173',
+ [string]$ConfigPath=(Join-Path $env:ProgramFiles 'Fibratus\Config\fibratus.yml')
+)
 $ErrorActionPreference='Stop'
-$logRoot=Join-Path (Join-Path $HOME '.sentinel') 'logs'
-$logFile=Join-Path $logRoot 'fibratus-watchdog.log'
-New-Item -ItemType Directory -Force -Path $logRoot | Out-Null
-if((Test-Path -LiteralPath $logFile)-and (Get-Item -LiteralPath $logFile).Length -gt 1048576){Move-Item -LiteralPath $logFile -Destination ($logFile+'.1') -Force}
+$stateRoot=Join-Path $env:ProgramData 'AgoraZion\SENTINEL\logs'
+$logFile=Join-Path $stateRoot 'fibratus-watchdog.log'
+New-Item -ItemType Directory -Force -Path $stateRoot | Out-Null
 function Write-WatchdogLog([string]$Message){
+ if((Test-Path -LiteralPath $logFile)-and (Get-Item -LiteralPath $logFile).Length -gt 1048576){Move-Item -LiteralPath $logFile -Destination ($logFile+'.1') -Force}
  Add-Content -LiteralPath $logFile -Value ("{0} {1}" -f [DateTimeOffset]::Now.ToString('o'),$Message)
 }
 if(-not $Server.StartsWith('http://127.0.0.1:',[StringComparison]::OrdinalIgnoreCase)-and -not $Server.StartsWith('http://localhost:',[StringComparison]::OrdinalIgnoreCase)){
- Write-WatchdogLog 'Rejected non-loopback server URL.'; throw 'The Fibratus watchdog only supports the local loopback SENTINEL server.'
+ Write-WatchdogLog 'Rejected non-loopback server URL.';throw 'The Fibratus watchdog only supports the local loopback SENTINEL server.'
 }
-$token=''
-$envFiles=@(
- (Join-Path $PSScriptRoot '..\..\.env'),
- (Join-Path (Join-Path $HOME '.sentinel') '.env')
-)
-foreach($file in $envFiles){
- if(-not (Test-Path -LiteralPath $file)){continue}
- $content=Get-Content -LiteralPath $file -Raw
- $match=[regex]::Match($content,'(?m)^\s*SENTINEL_SENSOR_TOKEN\s*=\s*(.*?)\s*$')
- if($match.Success){
-  $token=$match.Groups[1].Value.Trim()
-  if(($token.StartsWith('"')-and $token.EndsWith('"'))-or($token.StartsWith("'")-and $token.EndsWith("'"))){$token=$token.Substring(1,$token.Length-2)}
-  if($token.Length -ge 32){break}
-  $token=''
- }
-}
-if($token.Length -lt 32){Write-WatchdogLog 'SENTINEL_SENSOR_TOKEN missing or too short in the project/user .env file.';throw 'A 32+ character SENTINEL_SENSOR_TOKEN must be stored in the project .env or %USERPROFILE%\.sentinel\.env.'}
+if(-not (Test-Path -LiteralPath $ConfigPath)){Write-WatchdogLog 'Fibratus config file missing.';throw 'Fibratus config file not found.'}
+$config=Get-Content -LiteralPath $ConfigPath -Raw
+$match=[regex]::Match($config,'(?m)^\s*x-sentinel-sensor-token:\s*([^\s#]+)\s*$')
+if(-not $match.Success -or $match.Groups[1].Value.Length -lt 32){Write-WatchdogLog 'Sensor token missing from protected Fibratus config.';throw 'Could not read a valid sensor token from the Fibratus config.'}
+$token=$match.Groups[1].Value
 $service=Get-Service -Name 'fibratus' -ErrorAction SilentlyContinue
 $state=if(-not $service){'service-not-installed'}elseif($service.Status -eq 'Running'){'service-running'}else{'service-stopped'}
 $event=@{

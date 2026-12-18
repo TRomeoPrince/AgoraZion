@@ -33,6 +33,9 @@ jobs:
             'projects/sentinel/agent/windows/Install-SentinelFibratus.ps1',
             'projects/sentinel/agent/windows/Send-SentinelFibratusHeartbeat.ps1',
             'projects/sentinel/agent/windows/Remove-SentinelFibratusWatchdog.ps1',
+            'projects/sentinel/agent/windows/Send-SentinelEventLogBatch.ps1',
+            'projects/sentinel/agent/windows/Install-SentinelEventLogMonitor.ps1',
+            'projects/sentinel/agent/windows/Remove-SentinelEventLogMonitor.ps1',
             'projects/sentinel/agent/windows/Invoke-SentinelEventLogReview.ps1'
           )
           foreach ($path in $paths) {

@@ -48,17 +48,18 @@ Start-Service -Name 'fibratus'
 (Get-Service -Name 'fibratus').WaitForStatus('Running',(New-TimeSpan -Seconds 30))
 $watchdog=Join-Path $PSScriptRoot 'Send-SentinelFibratusHeartbeat.ps1'
 $taskName='Agora Zion SENTINEL Fibratus Watchdog'
-$user=$identity.Name
-$action=New-ScheduledTaskAction -Execute (Join-Path $PSHOME 'powershell.exe') -Argument ('-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "'+$watchdog+'"')
-$atLogon=New-ScheduledTaskTrigger -AtLogOn -User $user
+$action=New-ScheduledTaskAction -Execute (Join-Path $PSHOME 'powershell.exe') -Argument ('-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File "'+$watchdog+'" -Server "'+$Server+'" -ConfigPath "'+$configPath+'"')
+$startup=New-ScheduledTaskTrigger -AtStartup
 $repeat=New-ScheduledTaskTrigger -Once -At (Get-Date).AddMinutes(1) -RepetitionInterval (New-TimeSpan -Minutes 1) -RepetitionDuration (New-TimeSpan -Days 3650)
-$principalTask=New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
+$principalTask=New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
 $settings=New-ScheduledTaskSettingsSet -StartWhenAvailable -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Seconds 30)
-Register-ScheduledTask -TaskName $taskName -Action $action -Trigger @($atLogon,$repeat) -Principal $principalTask -Settings $settings -Description 'Reports the local Fibratus Windows service state to SENTINEL every minute.' -Force | Out-Null
+Register-ScheduledTask -TaskName $taskName -Action $action -Trigger @($startup,$repeat) -Principal $principalTask -Settings $settings -Description 'Reports the local Fibratus Windows service state to SENTINEL every minute as SYSTEM.' -Force | Out-Null
 Write-Host 'SENTINEL Fibratus configuration installed.'
 Write-Host "Config: $configPath"
 Write-Host "Service: $((Get-Service -Name 'fibratus').Status)"
 Write-Host 'The config file is readable only by SYSTEM and Administrators.'
-Write-Host 'A per-user watchdog reports service state to the local SENTINEL API every minute.'
+Write-Host 'A SYSTEM watchdog reports service state at startup and every minute; no user logon is required.'
 Write-Host 'The watchdog does not start, stop or modify Fibratus.'
-try{& $watchdog -Server $Server}catch{Write-Warning 'The first heartbeat could not be sent; the scheduled task will retry on its next run.'}
+try{& $watchdog -Server $Server -ConfigPath $configPath}catch{Write-Warning 'The first heartbeat could not be sent; the scheduled task will retry on its next run.'}
+$eventMonitorInstaller=Join-Path $PSScriptRoot 'Install-SentinelEventLogMonitor.ps1'
+try{& $eventMonitorInstaller -ConfigPath $configPath}catch{Write-Warning ('Background Event Log monitor was not installed: '+$_.Exception.Message)}
