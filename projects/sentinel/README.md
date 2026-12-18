@@ -88,7 +88,7 @@ SENTINEL includes a local endpoint event timeline, authenticated loopback ingest
 Windows collectors:
 - **Fibratus ETW bridge (primary):** structured process, TCP/UDP, DNS, file and registry events forwarded to the local SENTINEL API. See `agent/windows/fibratus.yml` and the [Windows setup guide](agent/windows/README.md).
 - **PowerShell polling fallback:** foreground snapshots for process starts/stops, established TCP connections and DNS-cache observations.
-- **Windows system audit:** read-only checks of Defender, Firewall, startup entries, scheduled tasks and automatic services, with explainable findings shown in the same timeline.
+- **Windows system audit + Event Logs:** read-only checks of Defender, Firewall, startup entries, scheduled tasks, automatic services and selected Defender/Security/System/Task Scheduler/PowerShell event IDs. Raw event messages and PowerShell script contents are deliberately excluded.
 - **Optional YARA-X scan:** targeted local file/folder scanning with a user-supplied rule pack; matches are reported for review, never auto-quarantined.
 - **Hybrid threat intelligence:** local IOC storage and event matching, with an explicit opt-in ThreatFox feed importer. Local telemetry is never uploaded to the feed provider. Run `agent/windows/Invoke-SentinelSystemAudit.ps1` from an elevated PowerShell session.
 

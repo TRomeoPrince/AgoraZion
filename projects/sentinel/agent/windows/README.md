@@ -60,6 +60,17 @@ $env:SENTINEL_SENSOR_TOKEN = 'same-secret-as-server-env'
 
 This performs a one-time read-only review of Microsoft Defender status and exclusions, Windows Firewall profiles, startup Run keys/folders, automatic services and scheduled-task actions. It checks executable signatures and SHA-256 locally where accessible; only the audit findings and evidence are sent to SENTINEL over loopback. It does not change startup entries, services, scheduled tasks, Defender or firewall settings. A disabled Defender component is not flagged as disabled when Defender reports passive/EDR block mode. Findings are evidence to investigate, not automatic malware verdicts.
 
+## Windows Event Log review
+
+Run the bounded, read-only collector from an elevated PowerShell window when possible (Security log access may otherwise be denied):
+
+```powershell
+$env:SENTINEL_SENSOR_TOKEN = 'same-secret-as-server-env'
+.\\agent\\windows\\Invoke-SentinelEventLogReview.ps1 -Hours 24 -MaxEventsPerLog 25
+```
+
+It reviews selected recent records from Defender Operational, Security (failed sign-ins only), System (service installation), Task Scheduler Operational and PowerShell Operational. The lookback is limited to 1–168 hours and each channel is capped at 100 records (25 by default). It sends allowlisted metadata only. Event messages, command lines, PowerShell script-block text and arbitrary event payloads are not uploaded. Some channels may be unavailable or require elevation; those failures are skipped rather than treated as proof of a clean system. A single failed sign-in is not classified as a brute-force attack.
+
 ## Optional ThreatFox community feed update
 
 Create an abuse.ch Auth-Key through the official authentication portal. Then run the explicit feed update from PowerShell:
