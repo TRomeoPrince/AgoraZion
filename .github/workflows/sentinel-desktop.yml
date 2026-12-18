@@ -6,6 +6,7 @@ on:
       - 'projects/sentinel/desktop/**'
       - 'projects/sentinel/src/**'
       - 'projects/sentinel/public/**'
+      - 'projects/sentinel/agent/windows/**'
       - '.github/workflows/sentinel-desktop.yml'
   pull_request:
     paths:
