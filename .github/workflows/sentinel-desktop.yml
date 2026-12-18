@@ -24,6 +24,20 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: '10.0.x'
+      - name: Parse Windows PowerShell scripts
+        shell: pwsh
+        run: |
+          $paths = @(
+            'projects/sentinel/agent/windows/Install-SentinelFibratus.ps1',
+            'projects/sentinel/agent/windows/Send-SentinelFibratusHeartbeat.ps1',
+            'projects/sentinel/agent/windows/Remove-SentinelFibratusWatchdog.ps1',
+            'projects/sentinel/agent/windows/Invoke-SentinelEventLogReview.ps1'
+          )
+          foreach ($path in $paths) {
+            $tokens = $null; $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $path), [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count) { $errors | ForEach-Object { Write-Error $_ }; throw "PowerShell parse failed: $path" }
+          }
       - name: Publish native Windows desktop package
         shell: pwsh
         run: ./projects/sentinel/desktop/build.ps1 -RuntimeIdentifier win-x64
