@@ -187,11 +187,11 @@ export class EndpointStore {
   }
 
   async status() {
-    const events=await this.list(1000), latest=events[0]||null;
+    const events=await this.list(1000), activity=events.find(e=>e.type!=='sensor_heartbeat')||null;
     const heartbeat=events.find(e=>e.type==='sensor_heartbeat')||null;
-    const lastSeenAt=latest?.observedAt||null;
+    const lastSeenAt=activity?.observedAt||null;
     const age=lastSeenAt?Date.now()-Date.parse(lastSeenAt):Infinity;
     const heartbeatAge=heartbeat?.observedAt?Math.max(0,Math.floor((Date.now()-Date.parse(heartbeat.observedAt))/1000)):null;
-    return { connected:age<45000, lastSeenAt, lastHeartbeatAt:heartbeat?.observedAt||null, heartbeatState:heartbeat?.operation||'', heartbeatFresh:heartbeatAge!=null&&heartbeatAge<90, heartbeatAgeSeconds:heartbeatAge, eventCount:events.length, source:latest?.source||null, mode:'read-only telemetry intake' };
+    return { connected:age<45000, lastSeenAt, lastHeartbeatAt:heartbeat?.observedAt||null, heartbeatState:heartbeat?.operation||'', heartbeatFresh:heartbeatAge!=null&&heartbeatAge<90, heartbeatAgeSeconds:heartbeatAge, eventCount:events.length, source:activity?.source||null, mode:'read-only telemetry intake' };
   }
 }
