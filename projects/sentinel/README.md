@@ -90,6 +90,7 @@ Windows collectors:
 - **PowerShell polling fallback:** foreground snapshots for process starts/stops, established TCP connections and DNS-cache observations.
 - **Windows system audit + Event Logs:** read-only checks of Defender, Firewall, startup entries, scheduled tasks, automatic services and selected Defender/Security/System/Task Scheduler/PowerShell event IDs. Raw event messages and PowerShell script contents are deliberately excluded.
 - **Optional YARA-X scan:** targeted local file/folder scanning with a user-supplied rule pack; matches are reported for review, never auto-quarantined.
+- **Optional ClamAV scan:** bounded, on-demand `clamscan.exe` integration; signature matches and SHA-256 hashes are recorded locally without automatic quarantine or deletion.
 - **Telemetry coverage:** transparent retained-event counts for process attribution, observed/ambiguous domains and available byte counters; missing visibility is shown as unknown rather than inferred.
 - **Hybrid threat intelligence:** local IOC storage and event matching, with an explicit opt-in ThreatFox feed importer. Local telemetry is never uploaded to the feed provider. Run `agent/windows/Invoke-SentinelSystemAudit.ps1` from an elevated PowerShell session.
 
