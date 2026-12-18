@@ -25,7 +25,7 @@ if(-not $ClamScanPath){
  else{$ClamScanPath=$command.Source}
 }
 if(-not (Test-Path -LiteralPath $ClamScanPath)){throw "ClamAV scanner not found: $ClamScanPath"}
-$token=$env:SENTINEL_SENSOR_TOKEN
+$token=[string]$env:SENTINEL_SENSOR_TOKEN
 $envFiles=@((Join-Path $PSScriptRoot '..\..\.env'),(Join-Path (Join-Path $HOME '.sentinel') '.env'))
 if($token.Length -lt 32){
  foreach($file in $envFiles){
