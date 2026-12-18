@@ -9,6 +9,7 @@ function finding(category, severity, title, target, evidence, recommendation, ob
 }
 
 export function evaluateSystemAudit(snapshot = {}) {
+  if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) snapshot = {};
   const observedAt = typeof snapshot.observedAt === 'string' && Number.isFinite(Date.parse(snapshot.observedAt))
     ? new Date(snapshot.observedAt).toISOString() : new Date().toISOString();
   const results=[];
