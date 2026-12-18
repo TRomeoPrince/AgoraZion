@@ -222,7 +222,7 @@ test('System audit rules distinguish high-risk settings from review-only invento
       {kind:'run-key',name:'Tampered app',command:'C:\\\\Program Files\\\\Example\\\\bad.exe',signatureStatus:'HashMismatch'}
     ]
   });
-  assert.equal(findings.filter(e=>e.severity==='high').length,3);
+  assert.equal(findings.filter(e=>e.severity==='high').length,4);
   assert.equal(findings.some(e=>e.severity==='medium'&&e.finding.includes('user-writable')),true);
   assert.equal(findings.some(e=>e.finding.includes('Trusted app')),false);
 });
