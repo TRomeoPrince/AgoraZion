@@ -148,6 +148,8 @@ test('Endpoint ingestion requires local sensor token and exposes read-only event
     assert.equal(listed.events.length,2);assert.equal(listed.events[0].type,'network_connection');
     const status=await jsonFetch(base,'/api/endpoint/status').then(r=>r.json());
     assert.equal(status.connected,true);assert.equal(status.eventCount,2);
+    const network=await jsonFetch(base,'/api/endpoint/network').then(r=>r.json());
+    assert.equal(network.connections.length,1);assert.equal(network.connections[0].processName,'example.exe');
   },{sensorToken:token});
 });
 
