@@ -42,6 +42,21 @@ $env:SENTINEL_SENSOR_TOKEN = 'same-secret-as-server-env'
 
 This performs a one-time read-only review of Microsoft Defender status and exclusions, Windows Firewall profiles, startup Run keys/folders, automatic services and scheduled-task actions. It checks executable signatures and SHA-256 locally where accessible; only the audit findings and evidence are sent to SENTINEL over loopback. It does not change startup entries, services, scheduled tasks, Defender or firewall settings. A disabled Defender component is not flagged as disabled when Defender reports passive/EDR block mode. Findings are evidence to investigate, not automatic malware verdicts.
 
+## Optional local YARA-X scan
+
+Install the official YARA-X Windows release and verify the release artifact before use. Bring your own YARA/YARA-X-compatible rule pack; SENTINEL does not download or redistribute third-party rules because their licenses and provenance vary.
+
+Run a targeted scan from PowerShell:
+
+```powershell
+$env:SENTINEL_SENSOR_TOKEN = 'same-secret-as-server-env'
+.\\agent\\windows\\Invoke-SentinelYaraScan.ps1 -TargetPath 'C:\\Users\\YourUser\\Downloads' -RulesPath 'C:\\SecurityRules'
+```
+
+The script uses YARA-X NDJSON output and conservative defaults: recursion depth 4, skip files larger than 64 MiB, two threads, CPU limit 40%, and a 300-second timeout. It posts matches to SENTINEL's authenticated loopback audit endpoint. Rule severity metadata is honored when present; otherwise matches are marked medium. No file is deleted, blocked or quarantined. Review each match and the rule's provenance before taking action.
+
+A scan with no matches means only that the supplied rules did not match the scanned files; it is not proof that the target is clean. Microsoft Defender remains the baseline antivirus.
+
 ## Fallback collector: polling proof of concept
 
 If Fibratus is not installed, the foreground script can collect basic snapshots:
