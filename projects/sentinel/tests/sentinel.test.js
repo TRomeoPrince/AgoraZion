@@ -9,6 +9,7 @@ import { buildHandover } from '../src/handover.js';
 import { createApp } from '../src/server.js';
 import { EndpointStore, normalizeEndpointEvent } from '../src/endpoint.js';
 import { normalizeFibratusEvent } from '../src/fibratus.js';
+import { evaluateSystemAudit } from '../src/detection.js';
 
 const sampleRepo = {
   id: 1, name: 'SENTINEL.', full_name: 'TRomeoPrince/SENTINEL.',
@@ -207,4 +208,39 @@ test('Fibratus maps network send and receive byte counters',()=>{
   const received=normalizeFibratusEvent({name:'Recv',pid:1,params:{dip:'203.0.113.1',dport:443,sip:'192.0.2.1',sport:50000,l4_proto:'tcp',size:3400}});
   assert.equal(sent.bytesSent,1200);assert.equal(sent.direction,'outbound');
   assert.equal(received.bytesReceived,3400);assert.equal(received.direction,'inbound');
+});
+
+
+test('System audit rules distinguish high-risk settings from review-only inventory',()=>{
+  const findings=evaluateSystemAudit({
+    observedAt:'2026-12-18T10:00:00Z',
+    defender:{available:true,antivirusEnabled:false,realTimeProtectionEnabled:false,runningMode:'Normal'},
+    firewallProfiles:[{name:'Public',enabled:false}],
+    startupEntries:[
+      {kind:'run-key',name:'Suspicious updater',command:'C:\\\\Users\\\\Alice\\\\AppData\\\\Local\\\\Temp\\\\update.exe',signatureStatus:'NotSigned'},
+      {kind:'run-key',name:'Trusted app',command:'C:\\\\Program Files\\\\Example\\\\app.exe',signatureStatus:'Valid'},
+      {kind:'run-key',name:'Tampered app',command:'C:\\\\Program Files\\\\Example\\\\bad.exe',signatureStatus:'HashMismatch'}
+    ]
+  });
+  assert.equal(findings.filter(e=>e.severity==='high').length,4);
+  assert.equal(findings.some(e=>e.severity==='medium'&&e.finding.includes('user-writable')),true);
+  assert.equal(findings.some(e=>e.finding.includes('Trusted app')),false);
+});
+
+test('Defender passive mode is not misreported as disabled antivirus',()=>{
+  const findings=evaluateSystemAudit({defender:{available:true,antivirusEnabled:false,realTimeProtectionEnabled:false,runningMode:'Passive'}});
+  assert.equal(findings.some(e=>e.severity==='high'),false);
+  assert.equal(findings[0].severity,'info');
+});
+
+test('System audit intake is local-token protected and stores explainable findings',async()=>{
+  const token='sentinel-audit-token-'.padEnd(48,'x');
+  await withServer(async(base)=>{
+    const denied=await fetch(base+'/api/endpoint/audit',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({defender:{available:true,realTimeProtectionEnabled:false}})});
+    assert.equal(denied.status,401);
+    const response=await fetch(base+'/api/endpoint/audit',{method:'POST',headers:{'Content-Type':'application/json','x-sentinel-sensor-token':token},body:JSON.stringify({snapshot:{defender:{available:true,antivirusEnabled:true,realTimeProtectionEnabled:false,runningMode:'Normal'},firewallProfiles:[]}})});
+    assert.equal(response.status,202);assert.ok((await response.json()).accepted>=1);
+    const data=await jsonFetch(base,'/api/endpoint/events?limit=20').then(r=>r.json());
+    assert.equal(data.events[0].type,'system_audit');assert.equal(data.events[0].severity,'high');assert.match(data.events[0].finding,/Real-time protection/);
+  },{sensorToken:token});
 });

@@ -43,16 +43,19 @@ function renderEndpoint(){
   const status=state.endpoint?.status||{}, events=state.endpoint?.events||[];
   const networks=events.filter(e=>e.type==='network_connection').length;
   const processes=events.filter(e=>e.type==='process_start').length;
-  const dns=events.filter(e=>e.type==='dns_query').length;
-  const cards=[['Recent activity',status.connected?'Receiving events':'No recent events',status.lastSeenAt?'Last event '+relative(status.lastSeenAt):'Waiting for endpoint telemetry','shield'],['Network activity',networks,'Observed connection and data events','activity'],['Process starts',processes,'Observed process launches','overview'],['DNS observations',dns,'New cache entries seen','search']];
+  const audits=events.filter(e=>e.type==='system_audit');
+  const highAudits=audits.filter(e=>['critical','high'].includes(e.severity)).length;
+  const cards=[['Recent activity',status.connected?'Receiving events':'No recent events',status.lastSeenAt?'Last event '+relative(status.lastSeenAt):'Waiting for endpoint telemetry','shield'],['Network activity',networks,'Observed connection and data events','activity'],['Process starts',processes,'Observed process launches','overview'],['Audit findings',audits.length,highAudits+' high/critical findings in recent events','search']];
   $('#endpoint-stats').innerHTML=cards.map(([name,value,caption,symbol])=>'<div class="stat-card"><div class="stat-head"><span class="stat-name">'+escapeHTML(name)+'</span><span class="stat-icon">'+icon(symbol)+'</span></div><div class="stat-value endpoint-stat-value">'+escapeHTML(value)+'</div><div class="stat-caption">'+escapeHTML(caption)+'</div></div>').join('');
   $('#endpoint-updated').textContent=status.lastSeenAt?'LAST EVENT · '+shortDate(status.lastSeenAt):'NO SENSOR DATA';
   $('#endpoint-events').innerHTML=events.length?events.slice(0,100).map(e=>{
     const destination=e.domain?e.domain+' · '+e.remoteAddress:e.domainCandidates?'Possible domains: '+e.domainCandidates+' · '+e.remoteAddress:e.remoteAddress+':'+e.remotePort;
     const transfer=[e.bytesSent?'sent '+e.bytesSent+' B':'',e.bytesReceived?'received '+e.bytesReceived+' B':''].filter(Boolean).join(' · ');
-    const detail=e.type==='network_connection'?[e.protocol,destination,transfer].filter(Boolean).join(' · '):e.type==='dns_query'?e.query+(e.answers?' → '+e.answers:''):(e.type==='process_start'||e.type==='process_stop')?(e.processPath||e.processName||'Process'):e.target||e.operation||'Sensor heartbeat';
-    const label=e.type==='network_connection'?'NETWORK '+(e.operation||'CONNECT').toUpperCase():e.type.replaceAll('_',' ').toUpperCase();
-    return '<div class="endpoint-event"><span class="endpoint-event-mark">'+icon(e.type==='network_connection'?'activity':e.type==='dns_query'?'search':e.type.startsWith('process')?'overview':'shield')+'</span><div class="endpoint-event-copy"><strong>'+escapeHTML(label)+'</strong><p>'+escapeHTML(detail)+(e.processName?' · '+escapeHTML(e.processName):'')+'</p><small>'+escapeHTML(e.source||'sensor')+(e.pid?' · PID '+e.pid:'')+(e.domainConfidence?' · '+e.domainConfidence:'')+'</small></div><time>'+escapeHTML(relative(e.observedAt))+'</time></div>';
+    const detail=e.type==='network_connection'?[e.protocol,destination,transfer].filter(Boolean).join(' · '):e.type==='dns_query'?e.query+(e.answers?' → '+e.answers:''):e.type==='system_audit'?[e.finding,e.target].filter(Boolean).join(' · '):(e.type==='process_start'||e.type==='process_stop')?(e.processPath||e.processName||'Process'):e.target||e.operation||'Sensor heartbeat';
+    const label=e.type==='network_connection'?'NETWORK '+(e.operation||'CONNECT').toUpperCase():e.type==='system_audit'?'AUDIT · '+(e.severity||'INFO').toUpperCase():e.type.replaceAll('_',' ').toUpperCase();
+    const severityClass=e.type==='system_audit'&&e.severity?' endpoint-event-'+e.severity:'';
+    const auditDetails=e.type==='system_audit'?'<p class="endpoint-audit-evidence">'+escapeHTML(e.evidence||'')+'</p><p class="endpoint-audit-recommendation">'+escapeHTML(e.recommendation||'')+'</p>':'';
+    return '<div class="endpoint-event'+severityClass+'"><span class="endpoint-event-mark">'+icon(e.type==='network_connection'?'activity':e.type==='dns_query'?'search':e.type.startsWith('process')?'overview':'shield')+'</span><div class="endpoint-event-copy"><strong>'+escapeHTML(label)+'</strong><p>'+escapeHTML(detail)+(e.processName?' · '+escapeHTML(e.processName):'')+'</p>'+auditDetails+'<small>'+escapeHTML(e.source||'sensor')+(e.pid?' · PID '+e.pid:'')+(e.domainConfidence?' · '+e.domainConfidence:'')+(e.category?' · '+escapeHTML(e.category):'')+'</small></div><time>'+escapeHTML(relative(e.observedAt))+'</time></div>';
   }).join(''):'<div class="endpoint-empty"><h3>No endpoint events yet</h3><p>Start the local Windows sensor script to populate this view.</p></div>';
 }
 async function refreshEndpoint(){
