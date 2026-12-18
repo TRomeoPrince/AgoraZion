@@ -9,7 +9,7 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node --test tests/*.test.js",
-    "check": "node --check src/server.js && node --check src/endpoint.js && node --check src/fibratus.js && node --check src/github.js && node --check src/store.js && node --check src/handover.js && node --check public/app.js"
+    "check": "node --check src/server.js && node --check src/endpoint.js && node --check src/fibratus.js && node --check src/detection.js && node --check src/github.js && node --check src/store.js && node --check src/handover.js && node --check public/app.js"
   },
   "license": "MIT"
 }
