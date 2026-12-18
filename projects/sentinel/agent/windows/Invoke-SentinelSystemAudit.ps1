@@ -92,6 +92,7 @@ try {
   $defender = @{
     available=$true
     antivirusEnabled=[bool]$d.AntivirusEnabled
+    runningMode=[string]$d.AMRunningMode
     realTimeProtectionEnabled=[bool]$d.RealTimeProtectionEnabled
     behaviorMonitorEnabled=[bool]$d.BehaviorMonitorEnabled
     ioavProtectionEnabled=[bool]$d.IoavProtectionEnabled
