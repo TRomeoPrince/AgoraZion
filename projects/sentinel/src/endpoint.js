@@ -1,6 +1,7 @@
 import { appendFile, mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { randomUUID } from 'node:crypto';
+import { isIP } from 'node:net';
 
 const TYPES = new Set(['process_start','process_stop','network_connection','dns_query','file_event','registry_event','sensor_heartbeat']);
 const text = (value, max=512) => typeof value === 'string' ? value.replace(/[\u0000-\u001f\u007f]/g,' ').trim().slice(0,max) : '';
@@ -19,7 +20,7 @@ export function normalizeEndpointEvent(input) {
     direction: ['inbound','outbound','unknown'].includes(input.direction) ? input.direction : 'unknown',
     localAddress: text(input.localAddress, 64), localPort: integer(input.localPort),
     remoteAddress: text(input.remoteAddress, 64), remotePort: integer(input.remotePort),
-    domain: text(input.domain, 253).toLowerCase(), query: text(input.query, 253).toLowerCase(),
+    domain: text(input.domain, 253).toLowerCase(), domainCandidates: text(input.domainCandidates, 1024), domainConfidence: text(input.domainConfidence, 40), query: text(input.query, 253).toLowerCase(),
     operation: text(input.operation, 80), target: text(input.target, 1024),
     answers: text(Array.isArray(input.answers) ? input.answers.join(', ') : input.answers, 1024),
     resultCode: text(input.resultCode, 40), providerEvent: text(input.providerEvent, 100), category: text(input.category, 80),
@@ -34,7 +35,25 @@ export class EndpointStore {
   constructor(file, limit=5000) { this.file=file; this.limit=limit; this.queue=Promise.resolve(); }
   async list(limit=200) {
     let raw=''; try { raw=await readFile(this.file,'utf8'); } catch (e) { if(e.code!=='ENOENT') throw e; }
-    return raw.split('\n').filter(Boolean).slice(-Math.min(Math.max(Number(limit)||200,1),1000)).reverse().flatMap(line=>{try{return [JSON.parse(line)];}catch{return [];}});
+    const rows=raw.split('\\n').filter(Boolean).flatMap(line=>{try{return [JSON.parse(line)];}catch{return [];}});
+    const dnsByIp=new Map();
+    for (const event of rows) {
+      const at=Date.parse(event.observedAt);
+      if (!Number.isFinite(at)) continue;
+      if (event.type==='dns_query' && event.answers) {
+        for (const answer of String(event.answers).split(',').map(value=>value.trim()).filter(value=>isIP(value))) {
+          const entries=(dnsByIp.get(answer)||[]).filter(item=>at-item.at<=15*60*1000);
+          entries.push({domain:event.query,at});
+          dnsByIp.set(answer,entries);
+        }
+      } else if (event.type==='network_connection' && !event.domain && isIP(event.remoteAddress)) {
+        const matches=(dnsByIp.get(event.remoteAddress)||[]).filter(item=>at>=item.at&&at-item.at<=15*60*1000);
+        const domains=[...new Set(matches.map(item=>item.domain))];
+        if (domains.length===1) { event.domain=domains[0]; event.domainConfidence='dns-answer-match'; }
+        else if (domains.length>1) { event.domainCandidates=domains.slice(0,8).join(', '); event.domainConfidence='ambiguous-shared-ip'; }
+      }
+    }
+    return rows.slice(-Math.min(Math.max(Number(limit)||200,1),1000)).reverse();
   }
   async append(input) {
     const [event] = await this.appendBatch([input]);
