@@ -25,7 +25,7 @@ export function normalizeEndpointEvent(input) {
     answers: text(Array.isArray(input.answers) ? input.answers.join(', ') : input.answers, 1024),
     resultCode: text(input.resultCode, 40), providerEvent: text(input.providerEvent, 100), category: text(input.category, 80),
     severity: ['critical','high','medium','low','info','unknown'].includes(input.severity) ? input.severity : '',
-    finding: text(input.finding, 260), evidence: text(input.evidence, 1800), recommendation: text(input.recommendation, 1000),
+    finding: text(input.finding, 260), sha256: text(input.sha256, 64).toLowerCase(), evidence: text(input.evidence, 1800), recommendation: text(input.recommendation, 1000),
     bytesSent: integer(input.bytesSent), bytesReceived: integer(input.bytesReceived),
   };
   if (event.type === 'network_connection' && (!event.remoteAddress || !event.protocol)) return null;

@@ -32,7 +32,12 @@ foreach ($line in $output) {
   if ([string]::IsNullOrWhiteSpace([string]$line)) { continue }
   try {
     $item = ([string]$line | ConvertFrom-Json -ErrorAction Stop)
-    if ($item.rules) { $scanMatches.Add($item) }
+    if ($item.rules) {
+      if ($item.path -and (Test-Path -LiteralPath $item.path -PathType Leaf)) {
+        try { $item | Add-Member -NotePropertyName sha256 -NotePropertyValue ((Get-FileHash -LiteralPath $item.path -Algorithm SHA256).Hash) -Force } catch {}
+      }
+      $scanMatches.Add($item)
+    }
   } catch {}
   if ($scanMatches.Count -ge 50) { break }
 }

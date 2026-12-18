@@ -10,6 +10,7 @@ import { buildHandover } from './handover.js';
 import { EndpointStore } from './endpoint.js';
 import { normalizeFibratusEvent } from './fibratus.js';
 import { evaluateSystemAudit } from './detection.js';
+import { IntelStore } from './intel.js';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const publicDir = join(root, 'public');
@@ -27,6 +28,7 @@ function makeConfig(overrides = {}) {
     accessKey: overrides.accessKey ?? process.env.SENTINEL_ACCESS_KEY ?? '',
     dataFile: overrides.dataFile || process.env.SENTINEL_DATA_FILE || join(homedir(), '.sentinel', 'data.json'),
     endpointFile: overrides.endpointFile || process.env.SENTINEL_ENDPOINT_FILE || join(homedir(), '.sentinel', 'endpoint-events.jsonl'),
+    intelFile: overrides.intelFile || process.env.SENTINEL_INTEL_FILE || join(homedir(), '.sentinel', 'intel.json'),
     sensorToken: overrides.sensorToken ?? process.env.SENTINEL_SENSOR_TOKEN ?? '',
   };
 }
@@ -69,6 +71,8 @@ export async function createApp(overrides = {}) {
   await store.load();
   const client = overrides.github || new GitHubClient(config.token);
   const endpointStore = new EndpointStore(config.endpointFile);
+  const intelStore = new IntelStore(config.intelFile);
+  const enrichEndpointEvents = events => intelStore.enrichEvents(events);
   const sessions = new Set();
   const loginAttempts = new Map();
   let syncPromise = null;
@@ -134,6 +138,16 @@ export async function createApp(overrides = {}) {
         const events = await endpointStore.appendBatch(evaluateSystemAudit(body.snapshot || body));
         return json(res, 202, { accepted: events.length, lastEventId: events.at(-1).id });
       }
+      if (path === '/api/intel/import' && method === 'POST') {
+        const remote = String(req.socket.remoteAddress || '');
+        const localOnly = remote === '127.0.0.1' || remote === '::1' || remote === '::ffff:127.0.0.1';
+        const supplied = Buffer.from(String(req.headers['x-sentinel-sensor-token'] || ''));
+        const expected = Buffer.from(config.sensorToken);
+        if (!localOnly || expected.length < 32 || supplied.length !== expected.length || !timingSafeEqual(supplied, expected)) return errorResponse(res, 401, 'Local sensor authentication failed.');
+        const body = await readJson(req, 2 * 1024 * 1024);
+        const result = await intelStore.importBatch(body.indicators);
+        return json(res, 202, result);
+      }
       const authed = !config.accessKey || sessions.has(cookie(req, 'sentinel_session'));
       if (path === '/api/auth/state' && method === 'GET') return json(res, 200, { required: !!config.accessKey, authenticated: authed });
       if (path === '/api/auth/login' && method === 'POST') {
@@ -167,11 +181,12 @@ export async function createApp(overrides = {}) {
           starred: store.state.starred,
           ...store.state.cache,
           integration: { mode: config.token ? 'authenticated' : 'public', username: store.state.settings.username },
-          endpoint: { status: await endpointStore.status(), events: await endpointStore.list(100) },
+          endpoint: { status: await endpointStore.status(), events: await enrichEndpointEvents(await endpointStore.list(100)), intel: await intelStore.status() },
         });
       }
       if (path === '/api/endpoint/status' && method === 'GET') return json(res, 200, await endpointStore.status());
-      if (path === '/api/endpoint/events' && method === 'GET') return json(res, 200, { events: await endpointStore.list(Number(new URL(req.url || '/', 'http://localhost').searchParams.get('limit') || 200)) });
+      if (path === '/api/endpoint/events' && method === 'GET') return json(res, 200, { events: await enrichEndpointEvents(await endpointStore.list(Number(new URL(req.url || '/', 'http://localhost').searchParams.get('limit') || 200))) });
+      if (path === '/api/intel/status' && method === 'GET') return json(res, 200, await intelStore.status());
       if (path === '/api/sync' && method === 'POST') return json(res, 200, await sync());
       if (path === '/api/settings' && method === 'PATCH') {
         const body = await readJson(req);
