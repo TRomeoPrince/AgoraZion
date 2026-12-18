@@ -155,8 +155,12 @@ test('Fibratus ETW events normalize process, network and DNS telemetry',()=>{
   assert.equal(process.type,'process_start');assert.equal(process.pid,88);assert.equal(process.processName,'chrome.exe');
   const network=normalizeFibratusEvent({name:'Connect',pid:88,process:{name:'chrome.exe'},params:{dip:'203.0.113.8',dport:443,sip:'192.0.2.10',sport:52000,l4_proto:'tcp'}});
   assert.equal(network.type,'network_connection');assert.equal(network.remoteAddress,'203.0.113.8');assert.equal(network.direction,'outbound');assert.equal(network.protocol,'TCP');
-  const dns=normalizeFibratusEvent({name:'QueryDns',pid:88,params:{name:'Example.COM'}});
-  assert.equal(dns.type,'dns_query');assert.equal(dns.query,'Example.COM');
+  const dns=normalizeFibratusEvent({name:'ReplyDns',pid:88,params:{name:'Example.COM',answers:['203.0.113.5'],rcode:'NOERROR'}});
+  assert.equal(dns.type,'dns_query');assert.equal(dns.query,'Example.COM');assert.deepEqual(dns.answers,['203.0.113.5']);assert.equal(dns.resultCode,'NOERROR');
+  const file=normalizeFibratusEvent({name:'WriteFile',pid:88,params:{file_path:'C:\\\\Users\\\\Public\\\\sample.tmp',io_size:64}});
+  assert.equal(file.type,'file_event');assert.equal(file.target,'C:\\\\Users\\\\Public\\\\sample.tmp');
+  const registry=normalizeFibratusEvent({name:'RegSetValue',pid:88,params:{reg_path:'HKCU\\\\Software\\\\Run'}});
+  assert.equal(registry.type,'registry_event');
   assert.equal(normalizeFibratusEvent({name:'UnknownEvent',pid:88}),null);
 });
 
