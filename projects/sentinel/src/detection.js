@@ -16,8 +16,9 @@ export function evaluateSystemAudit(snapshot = {}) {
   if (defender.available === false) {
     results.push(finding('defender','unknown','Microsoft Defender status could not be read','Microsoft Defender',defender.error||'Defender status cmdlet unavailable','Check Windows Security and confirm Microsoft Defender is installed and accessible.',observedAt));
   } else {
-    if (defender.antivirusEnabled === false) results.push(finding('defender','high','Antivirus protection is disabled','Microsoft Defender','AntivirusEnabled=false','Open Windows Security and restore active antivirus protection.',observedAt));
-    if (defender.realTimeProtectionEnabled === false) results.push(finding('defender','high','Real-time protection is disabled','Microsoft Defender','RealTimeProtectionEnabled=false','Re-enable real-time protection in Windows Security and investigate why it was disabled.',observedAt));
+    const passiveMode = /passive|edr block mode/i.test(str(defender.runningMode));
+    if (defender.antivirusEnabled === false && !passiveMode) results.push(finding('defender','high','Antivirus protection is disabled','Microsoft Defender','AntivirusEnabled=false','Open Windows Security and restore active antivirus protection.',observedAt));
+    if (defender.realTimeProtectionEnabled === false && !passiveMode) results.push(finding('defender','high','Real-time protection is disabled','Microsoft Defender','RealTimeProtectionEnabled=false','Re-enable real-time protection in Windows Security and investigate why it was disabled.',observedAt));
     if (defender.behaviorMonitorEnabled === false) results.push(finding('defender','medium','Behavior monitoring is disabled','Microsoft Defender','BehaviorMonitorEnabled=false','Review Defender protection settings and enable behavior monitoring if supported.',observedAt));
   }
   for (const profile of array(snapshot.firewallProfiles)) {
