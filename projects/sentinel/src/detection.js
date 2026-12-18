@@ -86,6 +86,7 @@ export function evaluateSystemAudit(snapshot = {}) {
     else if(log==='Microsoft-Windows-PowerShell/Operational'&&[4103,4104].includes(id)){severity='info';title='PowerShell logging event observed (script content omitted)';recommendation='Review the corresponding event locally in Event Viewer if the activity is unexpected.';}
     results.push(finding('windows-event',severity,title,service||task||process||ip||provider,context||('provider='+provider),recommendation,typeof item.observedAt==='string'&&Number.isFinite(Date.parse(item.observedAt))?item.observedAt:observedAt));
   }
-\n  if (!results.length) results.push(finding('audit','info','Audit completed; no configured high-risk checks matched','Windows endpoint','Defender, firewall and available persistence inventory were evaluated. This is not proof that the device is clean.','Review the inventory and run a full Microsoft Defender scan if compromise is suspected.',observedAt));
+
+  if (!results.length) results.push(finding('audit','info','Audit completed; no configured high-risk checks matched','Windows endpoint','Defender, firewall and available persistence inventory were evaluated. This is not proof that the device is clean.','Review the inventory and run a full Microsoft Defender scan if compromise is suspected.',observedAt));
   return results.slice(0,100);
 }
