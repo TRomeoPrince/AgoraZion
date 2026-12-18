@@ -48,15 +48,15 @@ export class EndpointStore {
       await mkdir(dirname(this.file),{recursive:true});
       let existing='';
       try { existing=await readFile(this.file,'utf8'); } catch(e) { if(e.code!=='ENOENT') throw e; }
-      const lines=existing.split('\\n').filter(Boolean);
+      const lines=existing.split('\n').filter(Boolean);
       const additions=events.map(event=>JSON.stringify(event));
       if(lines.length+additions.length>this.limit) {
         const kept=lines.concat(additions).slice(-this.limit);
         const temp=this.file+'.tmp';
-        await writeFile(temp,kept.join('\\n')+'\\n',{encoding:'utf8',mode:0o600});
+        await writeFile(temp,kept.join('\n')+'\n',{encoding:'utf8',mode:0o600});
         await rename(temp,this.file);
       } else {
-        await appendFile(this.file,additions.join('\\n')+'\\n',{encoding:'utf8',mode:0o600});
+        await appendFile(this.file,additions.join('\n')+'\n',{encoding:'utf8',mode:0o600});
       }
       return events;
     };
