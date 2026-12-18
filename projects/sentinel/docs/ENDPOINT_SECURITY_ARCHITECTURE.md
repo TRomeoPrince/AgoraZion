@@ -132,7 +132,8 @@ Use SQLite for structured local history when the sensor feature is introduced. K
 - A starter upstream configuration is provided at `agent/windows/fibratus.yml`; it enables network, DNS, registry and file-I/O event sources, routes JSON only to `127.0.0.1`, and disables Fibratus debug privilege. The installation/service remains an explicit Windows setup step.
 - The Node server accepts batches only from loopback with a separately configured 32+ character sensor token. Events are stored in a bounded JSONL file separate from project memory and exposed through read-only dashboard routes.
 - This polling collector is a bootstrap, not the final deep sensor. It can miss short-lived activity and does not provide complete DNS query telemetry, byte counters, file/registry events, or ETW-grade coverage.
-- Next: validate the Fibratus event schema against live Windows captures, add process-instance correlation and event-loss/health reporting, then harden the background service lifecycle.
+- Process-instance correlation now maps network events to the matching observed process start/stop record, including parent process name/path. PID reuse is handled by ending the previous instance on stop or a later start; events outside a known live process instance remain unattributed rather than guessed.
+- Next: validate the Fibratus event schema against live Windows captures, add event-loss/health reporting, then harden the background service lifecycle.
 - Build or package a Windows 10/11 sensor behind the adapter interface.
 - Collect process and network connection events, DNS where observable, and sensor-health metrics.
 - Run as a foreground diagnostic first; only then install as a background service.

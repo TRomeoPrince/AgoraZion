@@ -16,6 +16,8 @@ export function normalizeEndpointEvent(input) {
     source: text(input.source || 'local-sensor', 80),
     pid: integer(input.pid), processName: text(input.processName, 260),
     processPath: text(input.processPath, 1024), parentPid: integer(input.parentPid),
+    parentProcessName: text(input.parentProcessName, 260), parentProcessPath: text(input.parentProcessPath, 1024),
+    processStartedAt: typeof input.processStartedAt === 'string' && Number.isFinite(Date.parse(input.processStartedAt)) ? new Date(input.processStartedAt).toISOString() : '',
     protocol: text(input.protocol, 12).toUpperCase(),
     direction: ['inbound','outbound','unknown'].includes(input.direction) ? input.direction : 'unknown',
     localAddress: text(input.localAddress, 64), localPort: integer(input.localPort),
@@ -39,10 +41,10 @@ export function summarizeNetworkEvents(events=[]) {
   const groups=new Map();
   for(const event of events) {
     if(event.type!=='network_connection'||!event.remoteAddress)continue;
-    const key=[event.pid??'unknown',event.remoteAddress,event.remotePort??'',event.protocol||''].join('|');
+    const key=[event.pid??'unknown',event.processStartedAt||'',event.remoteAddress,event.remotePort??'',event.protocol||''].join('|');
     let group=groups.get(key);
     if(!group){
-      group={id:key,pid:event.pid,processName:event.processName,processPath:event.processPath,domain:event.domain||'',domainCandidates:event.domainCandidates||'',
+      group={id:key,pid:event.pid,processStartedAt:event.processStartedAt||'',processName:event.processName,processPath:event.processPath,parentProcessName:event.parentProcessName||'',parentProcessPath:event.parentProcessPath||'',domain:event.domain||'',domainCandidates:event.domainCandidates||'',
         remoteAddress:event.remoteAddress,remotePort:event.remotePort,protocol:event.protocol,direction:event.direction||'unknown',
         connectionCount:0,dataEventCount:0,eventCount:0,bytesSent:0,bytesReceived:0,firstSeenAt:event.observedAt,lastSeenAt:event.observedAt,
         source:event.source||'sensor',threatIntel:[]};
@@ -54,6 +56,10 @@ export function summarizeNetworkEvents(events=[]) {
     group.bytesSent+=Number.isSafeInteger(event.bytesSent)?event.bytesSent:0;
     group.bytesReceived+=Number.isSafeInteger(event.bytesReceived)?event.bytesReceived:0;
     if(event.domain){group.domain=event.domain;group.domainCandidates='';}
+    if(event.processName)group.processName=event.processName;
+    if(event.processPath)group.processPath=event.processPath;
+    if(event.parentProcessName)group.parentProcessName=event.parentProcessName;
+    if(event.parentProcessPath)group.parentProcessPath=event.parentProcessPath;
     if(event.direction&&event.direction!=='unknown')group.direction=event.direction;
     if(event.domainCandidates&&!group.domain)group.domainCandidates=event.domainCandidates;
     if(Date.parse(event.observedAt)<Date.parse(group.firstSeenAt))group.firstSeenAt=event.observedAt;
@@ -73,6 +79,36 @@ export class EndpointStore {
     let raw=''; try { raw=await readFile(this.file,'utf8'); } catch (e) { if(e.code!=='ENOENT') throw e; }
     const rows=raw.split('\n').filter(Boolean).flatMap(line=>{try{return [JSON.parse(line)];}catch{return [];}});
     rows.sort((a,b)=>Date.parse(a.observedAt)-Date.parse(b.observedAt));
+    const activeProcesses=new Map();
+    for (const event of rows) {
+      const at=Date.parse(event.observedAt);
+      if(!Number.isFinite(at))continue;
+      const current=event.pid==null?null:activeProcesses.get(event.pid);
+      if(event.type!=='process_start'&&current && at>=current.startedAt){
+        event.processName=event.processName||current.processName;
+        event.processPath=event.processPath||current.processPath;
+        event.parentPid=event.parentPid??current.parentPid;
+        event.parentProcessName=event.parentProcessName||current.parentProcessName;
+        event.parentProcessPath=event.parentProcessPath||current.parentProcessPath;
+        event.processStartedAt=event.processStartedAt||current.startedAtIso;
+      }
+      if(event.parentPid!=null){
+        const parent=activeProcesses.get(event.parentPid);
+        if(parent){
+          event.parentProcessName=event.parentProcessName||parent.processName;
+          event.parentProcessPath=event.parentProcessPath||parent.processPath;
+        }
+      }
+      if(event.type==='process_start'&&event.pid!=null){
+        event.processStartedAt=event.observedAt;
+        activeProcesses.set(event.pid,{
+          processName:event.processName,processPath:event.processPath,parentPid:event.parentPid,
+          parentProcessName:event.parentProcessName,parentProcessPath:event.parentProcessPath,startedAt:at,startedAtIso:event.observedAt
+        });
+      } else if(event.type==='process_stop'&&event.pid!=null&&current){
+        activeProcesses.delete(event.pid);
+      }
+    }
     const dnsByIp=new Map();
     for (const event of rows) {
       const at=Date.parse(event.observedAt);

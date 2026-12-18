@@ -348,3 +348,43 @@ test('Windows Event Log collector intake is protected and returns audit findings
  },{sensorToken:token});
 });
 
+
+test('Endpoint store attributes network events to observed process instances and parent ancestry',async()=>{
+ const dir=await mkdtemp(join(tmpdir(),'sentinel-process-tree-'));
+ try{
+  const store=new EndpointStore(join(dir,'events.jsonl'),30);
+  await store.appendBatch([
+   {type:'process_start',pid:10,processName:'explorer.exe',processPath:'C:\\\\Windows\\\\explorer.exe',observedAt:'2026-12-18T10:00:00Z'},
+   {type:'process_start',pid:11,processName:'services.exe',processPath:'C:\\\\Windows\\\\services.exe',observedAt:'2026-12-18T10:00:10Z'},
+   {type:'process_start',pid:20,processName:'browser.exe',processPath:'C:\\\\Browser\\\\browser.exe',parentPid:10,observedAt:'2026-12-18T10:01:00Z'},
+   {type:'network_connection',pid:20,protocol:'TCP',remoteAddress:'203.0.113.40',remotePort:443,observedAt:'2026-12-18T10:02:00Z'},
+   {type:'process_start',pid:20,processName:'replacement.exe',processPath:'C:\\\\Temp\\\\replacement.exe',parentPid:11,observedAt:'2026-12-18T10:02:30Z'},
+   {type:'network_connection',pid:20,protocol:'TCP',remoteAddress:'203.0.113.43',remotePort:443,observedAt:'2026-12-18T10:02:45Z'},
+   {type:'process_stop',pid:20,observedAt:'2026-12-18T10:03:00Z'},
+   {type:'network_connection',pid:20,protocol:'TCP',remoteAddress:'203.0.113.41',remotePort:443,observedAt:'2026-12-18T10:04:00Z'},
+   {type:'process_start',pid:20,processName:'replacement-again.exe',processPath:'C:\\\\Temp\\\\replacement-again.exe',parentPid:10,observedAt:'2026-12-18T10:05:00Z'},
+   {type:'network_connection',pid:20,protocol:'TCP',remoteAddress:'203.0.113.42',remotePort:443,observedAt:'2026-12-18T10:06:00Z'}
+  ]);
+  const rows=await store.list(30);
+  const first=rows.find(e=>e.remoteAddress==='203.0.113.40');
+  const reused=rows.find(e=>e.remoteAddress==='203.0.113.43');
+  const stopped=rows.find(e=>e.remoteAddress==='203.0.113.41');
+  const restarted=rows.find(e=>e.remoteAddress==='203.0.113.42');
+  assert.equal(first.processName,'browser.exe');assert.equal(first.parentProcessName,'explorer.exe');
+  assert.equal(reused.processName,'replacement.exe');assert.equal(reused.parentProcessName,'services.exe');
+  assert.equal(stopped.processName,'');assert.equal(stopped.parentProcessName,'');
+  assert.equal(restarted.processName,'replacement-again.exe');assert.equal(restarted.parentProcessName,'explorer.exe');
+  assert.notEqual(first.processStartedAt,reused.processStartedAt);
+ }finally{await rm(dir,{recursive:true,force:true});}
+});
+
+
+test('Network summaries keep reused PIDs in separate process instances',()=>{
+ const groups=summarizeNetworkEvents([
+  {type:'network_connection',pid:7,processName:'first.exe',processStartedAt:'2026-12-18T10:00:00Z',protocol:'TCP',remoteAddress:'203.0.113.50',remotePort:443,observedAt:'2026-12-18T10:01:00Z'},
+  {type:'network_connection',pid:7,processName:'second.exe',processStartedAt:'2026-12-18T10:02:00Z',protocol:'TCP',remoteAddress:'203.0.113.50',remotePort:443,observedAt:'2026-12-18T10:03:00Z'}
+ ]);
+ assert.equal(groups.length,2);
+ assert.deepEqual(new Set(groups.map(group=>group.processName)),new Set(['first.exe','second.exe']));
+});
+
