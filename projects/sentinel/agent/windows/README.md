@@ -42,6 +42,20 @@ $env:SENTINEL_SENSOR_TOKEN = 'same-secret-as-server-env'
 
 This performs a one-time read-only review of Microsoft Defender status and exclusions, Windows Firewall profiles, startup Run keys/folders, automatic services and scheduled-task actions. It checks executable signatures and SHA-256 locally where accessible; only the audit findings and evidence are sent to SENTINEL over loopback. It does not change startup entries, services, scheduled tasks, Defender or firewall settings. A disabled Defender component is not flagged as disabled when Defender reports passive/EDR block mode. Findings are evidence to investigate, not automatic malware verdicts.
 
+## Optional ThreatFox community feed update
+
+Create an abuse.ch Auth-Key through the official authentication portal. Then run the explicit feed update from PowerShell:
+
+```powershell
+$env:SENTINEL_SENSOR_TOKEN = 'same-secret-as-server-env'
+$env:THREATFOX_AUTH_KEY = 'your-abuse-ch-auth-key'
+.\\agent\\windows\\Update-SentinelThreatFox.ps1 -Days 3
+```
+
+The script downloads recent ThreatFox IOCs (up to seven days), normalizes supported domains, IPs, URLs and SHA-256 hashes, then imports them into SENTINEL's local `~/.sentinel/intel.json` database. It does not upload local DNS, network, process, file or audit telemetry to ThreatFox. The Endpoint security view marks later events that match an active local indicator and shows the indicator source/confidence.
+
+ThreatFox expires IOCs older than six months to reduce stale-IP false positives. The community API is free under fair-use principles, but company, network or other commercial/for-profit use may require an enhanced paid subscription. Check current terms before distributing SENTINEL with this feed enabled. SENTINEL does not automatically update the feed or send telemetry to the provider.
+
 ## Optional local YARA-X scan
 
 Install the official YARA-X Windows release and verify the release artifact before use. Bring your own YARA/YARA-X-compatible rule pack; SENTINEL does not download or redistribute third-party rules because their licenses and provenance vary.
