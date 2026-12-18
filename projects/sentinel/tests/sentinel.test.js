@@ -244,3 +244,19 @@ test('System audit intake is local-token protected and stores explainable findin
     assert.equal(data.events[0].type,'system_audit');assert.equal(data.events[0].severity,'high');assert.match(data.events[0].finding,/Real-time protection/);
   },{sensorToken:token});
 });
+
+
+test('YARA-X scan matches retain rule provenance and default to review severity',()=>{
+  const matches=evaluateSystemAudit({yaraFindings:[
+    {path:'C:\\\\Temp\\\\sample.exe',rules:[{identifier:'Suspicious.Loader',namespace:'community',metadata:{severity:'high',author:'Example'}}]},
+    {path:'C:\\\\Temp\\\\other.bin',rules:[{identifier:'Unknown.Rule',metadata:{}}]}
+  ]});
+  assert.equal(matches.length,2);
+  assert.equal(matches[0].severity,'high');assert.match(matches[0].evidence,/Suspicious.Loader/);assert.match(matches[0].evidence,/community/);
+  assert.equal(matches[1].severity,'medium');
+});
+
+test('YARA-X no-match scan is reported without claiming the target is clean',()=>{
+  const result=evaluateSystemAudit({yaraScanCompleted:true,yaraTarget:'C:\\\\Samples'});
+  assert.equal(result[0].severity,'info');assert.match(result[0].recommendation,/not proof/i);
+});
