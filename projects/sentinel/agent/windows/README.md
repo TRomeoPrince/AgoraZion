@@ -21,7 +21,7 @@ SENTINEL now has an adapter for Fibratus' structured JSON event stream. Fibratus
    ```
 7. Open **Endpoint security** in SENTINEL. The event timeline should begin showing ETW events.
 
-The supplied configuration sends JSON events to `http://127.0.0.1:4173/api/endpoint/fibratus`, disables the console output, and sets `debug-privilege: false`. It enables network, DNS, registry and file-I/O event sources. The adapter accepts single events and event batches, and rejects unknown event types.
+The adapter accepts event batches and writes them as newline-delimited JSON in bounded batches to reduce disk I/O under high event rates. The supplied configuration sends JSON events to `http://127.0.0.1:4173/api/endpoint/fibratus`, disables the console output, and sets `debug-privilege: false`. It enables network, DNS, registry and file-I/O event sources. The adapter accepts single events and event batches, and rejects unknown event types.
 
 ### Important permissions and privacy
 
